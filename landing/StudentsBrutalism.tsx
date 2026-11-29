@@ -203,6 +203,7 @@ export function StudentsLandingPage() {
           <div className="container mx-auto px-6 h-20 flex items-center justify-between">
             <Logo toHome={true} />
             <div className="hidden md:flex items-center gap-8 text-sm font-extrabold text-[#111111]">
+              <NavLink to="/portfolios">Portfolios 🎓</NavLink>
               <NavLink href="#student-benefits">Cohort Perks</NavLink>
               <NavLink href="/#mentors">Mentors</NavLink>
               <NavLink to="/blog">Blog</NavLink>
@@ -222,6 +223,7 @@ export function StudentsLandingPage() {
         {/* Mobile Nav */}
         {isMenuOpen && (
           <div className="md:hidden w-full bg-[#FFFFFF] border-b-[3px] border-[#111111] p-6 flex flex-col gap-4 shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
+            <Link to="/portfolios" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200 text-[#188ab2]">Student Portfolios 🎓</Link>
             <a href="#student-benefits" onClick={(e) => handleMobileLinkClick(e, 'student-benefits')} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Cohort Perks</a>
             <a href="/#mentors" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Mentors</a>
             <Link to="/blog" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Blog</Link>
@@ -887,24 +889,32 @@ export function StudentsLandingPage() {
         <div className="container mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-16 mb-16 text-left">
             <div className="col-span-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">About Us</span>
               <Logo toHome={true} />
-              <p className="text-[#111111] text-sm leading-relaxed max-w-xs mt-8 font-bold">
+              <p className="text-[#111111] text-sm leading-relaxed max-w-xs mt-6 font-bold">
                 PM-X First Step Cohort for college students. Learn from Microsoft and Mastercard mentors.
               </p>
             </div>
             <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Connect With Us</span>
               <h4 className="font-extrabold text-[#111111] mb-6">Quick Links</h4>
               <ul className="space-y-4 text-[#111111] text-sm font-bold">
+                <li>
+                  <Link to="/portfolios" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4 flex items-center gap-1.5 font-black text-[#188ab2]">
+                    Student Portfolios 🎓 <span className="bg-[#FFF3A7] text-[#111111] text-[10px] px-1.5 py-0.2 border border-[#111111] shadow-[1px_1px_0px_0px_rgba(17,17,17,1)] font-extrabold uppercase">Showcase</span>
+                  </Link>
+                </li>
                 <li><a href="/#who-is-it-for" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Professional Page</a></li>
                 <li><a href="#why-speedup" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Why First Step?</a></li>
                 <li><a href="#student-benefits" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Cohort Perks</a></li>
                 <li><a href="#mentors" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Mentors</a></li>
                 <li><a href="#curriculum" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Curriculum</a></li>
-                <li><Link to="/blog" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Blog</Link></li>
                 <li><Link to="/resources" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Resources</Link></li>
+                <li><Link to="/blog" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Blog</Link></li>
               </ul>
             </div>
             <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Join Us</span>
               <h4 className="font-extrabold text-[#111111] mb-6">Join Our Community</h4>
               <p className="text-[#111111] text-sm mb-6 leading-relaxed font-bold">
                 Stay updated with free resources, case study deep-dives, and networking opportunities.

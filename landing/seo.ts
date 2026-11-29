@@ -80,6 +80,18 @@ export const GUIDE_SEO: Record<string, { title: string; description: string }> =
 
 // Static per-route SEO for known top-level pages.
 const STATIC_SEO: Record<string, Omit<SeoData, 'canonical'>> = {
+  '/portfolios': {
+    title: 'Student Portfolios — Jiya & Aaditya PM Case Studies & PRDs | StepSmart',
+    description:
+      'Explore live product management portfolios, teardowns, PRDs, and real-world case studies built by StepSmart PM-X graduates Jiya Maikhuri and Aaditya Partap Singh.',
+    ogType: 'website',
+  },
+  '/student-portfolios': {
+    title: 'Student Portfolios — Jiya & Aaditya PM Case Studies & PRDs | StepSmart',
+    description:
+      'Explore live product management portfolios, teardowns, PRDs, and real-world case studies built by StepSmart PM-X graduates Jiya Maikhuri and Aaditya Partap Singh.',
+    ogType: 'website',
+  },
   '/': {
     title: 'Product Management Course in India | PM-X by StepSmart',
     description: DEFAULT_DESCRIPTION,

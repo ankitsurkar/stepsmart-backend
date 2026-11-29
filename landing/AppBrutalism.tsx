@@ -16,6 +16,7 @@ const WhichPmSpinnerPage = lazy(() => import('./WhichPmSpinnerPage').then(m => (
 const RamayanaChroniclePage = lazy(() => import('./RamayanaChroniclePage').then(m => ({ default: m.RamayanaChroniclePage })));
 const CaseSimulatorPage = lazy(() => import('./CaseSimulatorPage').then(m => ({ default: m.CaseSimulatorPage })));
 const BlueStoneRcaPage = lazy(() => import('./BlueStoneRcaPage').then(m => ({ default: m.BlueStoneRcaPage })));
+const StudentPortfoliosPage = lazy(() => import('./StudentPortfoliosPage').then(m => ({ default: m.StudentPortfoliosPage })));
 const AiBeginnersLms = lazy(() => import('./AiBeginnersLms'));
 import { AdminCaseSimulatorManager } from './AdminCaseSimulatorManager';
 import { DEFAULT_BLOGS, mergeWithDefaultBlogs } from './blogData';
@@ -1960,21 +1961,31 @@ function ProfessionalsLandingPage() {
         <div className="container mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-16 mb-16 text-left">
             <div className="col-span-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">About Us</span>
               <Logo />
-              <p className="text-[#111111] text-sm leading-relaxed max-w-xs mt-8 font-bold">
+              <p className="text-[#111111] text-sm leading-relaxed max-w-xs mt-6 font-bold">
                 Helping engineers and non-PMs break into Product Management without an MBA or IIT tag. Expert mentorship and real-world outcomes.
               </p>
             </div>
             <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Connect With Us</span>
               <h4 className="font-extrabold text-[#111111] mb-6">Quick Links</h4>
               <ul className="space-y-4 text-[#111111] text-sm font-bold">
+                <li>
+                  <Link to="/portfolios" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4 font-black text-[#188ab2] flex items-center gap-1.5">
+                    Student Portfolios 🎓 <span className="bg-[#FFF3A7] text-[#111111] text-[10px] px-1.5 py-0.2 border border-[#111111] shadow-[1px_1px_0px_0px_rgba(17,17,17,1)] font-extrabold uppercase">Showcase</span>
+                  </Link>
+                </li>
+                <li><Link to="/students" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">For Students 🎓</Link></li>
                 <li><a href="#curriculum" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">The Experience</a></li>
                 <li><a href="#who-is-it-for" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Who is it for?</a></li>
                 <li><a href="#mentors" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Mentors</a></li>
+                <li><Link to="/resources" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Resources</Link></li>
                 <li><Link to="/blog" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Blog</Link></li>
               </ul>
             </div>
             <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Join Us</span>
               <h4 className="font-extrabold text-[#111111] mb-6">Join Our Community</h4>
               <p className="text-[#111111] text-sm mb-6 leading-relaxed font-bold">
                 Stay updated with free resources, case study deep-dives, and networking opportunities.
@@ -3551,21 +3562,32 @@ function BlogPage() {
         <div className="container mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-16 mb-16 text-left">
             <div className="col-span-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">About Us</span>
               <Logo toHome={true} />
-              <p className="text-[#111111] text-sm leading-relaxed max-w-xs mt-8 font-bold">
+              <p className="text-[#111111] text-sm leading-relaxed max-w-xs mt-6 font-bold">
                 Helping engineers and non-PMs break into Product Management without an MBA or IIT tag. Expert mentorship and real-world outcomes.
               </p>
             </div>
             <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Connect With Us</span>
               <h4 className="font-extrabold text-[#111111] mb-6">Quick Links</h4>
               <ul className="space-y-4 text-[#111111] text-sm font-bold">
+                <li>
+                  <Link to="/portfolios" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4 font-black text-[#188ab2] flex items-center gap-1.5">
+                    Student Portfolios 🎓 <span className="bg-[#FFF3A7] text-[#111111] text-[10px] px-1.5 py-0.2 border border-[#111111] shadow-[1px_1px_0px_0px_rgba(17,17,17,1)] font-extrabold uppercase">Showcase</span>
+                  </Link>
+                </li>
+                <li><Link to="/professionals" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">For Professionals 💼</Link></li>
+                <li><Link to="/students" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">For Students 🎓</Link></li>
                 <li><a href="/#who-is-it-for" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Who is it for?</a></li>
                 <li><a href="/#batch-details" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Batch Details</a></li>
                 <li><a href="/#mentors" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Mentors</a></li>
+                <li><Link to="/resources" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Resources</Link></li>
                 <li><Link to="/blog" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Blog</Link></li>
               </ul>
             </div>
             <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Join Us</span>
               <h4 className="font-extrabold text-[#111111] mb-6">Join Our Community</h4>
               <p className="text-[#111111] text-sm mb-6 leading-relaxed font-bold">
                 Stay updated with free resources, case study deep-dives, and networking opportunities.
@@ -4183,25 +4205,42 @@ function LegacyPortalPage() {
         <div className="container mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-16 mb-16 text-left">
             <div className="col-span-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">About Us</span>
               <Logo />
-              <p className="text-[#111111] text-sm leading-relaxed max-w-xs mt-8 font-bold">
+              <p className="text-[#111111] text-sm leading-relaxed max-w-xs mt-6 font-bold">
                 Helping engineers and college grads launch PM careers. Experienced mentorship and real-world outcomes.
               </p>
             </div>
             <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Connect With Us</span>
               <h4 className="font-extrabold text-[#111111] mb-6">Quick Links</h4>
               <ul className="space-y-4 text-[#111111] text-sm font-bold">
+                <li>
+                  <Link to="/portfolios" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4 font-black text-[#188ab2] flex items-center gap-1.5">
+                    Student Portfolios 🎓 <span className="bg-[#FFF3A7] text-[#111111] text-[10px] px-1.5 py-0.2 border border-[#111111] shadow-[1px_1px_0px_0px_rgba(17,17,17,1)] font-extrabold uppercase">Showcase</span>
+                  </Link>
+                </li>
                 <li><Link to="/professionals" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">For Professionals 💼</Link></li>
                 <li><Link to="/students" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">For Students 🎓</Link></li>
                 <li><a href="#mentors" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Mentors</a></li>
+                <li><Link to="/resources" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Resources</Link></li>
                 <li><Link to="/blog" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Blog</Link></li>
               </ul>
             </div>
             <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Join Us</span>
               <h4 className="font-extrabold text-[#111111] mb-6">Join Our Community</h4>
               <p className="text-[#111111] text-sm mb-6 leading-relaxed font-bold">
                 Stay updated with free resources, case study deep-dives, and networking opportunities.
               </p>
+              <a 
+                href="https://chat.whatsapp.com/BCeLjXhQHrxFxOlxkb7DPc" 
+                target="_blank" 
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 text-[#188ab2] font-extrabold hover:underline underline-offset-4 decoration-2 decoration-[#188ab2]"
+              >
+                Join the WhatsApp Community <ExternalLink className="h-4 w-4" />
+              </a>
             </div>
           </div>
           <hr className="border-t-[3px] border-[#111111] mb-8" />
@@ -4272,6 +4311,11 @@ export default function App() {
           <Route path="/professionals" element={<ProfessionalsLandingPage />} />
           <Route path="/accelerator" element={<ProfessionalsLandingPage />} />
           <Route path="/students" element={<StudentsLandingPage />} />
+          <Route path="/portfolios" element={<StudentPortfoliosPage />} />
+          <Route path="/student-portfolios" element={<Navigate to="/portfolios" replace />} />
+          <Route path="/portfolio" element={<Navigate to="/portfolios" replace />} />
+          <Route path="/students/portfolio" element={<Navigate to="/portfolios" replace />} />
+          <Route path="/students/portfolios" element={<Navigate to="/portfolios" replace />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/spinner" element={<WhichPmSpinnerPage />} />
           <Route path="/which-pm" element={<Navigate to="/spinner" replace />} />
