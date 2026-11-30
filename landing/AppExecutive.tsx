@@ -15,7 +15,8 @@ import {
   FileText,
   Download,
   Share2,
-  Layers
+  Layers,
+  Mail
 } from 'lucide-react';
 import { getStoredBatchConfig, type BatchConfig } from './batchConfig';
 import { startBrochureDownload, saveLeadToDemoDB } from './AppBrutalism';
@@ -179,6 +180,14 @@ export function AppExecutive() {
           {/* Clean Desktop Navigation Anchors */}
           <nav className="hidden md:flex items-center gap-6 text-sm font-extrabold text-[#141413]">
             <Link
+              to="/portfolios"
+              className="flex items-center gap-1.5 bg-[#FEF08A] hover:bg-[#FDE047] text-[#141413] px-3 py-1 rounded-full border-2 border-[#141413] shadow-[1.5px_1.5px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all font-black text-xs uppercase"
+            >
+              <span>🎓</span>
+              <span>Portfolios</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            </Link>
+            <Link
               to="/spinner"
               className="flex items-center gap-1.5 bg-[#FAF5FF] hover:bg-[#F3E8FF] text-[#6B21A8] px-3 py-1 rounded-full border-2 border-[#141413] shadow-[1.5px_1.5px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all font-black text-xs uppercase"
             >
@@ -241,6 +250,19 @@ export function AppExecutive() {
         {/* Mobile Nav Menu */}
         {isMenuOpen && (
           <div className="md:hidden w-full bg-[#FDFCF7] border-b-2 border-[#141413] p-6 flex flex-col gap-4 shadow-[0px_4px_0px_0px_#141413]">
+            <Link
+              to="/portfolios"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-left font-black text-lg py-2.5 px-3 rounded-xl border-2 border-[#141413] bg-[#FEF08A] shadow-[2px_2px_0px_0px_#141413] flex items-center justify-between text-[#141413]"
+            >
+              <span className="flex items-center gap-2">
+                <span className="text-xl">🎓</span>
+                <span>Student Portfolios</span>
+              </span>
+              <span className="text-[10px] font-mono font-black uppercase bg-[#188ab2] text-white px-2 py-0.5 rounded-full border border-[#141413]">
+                Showcase
+              </span>
+            </Link>
             <Link
               to="/spinner"
               onClick={() => setIsMenuOpen(false)}
@@ -2105,18 +2127,119 @@ export function AppExecutive() {
       </main>
 
       {/* 18. FOOTER */}
-      <footer className="bg-white py-12 text-center text-xs font-bold text-[#141413]/80 border-t-2 border-[#141413]/10">
+      <footer className="bg-white py-14 border-t-2 border-[#141413]/10 text-left">
         <div className="container mx-auto px-6 max-w-7xl">
-          <div className="flex items-center justify-center gap-6 mb-4 text-xs font-extrabold text-[#141413] flex-wrap">
-            <Link to="/resources" className="hover:text-[#188ab2] transition-colors">Resources</Link>
-            <Link to="/spinner" className="hover:text-[#6B21A8] transition-colors">Which PM Are You?</Link>
-            <Link to="/blog" className="hover:text-[#188ab2] transition-colors">PM Blog</Link>
-            <a href="/learn" className="hover:text-[#188ab2] transition-colors">Student Login</a>
+          <div className="grid md:grid-cols-3 gap-12 mb-12">
+            {/* Column 1: ABOUT US */}
+            <div className="col-span-1">
+              <span className="text-[11px] font-mono font-black uppercase tracking-wider text-[#188ab2] block mb-2">
+                About Us
+              </span>
+              <div className="flex items-center gap-2 mb-4">
+                <img
+                  src="/stepsmart-logo.webp"
+                  alt="StepSmart"
+                  className="w-8 h-8 rounded-lg border-2 border-[#141413]"
+                  width="32"
+                  height="32"
+                />
+                <span className="font-black text-2xl tracking-tight text-[#141413]">
+                  StepSmart
+                </span>
+              </div>
+              <p className="text-slate-600 text-sm leading-relaxed font-bold max-w-xs mb-4">
+                Helping engineers, non-PMs, and college grads break into Product Management without an MBA or IIT tag. Structured preparation &amp; verifiable proof of work.
+              </p>
+              <div className="text-xs text-slate-500 font-semibold">
+                admin@stepsmart.net · stepsmart.net
+              </div>
+            </div>
+
+            {/* Column 2: CONNECT WITH US / QUICK LINKS */}
+            <div>
+              <span className="text-[11px] font-mono font-black uppercase tracking-wider text-[#188ab2] block mb-2">
+                Connect With Us
+              </span>
+              <h4 className="font-extrabold text-base text-[#141413] mb-4">Quick Links</h4>
+              <ul className="space-y-3 text-sm font-bold text-[#141413]">
+                <li>
+                  <Link
+                    to="/portfolios"
+                    className="hover:text-[#188ab2] transition-colors inline-flex items-center gap-2 font-black text-[#188ab2]"
+                  >
+                    <span>Student Portfolios 🎓</span>
+                    <span className="bg-[#FEF08A] text-[#141413] text-[10px] font-black px-1.5 py-0.5 rounded-full border border-[#141413]">
+                      NEW
+                    </span>
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/spinner" className="hover:text-[#6B21A8] transition-colors">
+                    Which PM Are You? 🎡
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/case-simulator" className="hover:text-[#188ab2] transition-colors">
+                    Live Case Simulator 🎯
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/resources" className="hover:text-[#188ab2] transition-colors">
+                    Resources &amp; Interview Guides
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/blog" className="hover:text-[#188ab2] transition-colors">
+                    PM Blog
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/students" className="hover:text-[#188ab2] transition-colors">
+                    For Students (First Step) 🎓
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/professionals" className="hover:text-[#188ab2] transition-colors">
+                    For Professionals (Accelerator) 💼
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 3: JOIN US / COMMUNITY */}
+            <div>
+              <span className="text-[11px] font-mono font-black uppercase tracking-wider text-[#188ab2] block mb-2">
+                Join Us
+              </span>
+              <h4 className="font-extrabold text-base text-[#141413] mb-4">Join Our Community</h4>
+              <p className="text-slate-600 text-sm mb-6 leading-relaxed font-bold">
+                Stay updated with free resources, teardowns, real case study breakdowns, and networking opportunities.
+              </p>
+              <div className="flex flex-col gap-3">
+                <a
+                  href="https://chat.whatsapp.com/BCeLjXhQHrxFxOlxkb7DPc"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 bg-[#188ab2] text-white border-2 border-[#141413] px-4 py-2.5 rounded-xl font-black text-xs uppercase shadow-[2px_2px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0px_0px_#141413] transition-all"
+                >
+                  <span>Join WhatsApp Community</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href="mailto:admin@stepsmart.net"
+                  className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-[#188ab2] transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-[#188ab2]" />
+                  <span>admin@stepsmart.net</span>
+                </a>
+              </div>
+            </div>
           </div>
-          <div className="mb-2">
-            <span className="font-black text-[#141413] text-sm">StepSmart Fellowship</span> · admin@stepsmart.net · stepsmart.net
+
+          <div className="pt-8 border-t border-[#141413]/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-bold text-slate-500">
+            <div>© 2026 StepSmart Fellowship. All rights reserved.</div>
+            <div>No placement guarantee. Structured preparation &amp; verifiable proof of work.</div>
           </div>
-          <div>No placement guarantee. Structured preparation &amp; verifiable proof of work.</div>
         </div>
       </footer>
 
