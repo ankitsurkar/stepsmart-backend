@@ -485,12 +485,18 @@ async function updateGymQuestion(courseId, body) {
       pk: `COURSE#${courseId}`,
       sk,
       date: question.date,
+      day: typeof question.day === 'number' ? question.day : null,
       type: question.type, // 'quiz' | 'text'
       text: question.text,
+      title: question.title || null,
       options: Array.isArray(question.options) ? question.options : null,
+      optionsHi: Array.isArray(question.optionsHi) ? question.optionsHi : null,
       correctIndex: typeof question.correctIndex === 'number' ? question.correctIndex : null,
       correctAnswer: question.correctAnswer || null,
       explanation: question.explanation || '',
+      explanationHi: question.explanationHi || '',
+      isAiGym: !!question.isAiGym,
+      score: typeof question.score === 'number' ? question.score : null,
       updatedAt: new Date().toISOString(),
     };
     await ddb.send(new PutCommand({
@@ -925,18 +931,31 @@ async function getCourseProgress(courseId) {
 
   const progress = [];
   const gymSubmissions = [];
+  const aiDateSet = new Set(AI_GYM_CHALLENGES.map((c) => c.date));
 
   for (const item of (result.Items || [])) {
     if (item.sk && item.sk.startsWith('GYM#')) {
+      const rawAns = item.answer;
+      const cleanAnswer = (typeof rawAns === 'object' && rawAns !== null)
+        ? (rawAns.answer || rawAns.text || JSON.stringify(rawAns))
+        : rawAns;
+      const isAiSub = item.type === 'ai-gym-response' ||
+        item.day != null ||
+        aiDateSet.has(item.date) ||
+        (item.courseId && String(item.courseId).toLowerCase().includes('ai')) ||
+        (item.challengeTitle && (item.challengeTitle.toLowerCase().includes('micro') || item.challengeTitle.toLowerCase().includes('q1') || item.challengeTitle.toLowerCase().includes('q2') || item.challengeTitle.toLowerCase().includes('q3')));
+      const xpScore = (isAiSub && item.score === 1) ? 20 : item.score;
+
       gymSubmissions.push({
         userId: item.userId || (item.pk ? item.pk.replace('USER#', '') : ''),
         date: item.date,
-        type: item.type,
-        answer: item.answer,
-        score: item.score,
+        type: isAiSub ? 'ai-gym-response' : item.type,
+        answer: cleanAnswer,
+        selectedIndex: (typeof rawAns === 'object' && rawAns !== null) ? rawAns.selectedIndex : undefined,
+        score: xpScore,
         submittedAt: item.submittedAt,
-        challengeTitle: item.challengeTitle,
-        day: item.day,
+        challengeTitle: item.challengeTitle || (typeof rawAns === 'object' && rawAns !== null ? rawAns.challengeTitle : null),
+        day: item.day || (typeof rawAns === 'object' && rawAns !== null ? rawAns.day : null),
         studentName: item.studentName || null,
         studentEmail: item.studentEmail || null,
         courseId: item.courseId || courseId,
@@ -956,7 +975,13 @@ async function getCourseProgress(courseId) {
     }
   }
 
-  const aiGymSubmissions = gymSubmissions.filter((s) => s.type === 'ai-gym-response' || s.day != null || (s.challengeTitle && s.challengeTitle.toLowerCase().includes('micro')));
+  const aiGymSubmissions = gymSubmissions.filter((s) =>
+    s.type === 'ai-gym-response' ||
+    s.day != null ||
+    aiDateSet.has(s.date) ||
+    (s.courseId && String(s.courseId).toLowerCase().includes('ai')) ||
+    (s.challengeTitle && (s.challengeTitle.toLowerCase().includes('micro') || s.challengeTitle.toLowerCase().includes('token') || s.challengeTitle.toLowerCase().includes('context')))
+  );
 
   return res(200, { progress, gymSubmissions, aiGymSubmissions });
 }

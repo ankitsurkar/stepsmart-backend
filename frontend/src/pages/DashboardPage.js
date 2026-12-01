@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { useAuth } from '../context/AuthContext';
-import { getMyCourses, getCourseWeeks, getProgress, submitGymAnswer, adminSaveGymQuestion } from '../utils/api';
+import { getMyCourses, getCourseWeeks, getProgress, submitGymAnswer, adminSaveGymQuestion, adminGetStudents, adminGetAllProgress } from '../utils/api';
 import AssignmentUpload from '../components/AssignmentUpload';
 import PeerSessionsTab from '../components/PeerSessionsTab';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -32,6 +32,27 @@ const COURSE_NAME_OVERRIDES = {
   'course-ai-001': 'AI Seekho, AI Apnao',
 };
 
+function extractAiAnswerText(rawAns) {
+  if (rawAns == null) return '';
+  if (typeof rawAns === 'string') return rawAns;
+  if (typeof rawAns === 'object') return rawAns.answer || rawAns.text || JSON.stringify(rawAns);
+  return String(rawAns);
+}
+
+function getAiGymWeekday(challengeOrDay, lang = 'english') {
+  if (challengeOrDay && typeof challengeOrDay === 'object') {
+    const dayObj = INITIAL_GYM_CHALLENGES.find(c => c.day === challengeOrDay.day) || challengeOrDay;
+    return lang === 'hindi' ? (dayObj.weekdayHi || dayObj.weekday || '') : (dayObj.weekday || '');
+  }
+  const dayNum = Number(challengeOrDay);
+  const found = INITIAL_GYM_CHALLENGES.find(c => c.day === dayNum);
+  if (found) return lang === 'hindi' ? (found.weekdayHi || found.weekday) : found.weekday;
+  const fallbackEn = ['Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const fallbackHi = ['बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार'];
+  const idx = Math.max(0, Math.min(fallbackEn.length - 1, dayNum - 1));
+  return lang === 'hindi' ? fallbackHi[idx] : fallbackEn[idx];
+}
+
 export async function ensureAiGymQuestionsSeeded(courses) {
   const targetCourses = courses && courses.length > 0 ? courses : [{ courseId: 'course-001' }];
   for (const c of targetCourses) {
@@ -41,10 +62,14 @@ export async function ensureAiGymQuestionsSeeded(courses) {
         await adminSaveGymQuestion(c.courseId, {
           date: ch.date,
           day: ch.day,
-          type: 'text',
-          text: ch.questionPrompt,
-          title: ch.caseStudyTitle,
-          explanation: ch.challenge,
+          type: ch.type || 'text',
+          text: ch.questionPromptHi || ch.questionPrompt,
+          title: ch.caseStudyTitleHi || ch.caseStudyTitle,
+          options: ch.options || null,
+          optionsHi: ch.optionsHi || null,
+          correctIndex: typeof ch.correctIndex === 'number' ? ch.correctIndex : null,
+          explanation: ch.feedback || ch.challenge || '',
+          explanationHi: ch.feedbackHi || ch.challengeHi || '',
           isAiGym: true,
           score: 20,
         });
@@ -2148,14 +2173,26 @@ function DashboardLeaderboard({ me, rows, displayName, isCompact, isAiCohort, ai
       width: isCompact ? '100%' : '320px',
       flexShrink: 0,
     }}>
-      <div style={s.railHeaderTitle}>{aiLang === 'hindi' && isAiCohort ? 'शीर्ष साथी (Top Peers)' : 'Top Peers'}</div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+        <div style={s.railHeaderTitle}>{aiLang === 'hindi' && isAiCohort ? 'शीर्ष साथी (Top Peers)' : 'Top Peers'}</div>
+        <span style={{
+          fontSize: '0.72rem',
+          fontWeight: 700,
+          color: '#027A9B',
+          background: 'rgba(2, 122, 155, 0.1)',
+          padding: '0.2rem 0.55rem',
+          borderRadius: '999px',
+        }}>
+          {rows.length} {aiLang === 'hindi' && isAiCohort ? 'सदस्य' : (rows.length === 1 ? 'Peer' : 'Peers')}
+        </span>
+      </div>
       <div style={s.railHeaderSub}>{aiLang === 'hindi' && isAiCohort ? 'सहपाठियों के मुकाबले अपनी प्रगति और AI XP पॉइंट्स ट्रैक करें।' : 'Track your performance and AI XP against the cohort.'}</div>
 
       <div
         className="no-scrollbar"
         style={{
           ...s.railList,
-          maxHeight: '440px',
+          maxHeight: '580px',
           overflowY: 'auto',
         }}
       >
@@ -2532,7 +2569,13 @@ export default function DashboardPage() {
         if (Array.isArray(parsed)) {
           return INITIAL_GYM_CHALLENGES.map(initC => {
             const found = parsed.find(p => p.day === initC.day);
-            return found ? { ...initC, completed: Boolean(found.completed), scoreAwarded: found.scoreAwarded || initC.scoreAwarded, answer: found.answer || '' } : initC;
+            return found ? {
+              ...initC,
+              completed: Boolean(found.completed),
+              scoreAwarded: found.scoreAwarded || initC.scoreAwarded,
+              answer: extractAiAnswerText(found.answer),
+              selectedOption: typeof found.selectedOption === 'number' ? found.selectedOption : undefined,
+            } : initC;
           });
         }
       }
@@ -2544,7 +2587,191 @@ export default function DashboardPage() {
 
   const [aiGymModalDay, setAiGymModalDay] = useState(null);
   const [aiGymInput, setAiGymInput] = useState('');
+  const [aiGymSelectedOption, setAiGymSelectedOption] = useState(null);
   const [aiCopiedId, setAiCopiedId] = useState(null);
+  const [adminAiGymSubmissions, setAdminAiGymSubmissions] = useState([]);
+  const [adminStudentsMap, setAdminStudentsMap] = useState({});
+
+  const openAiGymModal = (challenge) => {
+    if (!challenge) return;
+    setAiGymModalDay(challenge);
+    const existingAns = extractAiAnswerText(challenge.answer);
+    setAiGymInput(existingAns);
+    if (typeof challenge.selectedOption === 'number') {
+      setAiGymSelectedOption(challenge.selectedOption);
+    } else if (challenge.type === 'quiz' && existingAns !== '') {
+      const parsedIdx = parseInt(existingAns, 10);
+      setAiGymSelectedOption(!isNaN(parsedIdx) ? parsedIdx : null);
+    } else {
+      setAiGymSelectedOption(null);
+    }
+  };
+
+  async function enrichAdminLeaderboardAndSubmissions(targetCourseId, baseLeaderboard, isTargetAi, allCoursesList) {
+    if (!(isAdmin || user?.isAdmin || user?.username === 'admin') || !targetCourseId) return baseLeaderboard;
+    try {
+      const scanCourses = isTargetAi && Array.isArray(allCoursesList) && allCoursesList.length > 0
+        ? allCoursesList
+        : [{ courseId: targetCourseId }];
+
+      const [stuRes, progRes] = await Promise.all([
+        adminGetStudents(targetCourseId).catch(() => ({ data: { students: [] } })),
+        adminGetAllProgress(targetCourseId).catch(() => ({ data: { progress: [], gymSubmissions: [] } })),
+      ]);
+
+      const stList = stuRes?.data?.students || [];
+      const progList = progRes?.data?.progress || [];
+      let gymList = [...(progRes?.data?.gymSubmissions || [])];
+
+      // Also scan other courses for AI Gym responses so admin sees all cohort answers
+      if (isTargetAi && scanCourses.length > 1) {
+        const extraResults = await Promise.all(
+          scanCourses
+            .filter(c => c?.courseId && c.courseId !== targetCourseId)
+            .map(c => Promise.all([
+              adminGetAllProgress(c.courseId).catch(() => ({ data: { gymSubmissions: [] } })),
+              adminGetStudents(c.courseId).catch(() => ({ data: { students: [] } })),
+            ]))
+        );
+        for (const [pRes, sRes] of extraResults) {
+          if (pRes?.data?.gymSubmissions) gymList.push(...pRes.data.gymSubmissions);
+          if (sRes?.data?.students) {
+            for (const s of sRes.data.students) {
+              if (!stList.some(existing => existing.sub === s.sub || existing.Username === s.Username)) {
+                stList.push(s);
+              }
+            }
+          }
+        }
+      }
+
+      const studentLookup = {};
+      const entryMap = new Map();
+
+      const getDisplayForStudent = (st, fallbackId) =>
+        (st?.name && st.name.trim()) ||
+        (st?.email && st.email.trim().split('@')[0]) ||
+        st?.Username ||
+        `Student ${String(fallbackId || '').slice(-6) || 'Unknown'}`;
+
+      for (const base of (baseLeaderboard || [])) {
+        if (!base?.userId) continue;
+        entryMap.set(base.userId, { ...base });
+      }
+
+      for (const st of stList) {
+        const info = {
+          name: st.name || st.email || st.Username,
+          email: st.email || '',
+          sub: st.sub || st.Username,
+          enrolled: st.enrolled ?? true,
+        };
+        if (st.Username) studentLookup[st.Username] = info;
+        if (st.email) studentLookup[st.email] = info;
+        if (st.sub) studentLookup[st.sub] = info;
+
+        // Add all enrolled students to the complete leaderboard list
+        if (st.enrolled !== false) {
+          const uid = st.sub || st.Username || st.email;
+          if (uid && !entryMap.has(uid)) {
+            entryMap.set(uid, {
+              userId: uid,
+              displayName: getDisplayForStudent(st, uid),
+              email: st.email || '',
+              completedLectures: 0,
+              completedQuizzes: 0,
+              assignmentsSubmitted: 0,
+              score: 0,
+              totalPoints: 0,
+              isCurrentUser: uid === (user?.userId || user?.sub || user?.username),
+            });
+          }
+        }
+      }
+
+      // Tally gym XP by user from progress & gym submissions (avoid double-counting against baseLeaderboard)
+      const gymXpByUser = new Map();
+      const lectureXpByUser = new Map();
+      const aiDateSet = new Set(INITIAL_GYM_CHALLENGES.map(c => c.date));
+      const seenGym = new Set();
+      const filteredAiSubs = [];
+
+      for (const g of gymList) {
+        if (!g?.userId) continue;
+        const matchedStudent = studentLookup[g.userId];
+        const canonicalId = matchedStudent?.sub || g.userId;
+        const gKey = `${canonicalId}#${g.date}`;
+        if (seenGym.has(gKey)) continue;
+        seenGym.add(gKey);
+
+        const rawAns = g.answer;
+        const cleanAns = extractAiAnswerText(rawAns);
+        const resolvedDay = g.day || (typeof rawAns === 'object' && rawAns !== null ? rawAns.day : null) || INITIAL_GYM_CHALLENGES.find(c => c.date === g.date)?.day || null;
+        const isAiSub = g.type === 'ai-gym-response' ||
+          resolvedDay != null ||
+          aiDateSet.has(g.date) ||
+          (g.courseId && String(g.courseId).toLowerCase().includes('ai')) ||
+          (g.challengeTitle && /micro|माइक्रो|token|context|embedding|ai/i.test(g.challengeTitle));
+
+        const pts = (isAiSub && g.score === 1) ? 20 : (typeof g.score === 'number' ? g.score : (isTargetAi ? 20 : 1));
+        gymXpByUser.set(canonicalId, (gymXpByUser.get(canonicalId) || 0) + pts);
+
+        if (isAiSub) {
+          filteredAiSubs.push({
+            ...g,
+            userId: canonicalId,
+            day: resolvedDay,
+            answer: cleanAns,
+            score: pts,
+            studentName: g.studentName || matchedStudent?.name || canonicalId,
+            studentEmail: g.studentEmail || matchedStudent?.email || '',
+          });
+        }
+      }
+
+      for (const p of progList) {
+        if (p?.videoComplete && p?.userId) {
+          const matchedStudent = studentLookup[p.userId];
+          const canonicalId = matchedStudent?.sub || p.userId;
+          lectureXpByUser.set(canonicalId, (lectureXpByUser.get(canonicalId) || 0) + 2);
+        }
+      }
+
+      for (const [uid, gXp] of gymXpByUser.entries()) {
+        const lXp = lectureXpByUser.get(uid) || 0;
+        const existing = entryMap.get(uid);
+        const stInfo = studentLookup[uid];
+        const computedTotal = gXp + lXp;
+        if (existing) {
+          existing.totalPoints = Math.max(existing.totalPoints || 0, computedTotal);
+          existing.score = existing.totalPoints;
+        } else {
+          entryMap.set(uid, {
+            userId: uid,
+            displayName: stInfo?.name || uid,
+            email: stInfo?.email || '',
+            completedLectures: lXp / 2,
+            assignmentsSubmitted: 0,
+            score: computedTotal,
+            totalPoints: computedTotal,
+            isCurrentUser: uid === (user?.userId || user?.sub || user?.username),
+          });
+        }
+      }
+
+      setAdminStudentsMap(studentLookup);
+      setAdminAiGymSubmissions(filteredAiSubs.sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || '')));
+
+      const mergedList = [...entryMap.values()]
+        .sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0) || (a.displayName || '').localeCompare(b.displayName || ''))
+        .map((entry, idx) => ({ ...entry, rank: idx + 1 }));
+      setLeaderboard(mergedList);
+      return mergedList;
+    } catch (e) {
+      console.warn('Admin leaderboard enrichment failed:', e);
+      return baseLeaderboard;
+    }
+  }
 
   // Activity Journal states
   const [journalTask, setJournalTask] = useState(() => localStorage.getItem('stepsmart_j_task') || '');
@@ -2572,22 +2799,31 @@ export default function DashboardPage() {
       toast.error(aiLang === 'hindi' ? '🔒 यह चुनौती अभी लॉक है और सबमिट नहीं की जा सकती।' : '🔒 This challenge is locked and cannot be submitted yet.');
       return;
     }
+    const isQuizType = aiGymModalDay.type === 'quiz';
+    if (isQuizType && aiGymSelectedOption === null) {
+      toast.error(aiLang === 'hindi' ? 'कृपया पहले अपना विकल्प (A/B/C/D) चुनें।' : 'Please select an option (A/B/C/D) first.');
+      return;
+    }
+    if (!isQuizType && !String(aiGymInput || '').trim()) {
+      toast.error(aiLang === 'hindi' ? 'सबमिट करने से पहले कृपया अपना उत्तर लिखें।' : 'Please enter your answer before submitting.');
+      return;
+    }
+
     const isToday = aiGymModalDay.day === TODAY_GYM_DAY;
     const pointsAwarded = isToday ? 20 : 8;
-    const challengeDateKey = aiGymModalDay.date || (
-      aiGymModalDay.day === 1 ? '2026-11-25' :
-      aiGymModalDay.day === 2 ? '2026-11-26' :
-      aiGymModalDay.day === 3 ? '2026-11-27' :
-      aiGymModalDay.day === 4 ? '2026-11-28' :
-      aiGymModalDay.day === 5 ? '2026-11-29' :
-      aiGymModalDay.day === 6 ? '2026-11-30' : '2026-12-01'
-    );
+    const challengeDateKey = aiGymModalDay.date || (INITIAL_GYM_CHALLENGES.find(c => c.day === aiGymModalDay.day)?.date) || '2026-12-01';
+
+    const optsList = (aiLang === 'hindi' ? (aiGymModalDay.optionsHi || aiGymModalDay.options) : (aiGymModalDay.options || aiGymModalDay.optionsHi)) || [];
+    const finalAnswerText = isQuizType
+      ? (optsList[aiGymSelectedOption] || String(aiGymSelectedOption))
+      : String(aiGymInput).trim();
 
     const submissionPayload = {
-      text: aiGymInput,
-      answer: aiGymInput,
+      text: finalAnswerText,
+      answer: finalAnswerText,
+      selectedIndex: isQuizType ? aiGymSelectedOption : undefined,
       day: aiGymModalDay.day,
-      challengeTitle: aiGymModalDay.caseStudyTitle || aiGymModalDay.challenge,
+      challengeTitle: aiGymModalDay.caseStudyTitleHi || aiGymModalDay.caseStudyTitle || aiGymModalDay.challenge,
       score: pointsAwarded,
       type: 'ai-gym-response',
     };
@@ -2601,10 +2837,14 @@ export default function DashboardPage() {
           await adminSaveGymQuestion(activeCourse.courseId, {
             date: challengeDateKey,
             day: aiGymModalDay.day,
-            type: 'text',
-            text: aiGymModalDay.questionPrompt,
-            title: aiGymModalDay.caseStudyTitle,
-            explanation: aiGymModalDay.challenge,
+            type: aiGymModalDay.type || 'text',
+            text: aiGymModalDay.questionPromptHi || aiGymModalDay.questionPrompt,
+            title: aiGymModalDay.caseStudyTitleHi || aiGymModalDay.caseStudyTitle,
+            options: aiGymModalDay.options || null,
+            optionsHi: aiGymModalDay.optionsHi || null,
+            correctIndex: typeof aiGymModalDay.correctIndex === 'number' ? aiGymModalDay.correctIndex : null,
+            explanation: aiGymModalDay.feedback || aiGymModalDay.challenge || '',
+            explanationHi: aiGymModalDay.feedbackHi || aiGymModalDay.challengeHi || '',
             isAiGym: true,
             score: pointsAwarded,
           });
@@ -2616,24 +2856,36 @@ export default function DashboardPage() {
 
       try {
         const progRes = await getProgress(activeCourse.courseId, { includeLeaderboard: true });
-        if (progRes?.data?.leaderboard) setLeaderboard(progRes.data.leaderboard);
+        if (progRes?.data?.leaderboard) {
+          setLeaderboard(progRes.data.leaderboard);
+          enrichAdminLeaderboardAndSubmissions(activeCourse.courseId, progRes.data.leaderboard, isAiCohort, courses);
+        }
         if (progRes?.data?.gymProgress) setGymProgress(progRes.data.gymProgress);
       } catch (_) {}
     }
 
     const updated = aiGymChallenges.map(c =>
-      c.day === aiGymModalDay.day ? { ...c, completed: true, scoreAwarded: pointsAwarded, answer: aiGymInput } : c
+      c.day === aiGymModalDay.day
+        ? {
+            ...c,
+            completed: true,
+            scoreAwarded: c.completed ? (c.scoreAwarded || pointsAwarded) : pointsAwarded,
+            answer: finalAnswerText,
+            selectedOption: isQuizType ? aiGymSelectedOption : undefined,
+          }
+        : c
     );
     setAiGymChallenges(updated);
     localStorage.setItem('stepsmart_ai_gym_challenges_v3', JSON.stringify(updated));
 
     if (isToday) {
-      toast.success(`🎉 Day ${aiGymModalDay.day} Completed! Full +${pointsAwarded} XP awarded for today's drill!`);
+      toast.success(`🎉 Day ${aiGymModalDay.day} Completed! +${pointsAwarded} XP awarded!`);
     } else {
-      toast.success(`⏱️ Day ${aiGymModalDay.day} Completed (Catch-up)! +${pointsAwarded} XP awarded.`);
+      toast.success(`⏱️ Day ${aiGymModalDay.day} Completed! +${pointsAwarded} XP awarded.`);
     }
     setAiGymModalDay(null);
     setAiGymInput('');
+    setAiGymSelectedOption(null);
   };
 
   const handleCopyAiPrompt = (text, id) => {
@@ -2966,7 +3218,17 @@ export default function DashboardPage() {
         setAiGymChallenges(prev => prev.map(c => {
           const match = nextGymProgress.find(p => p.date === c.date || p.day === c.day || (p.date && p.date.endsWith(`-${c.day}`)));
           if (match) {
-            return { ...c, completed: true, scoreAwarded: match.score || 20, answer: match.answer || c.answer };
+            const normalizedAns = extractAiAnswerText(match.answer);
+            const resolvedOption = typeof match.selectedIndex === 'number'
+              ? match.selectedIndex
+              : (c.type === 'quiz' && c.options ? c.options.findIndex((opt, idx) => opt === normalizedAns || (c.optionsHi && c.optionsHi[idx] === normalizedAns) || String(idx) === normalizedAns) : undefined);
+            return {
+              ...c,
+              completed: true,
+              scoreAwarded: (match.score === 1 ? 20 : match.score) || c.scoreAwarded || 20,
+              answer: normalizedAns || extractAiAnswerText(c.answer),
+              selectedOption: typeof resolvedOption === 'number' && resolvedOption >= 0 ? resolvedOption : c.selectedOption,
+            };
           }
           return c;
         }));
@@ -2983,8 +3245,8 @@ export default function DashboardPage() {
           Promise.all(missingOnServer.map(async (m) => {
             try {
               await submitGymAnswer(targetCourseId, m.date, {
-                text: m.answer,
-                answer: m.answer,
+                text: extractAiAnswerText(m.answer),
+                answer: extractAiAnswerText(m.answer),
                 day: m.day,
                 challengeTitle: m.caseStudyTitle || m.challenge,
                 score: m.scoreAwarded || 20,
@@ -2995,7 +3257,10 @@ export default function DashboardPage() {
             }
           })).then(() => {
             getProgress(targetCourseId, { includeLeaderboard: true }).then(res => {
-              if (res.data?.leaderboard) setLeaderboard(res.data.leaderboard);
+              if (res.data?.leaderboard) {
+                setLeaderboard(res.data.leaderboard);
+                enrichAdminLeaderboardAndSubmissions(targetCourseId, res.data.leaderboard, isActualCourseAi, courseList);
+              }
               if (res.data?.gymProgress) setGymProgress(res.data.gymProgress);
             }).catch(() => {});
           });
@@ -3004,12 +3269,21 @@ export default function DashboardPage() {
         console.warn('Local gym progress sync error:', syncErr);
       }
 
-      // Auto-seed AI Gym questions in DynamoDB if user is admin
-      const seedTarget = actualCourse || activeCourse;
-      if (user && (user.isAdmin || user.username === 'admin') && seedTarget?.courseId) {
-        if (!sessionStorage.getItem('stepsmart_ai_gym_seeded')) {
-          sessionStorage.setItem('stepsmart_ai_gym_seeded', 'true');
-          ensureAiGymQuestionsSeeded([seedTarget]).catch(() => {});
+      // Auto-seed AI Gym questions in DynamoDB & enrich leaderboard + submissions for admin
+      const isActualCourseAi = Boolean(
+        actualCourse?.name?.toLowerCase().includes('ai') ||
+        actualCourse?.courseId?.toLowerCase().includes('ai') ||
+        actualCourse?.title?.toLowerCase().includes('ai')
+      );
+      if (isAdmin || user?.isAdmin || user?.username === 'admin') {
+        const seedTargets = courseList.length > 0 ? courseList : ((actualCourse || activeCourse) ? [actualCourse || activeCourse] : []);
+        if (seedTargets.length > 0 && !sessionStorage.getItem('stepsmart_ai_gym_seeded_v10')) {
+          sessionStorage.setItem('stepsmart_ai_gym_seeded_v10', 'true');
+          ensureAiGymQuestionsSeeded(seedTargets).catch(() => {});
+        }
+        const targetIdForAdmin = actualCourse?.courseId || activeCourse?.courseId;
+        if (targetIdForAdmin) {
+          enrichAdminLeaderboardAndSubmissions(targetIdForAdmin, leaderboardData, isActualCourseAi, courseList);
         }
       }
 
@@ -3119,7 +3393,17 @@ export default function DashboardPage() {
         setAiGymChallenges(prev => prev.map(c => {
           const match = nextGymProgress.find(p => p.date === c.date || p.day === c.day || (p.date && p.date.endsWith(`-${c.day}`)));
           if (match) {
-            return { ...c, completed: true, scoreAwarded: match.score || 20, answer: match.answer || c.answer };
+            const normalizedAns = extractAiAnswerText(match.answer);
+            const resolvedOption = typeof match.selectedIndex === 'number'
+              ? match.selectedIndex
+              : (c.type === 'quiz' && c.options ? c.options.findIndex((opt, idx) => opt === normalizedAns || (c.optionsHi && c.optionsHi[idx] === normalizedAns) || String(idx) === normalizedAns) : undefined);
+            return {
+              ...c,
+              completed: true,
+              scoreAwarded: (match.score === 1 ? 20 : match.score) || c.scoreAwarded || 20,
+              answer: normalizedAns || extractAiAnswerText(c.answer),
+              selectedOption: typeof resolvedOption === 'number' && resolvedOption >= 0 ? resolvedOption : c.selectedOption,
+            };
           }
           return c;
         }));
@@ -3136,8 +3420,8 @@ export default function DashboardPage() {
           Promise.all(missingOnServer.map(async (m) => {
             try {
               await submitGymAnswer(targetCourseId, m.date, {
-                text: m.answer,
-                answer: m.answer,
+                text: extractAiAnswerText(m.answer),
+                answer: extractAiAnswerText(m.answer),
                 day: m.day,
                 challengeTitle: m.caseStudyTitle || m.challenge,
                 score: m.scoreAwarded || 20,
@@ -3148,7 +3432,10 @@ export default function DashboardPage() {
             }
           })).then(() => {
             getProgress(targetCourseId, { includeLeaderboard: true }).then(res => {
-              if (res.data?.leaderboard) setLeaderboard(res.data.leaderboard);
+              if (res.data?.leaderboard) {
+                setLeaderboard(res.data.leaderboard);
+                enrichAdminLeaderboardAndSubmissions(targetCourseId, res.data.leaderboard, isCourseAi, courseList || courses);
+              }
               if (res.data?.gymProgress) setGymProgress(res.data.gymProgress);
             }).catch(() => {});
           });
@@ -3157,12 +3444,16 @@ export default function DashboardPage() {
         console.warn('Local gym progress sync error:', syncErr);
       }
 
-      // Auto-seed AI Gym questions in DynamoDB if user is admin
-      const seedTarget = currentSelectedCourse || activeCourse || { courseId };
-      if (user && (user.isAdmin || user.username === 'admin') && seedTarget?.courseId) {
-        if (!sessionStorage.getItem('stepsmart_ai_gym_seeded')) {
-          sessionStorage.setItem('stepsmart_ai_gym_seeded', 'true');
-          ensureAiGymQuestionsSeeded([seedTarget]).catch(() => {});
+      // Auto-seed AI Gym questions in DynamoDB & enrich leaderboard + submissions for admin
+      if (isAdmin || user?.isAdmin || user?.username === 'admin') {
+        const allCourseTargets = (courseList && courseList.length > 0) ? courseList : (courses && courses.length > 0 ? courses : [{ courseId }]);
+        if (!sessionStorage.getItem('stepsmart_ai_gym_seeded_v10')) {
+          sessionStorage.setItem('stepsmart_ai_gym_seeded_v10', 'true');
+          ensureAiGymQuestionsSeeded(allCourseTargets).catch(() => {});
+        }
+        const targetIdForAdmin = courseId || currentSelectedCourse?.courseId || activeCourse?.courseId;
+        if (targetIdForAdmin) {
+          enrichAdminLeaderboardAndSubmissions(targetIdForAdmin, leaderboardData, isCourseAi, allCourseTargets);
         }
       }
 
@@ -3275,8 +3566,9 @@ export default function DashboardPage() {
   const remainingCount = Math.max(lessonsWeeks.length - completedCount, 0);
   const progressPercent = lessonsWeeks.length > 0 ? Math.round((completedCount / lessonsWeeks.length) * 100) : 0;
   const completedAiDrills = (aiGymChallenges || []).filter(c => c.completed).length;
+  const aiDrillsXp = (aiGymChallenges || []).reduce((sum, c) => sum + (c.completed ? (c.scoreAwarded || 20) : 0), 0);
   const myAiPoints = isAiCohort
-    ? (completedAiDrills * 20) + (journalSubmitted ? 25 : 0)
+    ? aiDrillsXp + (journalSubmitted ? 25 : 0)
     : 0;
 
   const displayName = getDisplayName(user);
@@ -3301,16 +3593,20 @@ export default function DashboardPage() {
     }
   }
 
+  // Always show the complete list of cohort peers sorted by XP descending
   const leaderboardRows = rawLeaderboard
-    .filter((entry) => (entry.totalPoints > 0) || entry.isCurrentUser)
-    .sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
+    .sort((a, b) => {
+      const ptsDiff = (b.totalPoints || 0) - (a.totalPoints || 0);
+      if (ptsDiff !== 0) return ptsDiff;
+      return (a.displayName || '').localeCompare(b.displayName || '');
+    });
 
   leaderboardRows.forEach((entry, idx) => {
     entry.rank = idx + 1;
   });
 
   const myLeaderboardEntry = userEntry || leaderboardRows.find((entry) => entry.isCurrentUser) || null;
-  const topLeaderboard = leaderboardRows.slice(0, 6);
+  const topLeaderboard = leaderboardRows;
   const assignmentsSubmittedCount = myLeaderboardEntry?.assignmentsSubmitted || (isAiCohort && journalSubmitted ? 1 : 0);
   const currentDateLabel = formatDateLabel();
   const calendarEventDefinitions = buildCalendarEventDefinitions(weeks);
@@ -4469,13 +4765,8 @@ export default function DashboardPage() {
               </h3>
             </div>
             {isAiCohort && (() => {
-              const weekdayStr = TODAY_GYM_DAY === 1 ? (aiLang === 'hindi' ? 'बुधवार' : 'Wednesday')
-                : TODAY_GYM_DAY === 2 ? (aiLang === 'hindi' ? 'गुरुवार' : 'Thursday')
-                : TODAY_GYM_DAY === 3 ? (aiLang === 'hindi' ? 'शुक्रवार' : 'Friday')
-                : TODAY_GYM_DAY === 4 ? (aiLang === 'hindi' ? 'शनिवार' : 'Saturday')
-                : TODAY_GYM_DAY === 5 ? (aiLang === 'hindi' ? 'रविवार' : 'Sunday')
-                : TODAY_GYM_DAY === 6 ? (aiLang === 'hindi' ? 'सोमवार' : 'Monday')
-                : (aiLang === 'hindi' ? 'मंगलवार' : 'Tuesday');
+              const totalGymDays = aiGymChallenges.length || 10;
+              const weekdayStr = getAiGymWeekday(TODAY_GYM_DAY, aiLang);
 
               return (
                 <span style={{
@@ -4491,7 +4782,7 @@ export default function DashboardPage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                 }}>
-                  {aiLang === 'hindi' ? `7-दिवसीय स्ट्रीक चैलेंज • दिन ${TODAY_GYM_DAY} / 7 (${weekdayStr})` : `7-Day Streak Challenge • Day ${TODAY_GYM_DAY} of 7 (${weekdayStr})`}
+                  {aiLang === 'hindi' ? `${totalGymDays}-दिवसीय चैलेंज • दिन ${TODAY_GYM_DAY} / ${totalGymDays} (${weekdayStr})` : `${totalGymDays}-Day Challenge • Day ${TODAY_GYM_DAY} of ${totalGymDays} (${weekdayStr})`}
                 </span>
               );
             })()}
@@ -4512,17 +4803,12 @@ export default function DashboardPage() {
           >
             {isAiCohort
               ? (() => {
+                  const totalGymDays = aiGymChallenges.length || 10;
                   const todayChallenge = aiGymChallenges.find(c => c.day === TODAY_GYM_DAY) || aiGymChallenges[0];
-                  const weekdayStr = TODAY_GYM_DAY === 1 ? (aiLang === 'hindi' ? 'बुधवार' : 'Wednesday')
-                    : TODAY_GYM_DAY === 2 ? (aiLang === 'hindi' ? 'गुरुवार' : 'Thursday')
-                    : TODAY_GYM_DAY === 3 ? (aiLang === 'hindi' ? 'शुक्रवार' : 'Friday')
-                    : TODAY_GYM_DAY === 4 ? (aiLang === 'hindi' ? 'शनिवार' : 'Saturday')
-                    : TODAY_GYM_DAY === 5 ? (aiLang === 'hindi' ? 'रविवार' : 'Sunday')
-                    : TODAY_GYM_DAY === 6 ? (aiLang === 'hindi' ? 'सोमवार' : 'Monday')
-                    : (aiLang === 'hindi' ? 'मंगलवार' : 'Tuesday');
+                  const weekdayStr = getAiGymWeekday(TODAY_GYM_DAY, aiLang);
                   const categoryText = aiLang === 'hindi' ? (todayChallenge.categoryHi || todayChallenge.newExperienceHi || 'एक्सपेरिमेंट') : (todayChallenge.category || todayChallenge.newExperience || 'Experiment');
                   const challengeDesc = aiLang === 'hindi' ? (todayChallenge.challengeHi || todayChallenge.questionPromptHi || todayChallenge.challenge) : (todayChallenge.challenge || todayChallenge.questionPrompt);
-                  return `[AI माइक्रो-एक्सपेरिमेंट · दिन ${TODAY_GYM_DAY} / 7 (${weekdayStr}): ${categoryText}] ${challengeDesc} (+20 XP आज)`;
+                  return `[AI Gym · दिन ${TODAY_GYM_DAY} / ${totalGymDays} (${weekdayStr}): ${categoryText}] ${challengeDesc} (+20 XP आज)`;
                 })()
               : (isClosedDay
                 ? 'Closed today for resting. Rest up, or review previous answers!'
@@ -4576,7 +4862,7 @@ export default function DashboardPage() {
                     className="lms-gym-solve-btn"
                     onClick={() => {
                       const todayChallenge = aiGymChallenges.find(c => c.day === TODAY_GYM_DAY) || aiGymChallenges[0];
-                      setAiGymModalDay(todayChallenge);
+                      openAiGymModal(todayChallenge);
                     }}
                     style={{
                       background: '#ffffff',
@@ -4692,17 +4978,16 @@ export default function DashboardPage() {
               <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#e0f2fe', opacity: 0.9, textAlign: 'center' }}>
                 Weekly Goal
               </div>
-              <div style={{ display: 'flex', justifyContent: 'center', gap: isCompact ? '0.55rem' : '0.35rem', flexWrap: 'nowrap' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '0.35rem', flexWrap: 'wrap', maxWidth: '240px', margin: '0 auto' }}>
                 {isAiCohort ? (
-                  ['W', 'Th', 'F', 'Sa', 'Su', 'M', 'T'].map((label, idx) => {
-                    const dayNum = idx + 1; // 1 = Wednesday (Today), 2 = Thursday, 3 = Friday, 4 = Saturday, 5 = Sunday, 6 = Monday, 7 = Tuesday
-                    const challenge = aiGymChallenges.find(c => c.day === dayNum);
+                  aiGymChallenges.map((challenge) => {
+                    const dayNum = challenge.day;
+                    const shortLabels = { 1: 'D1', 2: 'D2', 3: 'D3', 4: 'D4', 5: 'D5', 6: 'D6', 7: 'D7', 8: 'D8', 9: 'D9', 10: 'D10' };
+                    const label = shortLabels[dayNum] || `D${dayNum}`;
                     const isDone = challenge?.completed;
                     const isTodayDay = dayNum === TODAY_GYM_DAY;
                     const isLocked = dayNum > TODAY_GYM_DAY;
-                    const aiWeekDayNames = ['Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday'];
-                    const aiWeekDayNamesHi = ['बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार', 'सोमवार', 'मंगलवार'];
-                    const dayName = aiLang === 'hindi' ? aiWeekDayNamesHi[idx] : aiWeekDayNames[idx];
+                    const dayName = getAiGymWeekday(challenge, aiLang);
 
                     return (
                       <button
@@ -4715,7 +5000,7 @@ export default function DashboardPage() {
                               : `🔒 Day ${dayNum} (${dayName}) is locked until ${dayName}! Practice one drill every day.`);
                             return;
                           }
-                          if (challenge) setAiGymModalDay(challenge);
+                          openAiGymModal(challenge);
                         }}
                         title={isLocked
                           ? (aiLang === 'hindi' ? `🔒 दिन ${dayNum} (${dayName}): लॉक है (${dayName} को अनलॉक होगा)` : `🔒 Day ${dayNum} (${dayName}): Locked (Unlocks ${dayName})`)
@@ -4738,7 +5023,7 @@ export default function DashboardPage() {
                             : isLocked
                               ? 'rgba(255, 255, 255, 0.5)'
                               : '#ffffff',
-                          fontSize: isLocked ? '0.62rem' : '0.72rem',
+                          fontSize: isLocked ? '0.6rem' : '0.68rem',
                           fontWeight: 800,
                           display: 'flex',
                           alignItems: 'center',
@@ -4828,7 +5113,7 @@ export default function DashboardPage() {
                   height: '100%',
                   background: '#ffffff',
                   width: isAiCohort
-                    ? `${(aiGymChallenges.filter(c => c.completed).length / 7) * 100}%`
+                    ? `${(aiGymChallenges.filter(c => c.completed).length / Math.max(aiGymChallenges.length, 1)) * 100}%`
                     : `${(weeklyGoalDays.filter(d => d.active).length / 4) * 100}%`,
                   transition: 'width 0.3s ease'
                 }} />
@@ -4975,8 +5260,8 @@ export default function DashboardPage() {
                   <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.75rem' : '0.8125rem' }}>
                     {isAiCohort
                       ? (aiLang === 'hindi'
-                          ? `स्ट्रीक: ${completedAiDrills} / 7 दिन पूर्ण`
-                          : `Streak: ${completedAiDrills} / 7 days completed`)
+                          ? `स्ट्रीक: ${completedAiDrills} / ${aiGymChallenges.length || 10} दिन पूर्ण`
+                          : `Streak: ${completedAiDrills} / ${aiGymChallenges.length || 10} days completed`)
                       : `Total: ${gymProgress.length} ${gymProgress.length === 1 ? 'day' : 'days'}`
                     }
                   </div>
@@ -6234,10 +6519,9 @@ export default function DashboardPage() {
   }
 
   function renderCohortView() {
-    const studentList = leaderboard.length > 0 ? leaderboard : [
-      { userId: '1', displayName: 'Vipul Kohli', completedLectures: 0, totalPoints: 0, isCurrentUser: false },
+    const studentList = leaderboardRows.length > 0 ? leaderboardRows : (leaderboard.length > 0 ? leaderboard : [
       { userId: '2', displayName: displayName, completedLectures: 0, totalPoints: 0, isCurrentUser: true }
-    ];
+    ]);
 
     return (
       <div style={{ display: 'grid', gap: '1.5rem' }}>
@@ -6705,8 +6989,10 @@ export default function DashboardPage() {
   }
 
   function renderAiGymView() {
+    const totalGymDays = aiGymChallenges.length || 10;
     const completedDays = aiGymChallenges.filter(c => c.completed).length;
     const totalPoints = aiGymChallenges.reduce((sum, c) => sum + (c.completed ? (c.scoreAwarded || 20) : 0), 0);
+    const isAdminViewer = Boolean(isAdmin || user?.isAdmin || user?.username === 'admin');
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%' }}>
@@ -6733,14 +7019,14 @@ export default function DashboardPage() {
             />
             <div>
               <div style={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#e0f2fe' }}>
-                7-Day AI Intuition Gym & Streak Tracker
+                {totalGymDays}-Day AI Intuition Gym & Streak Tracker
               </div>
               <h2 style={{ fontSize: isMobile ? '1.25rem' : '1.6rem', fontWeight: 800, margin: '0.2rem 0', color: '#ffffff' }}>
-                {aiLang === 'hindi' ? 'AI Seekho, AI Apnao • Daily Micro-Experiments' : 'Hands-On AI Practice • 1 Question Everyday'}
+                {aiLang === 'hindi' ? 'AI Seekho, AI Apnao • Daily AI Challenges' : 'Hands-On AI Practice • 1 Question Everyday'}
               </h2>
               <p style={{ fontSize: isMobile ? '0.82rem' : '0.88rem', color: '#e0f2fe', margin: 0, opacity: 0.95, maxWidth: '640px' }}>
                 {aiLang === 'hindi'
-                  ? 'Har din 1 micro-experiment karein (20 XP). Agar koi din miss ho jaye, toh AI Gym mein catch-up karke 8 XP earn karein.'
+                  ? 'हर दिन 1 प्रश्न/एक्सपेरिमेंट हल करें (20 XP)। कोई दिन छूट जाए तो कैच-अप करके 8 XP पाएं।'
                   : 'Solve 1 drill daily for 20 XP on the scheduled day. Missed days can be completed anytime here for 8 XP catch-up.'}
               </p>
             </div>
@@ -6749,7 +7035,7 @@ export default function DashboardPage() {
           <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', justifyContent: isMobile ? 'space-between' : 'flex-start' }}>
             <div style={{ background: 'rgba(255, 255, 255, 0.15)', backdropFilter: 'blur(8px)', borderRadius: '16px', padding: '0.75rem 1.25rem', textAlign: 'center', flex: isMobile ? 1 : 'none' }}>
               <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#e0f2fe', textTransform: 'uppercase' }}>Streak</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#ffffff' }}>{completedDays} / 7</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#ffffff' }}>{completedDays} / {totalGymDays}</div>
             </div>
             <div style={{ background: 'rgba(255, 255, 255, 0.15)', backdropFilter: 'blur(8px)', borderRadius: '16px', padding: '0.75rem 1.25rem', textAlign: 'center', flex: isMobile ? 1 : 'none' }}>
               <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#e0f2fe', textTransform: 'uppercase' }}>XP Earned</div>
@@ -6758,16 +7044,17 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 7-Day Roadmap Grid */}
+        {/* Daily Roadmap Grid */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' }}>
           {aiGymChallenges.map((challenge) => {
             const isToday = challenge.day === TODAY_GYM_DAY;
             const isCompleted = challenge.completed;
             const isPast = challenge.day < TODAY_GYM_DAY;
             const isFuture = challenge.day > TODAY_GYM_DAY;
-            const aiWeekDays = ['Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday'];
-            const aiWeekDaysHi = ['बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार', 'सोमवार', 'मंगलवार'];
-            const dayWeekday = aiLang === 'hindi' ? aiWeekDaysHi[challenge.day - 1] : aiWeekDays[challenge.day - 1];
+            const dayWeekday = getAiGymWeekday(challenge, aiLang);
+            const submittedAnsText = extractAiAnswerText(challenge.answer);
+            const feedbackText = aiLang === 'hindi' ? (challenge.feedbackHi || challenge.feedback) : (challenge.feedback || challenge.feedbackHi);
+            const rubricList = aiLang === 'hindi' ? (challenge.rubricPointsHi || challenge.rubricPoints) : (challenge.rubricPoints || challenge.rubricPointsHi);
 
             return (
               <div
@@ -6784,7 +7071,7 @@ export default function DashboardPage() {
                   boxShadow: isToday ? '0 8px 24px rgba(2, 122, 155, 0.12)' : isFuture ? 'none' : '0 4px 16px rgba(15, 40, 80, 0.04)',
                   display: 'flex',
                   justifyContent: 'space-between',
-                  alignItems: isMobile ? 'stretch' : 'center',
+                  alignItems: isMobile ? 'stretch' : 'flex-start',
                   flexDirection: isMobile ? 'column' : 'row',
                   gap: '1rem',
                   position: 'relative',
@@ -6866,42 +7153,71 @@ export default function DashboardPage() {
                         <span>🔒</span>
                         <span>
                           {aiLang === 'hindi'
-                            ? `यह चुनौती ${dayWeekday} को अनलॉक होगी। सीखने की गति और आदत बनाए रखने के लिए हर दिन केवल एक चुनौती खुलती है!`
-                            : `This challenge unlocks on ${dayWeekday}. Challenges unlock day-by-day to maintain steady learning habits!`}
+                            ? `यह चुनौती ${dayWeekday} (${challenge.date}) को अनलॉक होगी। सीखने की गति बनाए रखने के लिए हर दिन एक प्रश्न खुलता है!`
+                            : `This challenge unlocks on ${dayWeekday} (${challenge.date}). Challenges unlock day-by-day to maintain steady learning habits!`}
                         </span>
                       </p>
                     ) : (
-                      <p style={{ fontSize: isMobile ? '0.82rem' : '0.85rem', color: '#475569', margin: 0, lineHeight: 1.45, maxWidth: '720px' }}>
-                        {aiLang === 'hindi'
-                          ? (challenge.questionPromptHi || challenge.challengeHi || challenge.questionPrompt)
-                          : (challenge.questionPrompt || challenge.challenge)
-                        }
-                      </p>
+                      <>
+                        <p style={{ fontSize: isMobile ? '0.82rem' : '0.85rem', color: '#475569', margin: 0, lineHeight: 1.5, maxWidth: '720px', whiteSpace: 'pre-line' }}>
+                          {aiLang === 'hindi'
+                            ? (challenge.questionPromptHi || challenge.challengeHi || challenge.questionPrompt)
+                            : (challenge.questionPrompt || challenge.challenge)
+                          }
+                        </p>
+
+                        {isCompleted && submittedAnsText && (
+                          <div style={{
+                            marginTop: '0.75rem',
+                            background: '#f0fdf4',
+                            border: '1px solid #bbf7d0',
+                            borderRadius: '12px',
+                            padding: '0.75rem 0.9rem',
+                          }}>
+                            <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#15803d', textTransform: 'uppercase', marginBottom: '0.25rem' }}>
+                              {aiLang === 'hindi' ? '✅ आपका सबमिट किया गया उत्तर' : '✅ Your Submitted Answer'}
+                            </div>
+                            <div style={{ fontSize: '0.85rem', color: '#0f172a', lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                              {submittedAnsText}
+                            </div>
+                            {(feedbackText || (rubricList && rubricList.length > 0)) && (
+                              <div style={{ marginTop: '0.6rem', paddingTop: '0.55rem', borderTop: '1px dashed #86efac', fontSize: '0.8rem', color: '#166534', lineHeight: 1.45 }}>
+                                {rubricList && rubricList.length > 0 && (
+                                  <ul style={{ margin: '0 0 0.35rem 1.1rem', padding: 0 }}>
+                                    {rubricList.map((pt, idx) => <li key={idx}>{pt}</li>)}
+                                  </ul>
+                                )}
+                                {feedbackText && <div style={{ fontWeight: 600 }}>{feedbackText}</div>}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: isMobile ? 'stretch' : 'flex-end', gap: '0.75rem', width: isMobile ? '100%' : 'auto' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: isMobile ? 'stretch' : 'flex-end', gap: '0.75rem', width: isMobile ? '100%' : 'auto', flexShrink: 0 }}>
                   {isCompleted ? (
-                    <div style={{ textAlign: isMobile ? 'left' : 'right', display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: isMobile ? '100%' : 'auto' }}>
+                    <div style={{ textAlign: isMobile ? 'left' : 'right', display: 'flex', flexDirection: isMobile ? 'row' : 'column', justifyContent: 'space-between', alignItems: isMobile ? 'center' : 'flex-end', gap: '0.5rem', width: isMobile ? '100%' : 'auto' }}>
                       <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#059669' }}>
                         +{challenge.scoreAwarded || 20} XP
                       </div>
                       <button
                         type="button"
-                        onClick={() => setAiGymModalDay(challenge)}
+                        onClick={() => openAiGymModal(challenge)}
                         style={{
-                          border: '1px solid #cbd5e1',
+                          border: '1px solid #027A9B',
                           background: '#ffffff',
-                          color: '#475569',
+                          color: '#027A9B',
                           borderRadius: '999px',
                           padding: '0.5rem 1rem',
                           fontSize: '0.8rem',
-                          fontWeight: 600,
+                          fontWeight: 700,
                           cursor: 'pointer',
                         }}
                       >
-                        {aiLang === 'hindi' ? 'समाधान देखें' : 'Review Solution'}
+                        {aiLang === 'hindi' ? 'उत्तर देखें / बदलें' : 'View / Edit Answer'}
                       </button>
                     </div>
                   ) : isFuture ? (
@@ -6909,8 +7225,8 @@ export default function DashboardPage() {
                       type="button"
                       onClick={() => {
                         toast.info(aiLang === 'hindi'
-                          ? `🔒 दिन ${challenge.day} की चुनौती ${dayWeekday} को अनलॉक होगी। आज की चुनौती (दिन 1) हल करें!`
-                          : `🔒 Day ${challenge.day} unlocks on ${dayWeekday}. Complete today's Day 1 challenge first!`);
+                          ? `🔒 दिन ${challenge.day} की चुनौती ${dayWeekday} (${challenge.date}) को अनलॉक होगी!`
+                          : `🔒 Day ${challenge.day} unlocks on ${dayWeekday} (${challenge.date})!`);
                       }}
                       style={{
                         background: '#f1f5f9',
@@ -6936,7 +7252,7 @@ export default function DashboardPage() {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => setAiGymModalDay(challenge)}
+                      onClick={() => openAiGymModal(challenge)}
                       style={{
                         background: isToday ? '#027A9B' : '#ffffff',
                         color: isToday ? '#ffffff' : '#027A9B',
@@ -6955,7 +7271,7 @@ export default function DashboardPage() {
                     >
                       {isToday
                         ? (aiLang === 'hindi' ? 'आज हल करें (+20 XP)' : 'Solve Today (+20 XP)')
-                        : (aiLang === 'hindi' ? 'कैच अप (+8 XP)' : 'Catch Up (+8 XP)')
+                        : (aiLang === 'hindi' ? 'उत्तर दें / कैच अप (+8 XP)' : 'Solve / Catch Up (+8 XP)')
                       }
                     </button>
                   )}
@@ -6964,6 +7280,81 @@ export default function DashboardPage() {
             );
           })}
         </div>
+
+        {/* Instructor / Admin Visibility: Submitted Cohort Answers */}
+        {isAdminViewer && (
+          <div style={{
+            background: '#ffffff',
+            border: '1px solid rgba(20, 49, 86, 0.1)',
+            borderRadius: '20px',
+            padding: isMobile ? '1.15rem 1rem' : '1.5rem',
+            boxShadow: '0 8px 24px rgba(15, 40, 80, 0.05)',
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#0f172a' }}>
+                  {aiLang === 'hindi' ? '📋 छात्रों के सबमिट किए गए उत्तर (Cohort Responses)' : '📋 Student Submitted Answers (Cohort Responses)'}
+                </h3>
+                <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.82rem', color: '#64748b' }}>
+                  {adminAiGymSubmissions.length} {aiLang === 'hindi' ? 'सबमिशन मिले' : 'submissions recorded across cohort'}
+                </p>
+              </div>
+              <Link
+                to="/admin"
+                style={{
+                  background: '#027A9B',
+                  color: '#ffffff',
+                  textDecoration: 'none',
+                  padding: '0.45rem 0.95rem',
+                  borderRadius: '999px',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                }}
+              >
+                Open Full Admin Responses ↗
+              </Link>
+            </div>
+
+            {adminAiGymSubmissions.length === 0 ? (
+              <div style={{ padding: '1rem', background: '#f8fafc', borderRadius: '12px', fontSize: '0.85rem', color: '#64748b' }}>
+                No student answers have been synced from DynamoDB yet. Click "Solve Today" or open Admin → AI Gym Responses to record WhatsApp answers and award XP.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                {adminAiGymSubmissions.map((sub, idx) => {
+                  const st = adminStudentsMap[sub.userId];
+                  const stName = sub.studentName || st?.name || sub.userId;
+                  return (
+                    <div key={`${sub.userId}-${sub.date}-${idx}`} style={{
+                      background: '#f8fafc',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: '14px',
+                      padding: '0.9rem 1rem',
+                    }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.35rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                          <span style={{ fontWeight: 800, color: '#0f172a', fontSize: '0.9rem' }}>{stName}</span>
+                          {sub.day && (
+                            <span style={{ background: '#e0f2fe', color: '#0369a1', fontSize: '0.72rem', fontWeight: 700, padding: '0.15rem 0.5rem', borderRadius: '999px' }}>
+                              Day {sub.day}
+                            </span>
+                          )}
+                          <span style={{ fontSize: '0.75rem', color: '#64748b' }}>{sub.date}</span>
+                        </div>
+                        <span style={{ background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0', fontSize: '0.75rem', fontWeight: 800, padding: '0.15rem 0.55rem', borderRadius: '999px' }}>
+                          ⚡ +{sub.score || 20} XP
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '0.85rem', color: '#1e293b', lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                        {extractAiAnswerText(sub.answer)}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   }
@@ -7131,14 +7522,17 @@ export default function DashboardPage() {
 
   function renderAiGymModal() {
     if (!aiGymModalDay) return null;
+    const totalGymDays = aiGymChallenges.length || 10;
     const isToday = aiGymModalDay.day === TODAY_GYM_DAY;
     const isFuture = aiGymModalDay.day > TODAY_GYM_DAY;
     const pointsAwarded = isToday ? 20 : 8;
+    const isQuizType = aiGymModalDay.type === 'quiz';
+    const optionsList = (aiLang === 'hindi' ? (aiGymModalDay.optionsHi || aiGymModalDay.options) : (aiGymModalDay.options || aiGymModalDay.optionsHi)) || [];
+    const feedbackText = aiLang === 'hindi' ? (aiGymModalDay.feedbackHi || aiGymModalDay.feedback) : (aiGymModalDay.feedback || aiGymModalDay.feedbackHi);
+    const rubricList = aiLang === 'hindi' ? (aiGymModalDay.rubricPointsHi || aiGymModalDay.rubricPoints) : (aiGymModalDay.rubricPoints || aiGymModalDay.rubricPointsHi);
 
     if (isFuture) {
-      const aiWeekDays = ['Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday'];
-      const aiWeekDaysHi = ['बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार', 'सोमवार', 'मंगलवार'];
-      const unlockDay = aiLang === 'hindi' ? aiWeekDaysHi[aiGymModalDay.day - 1] : aiWeekDays[aiGymModalDay.day - 1];
+      const unlockDay = getAiGymWeekday(aiGymModalDay, aiLang);
 
       return (
         <div
@@ -7176,8 +7570,8 @@ export default function DashboardPage() {
             </h3>
             <p style={{ fontSize: '0.92rem', color: '#475569', lineHeight: 1.55, margin: '0 0 1.5rem 0' }}>
               {aiLang === 'hindi'
-                ? `यह चुनौती ${unlockDay} को खुलेगी। रोज़ाना एक नया AI प्रयोग सीखें ताकि नियमित आदत बने और लर्निंग प्रभावी रहे!`
-                : `This drill unlocks on ${unlockDay}. One challenge unlocks per day to reinforce steady, habit-based AI learning!`}
+                ? `यह चुनौती ${unlockDay} (${aiGymModalDay.date}) को खुलेगी। रोज़ाना एक नया प्रश्न हल करें ताकि नियमित आदत बने और लर्निंग प्रभावी रहे!`
+                : `This drill unlocks on ${unlockDay} (${aiGymModalDay.date}). One challenge unlocks per day to reinforce steady, habit-based AI learning!`}
             </p>
             <button
               type="button"
@@ -7256,8 +7650,8 @@ export default function DashboardPage() {
                   textTransform: 'uppercase',
                 }}>
                   {aiLang === 'hindi'
-                    ? `दिन ${aiGymModalDay.day} / 7 • ${isToday ? 'आज सक्रिय (+20 XP)' : 'कैच-अप ड्रिल (+8 XP)'}`
-                    : `Day ${aiGymModalDay.day} of 7 • ${isToday ? 'Active Today (+20 XP)' : 'Catch-up Drill (+8 XP)'}`
+                    ? `दिन ${aiGymModalDay.day} / ${totalGymDays} • ${isToday ? 'आज सक्रिय (+20 XP)' : 'कैच-अप ड्रिल (+8 XP)'}`
+                    : `Day ${aiGymModalDay.day} of ${totalGymDays} • ${isToday ? 'Active Today (+20 XP)' : 'Catch-up Drill (+8 XP)'}`
                   }
                 </span>
                 <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>
@@ -7303,7 +7697,7 @@ export default function DashboardPage() {
               <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#027A9B', textTransform: 'uppercase', marginBottom: '0.35rem' }}>
                 {aiLang === 'hindi' ? 'चुनौती प्रश्न / प्रॉम्प्ट' : 'Challenge Question / Prompt'}
               </div>
-              <p style={{ fontSize: '0.95rem', color: '#1e293b', fontWeight: 600, lineHeight: 1.5, margin: 0 }}>
+              <p style={{ fontSize: '0.95rem', color: '#1e293b', fontWeight: 600, lineHeight: 1.55, margin: 0, whiteSpace: 'pre-line' }}>
                 {aiLang === 'hindi'
                   ? (aiGymModalDay.questionPromptHi || aiGymModalDay.challengeHi || aiGymModalDay.questionPrompt)
                   : (aiGymModalDay.questionPrompt || aiGymModalDay.challenge)
@@ -7356,29 +7750,106 @@ export default function DashboardPage() {
               </div>
             )}
 
-            <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.4rem' }}>
-                {aiLang === 'hindi' ? 'आपका उत्तर / AI के साथ क्या अनुभव रहा:' : 'Your Answer / AI Discovery Notes:'}
-              </label>
-              <textarea
-                value={aiGymInput}
-                onChange={(e) => setAiGymInput(e.target.value)}
-                placeholder={aiLang === 'hindi' ? 'अपना उत्तर साझा करें या AI के साथ जो टेस्ट किया वह यहाँ लिखें...' : 'Share your response or paste what you discovered testing this challenge...'}
-                rows={4}
-                style={{
-                  width: '100%',
-                  boxSizing: 'border-box',
-                  border: '1.5px solid #cbd5e1',
-                  borderRadius: '12px',
-                  padding: '0.85rem',
-                  fontSize: '16px',
-                  fontFamily: 'inherit',
-                  outline: 'none',
-                  resize: 'vertical',
-                  minHeight: isMobile ? '100px' : 'auto',
-                }}
-              />
-            </div>
+            {isQuizType ? (
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.5rem' }}>
+                  {aiLang === 'hindi' ? 'सही विकल्प चुनें:' : 'Select the best option:'}
+                </label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                  {optionsList.map((optText, optIdx) => {
+                    const isSelected = aiGymSelectedOption === optIdx;
+                    const showCorrectBadge = aiGymModalDay.completed && optIdx === aiGymModalDay.correctIndex;
+                    const showWrongBadge = aiGymModalDay.completed && isSelected && optIdx !== aiGymModalDay.correctIndex;
+                    return (
+                      <button
+                        key={optIdx}
+                        type="button"
+                        onClick={() => setAiGymSelectedOption(optIdx)}
+                        style={{
+                          textAlign: 'left',
+                          padding: '0.85rem 1rem',
+                          borderRadius: '12px',
+                          border: showCorrectBadge
+                            ? '2px solid #16a34a'
+                            : showWrongBadge
+                              ? '2px solid #dc2626'
+                              : isSelected
+                                ? '2px solid #027A9B'
+                                : '1.5px solid #cbd5e1',
+                          background: showCorrectBadge
+                            ? '#f0fdf4'
+                            : showWrongBadge
+                              ? '#fef2f2'
+                              : isSelected
+                                ? '#e0f2fe'
+                                : '#ffffff',
+                          color: '#0f172a',
+                          fontSize: '0.9rem',
+                          fontWeight: isSelected ? 700 : 500,
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '0.5rem',
+                        }}
+                      >
+                        <span>{optText}</span>
+                        {showCorrectBadge && <span style={{ color: '#16a34a', fontWeight: 800, fontSize: '0.8rem', whiteSpace: 'nowrap' }}>✓ सही जवाब</span>}
+                        {showWrongBadge && <span style={{ color: '#dc2626', fontWeight: 800, fontSize: '0.8rem', whiteSpace: 'nowrap' }}>आपकी पसंद</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.4rem' }}>
+                  {aiLang === 'hindi' ? 'आपका उत्तर / AI के साथ क्या अनुभव रहा:' : 'Your Answer / AI Discovery Notes:'}
+                </label>
+                <textarea
+                  value={aiGymInput}
+                  onChange={(e) => setAiGymInput(e.target.value)}
+                  placeholder={aiLang === 'hindi' ? 'अपना उत्तर साझा करें या AI के साथ जो टेस्ट किया वह यहाँ लिखें...' : 'Share your response or paste what you discovered testing this challenge...'}
+                  rows={4}
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    border: '1.5px solid #cbd5e1',
+                    borderRadius: '12px',
+                    padding: '0.85rem',
+                    fontSize: '16px',
+                    fontFamily: 'inherit',
+                    outline: 'none',
+                    resize: 'vertical',
+                    minHeight: isMobile ? '100px' : 'auto',
+                  }}
+                />
+              </div>
+            )}
+
+            {aiGymModalDay.completed && (feedbackText || (rubricList && rubricList.length > 0)) && (
+              <div style={{
+                marginTop: '1rem',
+                background: '#f0fdf4',
+                border: '1px solid #bbf7d0',
+                borderRadius: '12px',
+                padding: '0.9rem 1rem',
+              }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#15803d', textTransform: 'uppercase', marginBottom: '0.35rem' }}>
+                  {aiLang === 'hindi' ? '💡 मुख्य सीख व Feedback' : '💡 Key Insights & Feedback'}
+                </div>
+                {rubricList && rubricList.length > 0 && (
+                  <ul style={{ margin: '0 0 0.45rem 1.15rem', padding: 0, fontSize: '0.85rem', color: '#14532d', lineHeight: 1.5 }}>
+                    {rubricList.map((pt, idx) => <li key={idx}>{pt}</li>)}
+                  </ul>
+                )}
+                {feedbackText && (
+                  <p style={{ margin: 0, fontSize: '0.86rem', color: '#166534', fontWeight: 600, lineHeight: 1.5 }}>
+                    {feedbackText}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <div style={{ display: 'flex', flexDirection: isMobile ? 'column-reverse' : 'row', justifyContent: 'flex-end', gap: '0.75rem' }}>
@@ -7445,7 +7916,7 @@ export default function DashboardPage() {
 
   if (activeView === 'gym') {
     viewEyebrow = 'AI Gym';
-    viewTitle = '7-Day AI Intuition Gym';
+    viewTitle = 'AI Intuition Gym';
     viewSubtitle = aiLang === 'hindi'
       ? 'Roz ek naya AI micro-experiment karein aur apni AI intuition build karein.'
       : 'Daily micro-experiments to build your practical, real-world AI intuition.';

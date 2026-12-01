@@ -162,7 +162,12 @@ async function buildLeaderboard(courseId, currentUserId, event) {
     }),
   ]);
 
+  const isAiCourse = String(courseId).toLowerCase().includes('ai');
   const enrolledUserIds = new Set((enrollmentsResult.Items || []).map(item => item.enrollmentId));
+  for (const item of (enrollmentsResult.Items || [])) {
+    if (item.userId) enrolledUserIds.add(item.userId);
+    if (item.email) enrolledUserIds.add(item.email);
+  }
 
   function hasSupplementalStudentContent(week) {
     return (week.assignments?.length || 0) > 0
@@ -182,13 +187,15 @@ async function buildLeaderboard(courseId, currentUserId, event) {
   for (const item of (progressResult.Items || [])) {
     const itemUserId = item.userId || (item.pk ? item.pk.replace('USER#', '') : null);
     if (!itemUserId) continue;
-    if (!enrolledUserIds.has(itemUserId)) continue;
+    if (enrolledUserIds.size > 0 && !enrolledUserIds.has(itemUserId) && !enrolledUserIds.has(item.userId)) continue;
 
-    // PM Gym question completion gives 2 points
+    // PM Gym / AI Gym question completion gives score points
     if (item.sk && item.sk.startsWith('GYM#')) {
       const entry = getOrCreateEntry(leaderboardEntries, itemUserId, userProfiles, currentUserId);
-      entry.score += 2;
-      entry.totalPoints += 2;
+      let points = typeof item.score === 'number' ? item.score : (isAiCourse ? 20 : 2);
+      if ((isAiCourse || item.type === 'ai-gym-response') && points === 1) points = 20;
+      entry.score += points;
+      entry.totalPoints += points;
       entry.lastActivity = laterDate(entry.lastActivity, toIso(item.submittedAt));
       continue;
     }
@@ -233,7 +240,18 @@ async function buildLeaderboard(courseId, currentUserId, event) {
     entry.lastActivity = laterDate(entry.lastActivity, toIso(item.uploadedAt));
   }
 
-  if (enrolledUserIds.has(currentUserId) && !leaderboardEntries.has(currentUserId)) {
+  for (const enrollItem of (enrollmentsResult.Items || [])) {
+    const rawId = enrollItem.userId || enrollItem.enrollmentId;
+    if (!rawId) continue;
+    if (!leaderboardEntries.has(rawId)) {
+      leaderboardEntries.set(
+        rawId,
+        makeLeaderboardEntry(rawId, userProfiles.get(rawId), currentUserId),
+      );
+    }
+  }
+
+  if (currentUserId && !leaderboardEntries.has(currentUserId)) {
     leaderboardEntries.set(
       currentUserId,
       makeLeaderboardEntry(currentUserId, userProfiles.get(currentUserId), currentUserId),

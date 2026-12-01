@@ -2301,9 +2301,11 @@ function GymSubmissionsTab({ courseId, onSwitchTab }) {
                   const question = gymQuestions[sub.date];
                   const isQuiz = sub.type === 'quiz';
                   
-                  let answerDisplay = sub.answer;
+                  let answerDisplay = typeof sub.answer === 'object' && sub.answer !== null
+                    ? (sub.answer.answer || sub.answer.text || JSON.stringify(sub.answer))
+                    : String(sub.answer ?? '');
                   if (isQuiz && question && question.options) {
-                    const optIdx = parseInt(sub.answer, 10);
+                    const optIdx = parseInt(answerDisplay, 10);
                     if (!isNaN(optIdx) && question.options[optIdx] !== undefined) {
                       const optLetter = String.fromCharCode(65 + optIdx);
                       answerDisplay = `Option ${optLetter}: ${question.options[optIdx]}`;
@@ -2572,13 +2574,32 @@ function AiGymSubmissionsTab({ courseId, onSwitchTab }) {
         }
       }
 
-      // Filter for AI Gym entries
+      // Filter for AI Gym entries across all 10 days or AI courses
+      const aiDateSet = new Set(INITIAL_GYM_CHALLENGES.map(c => c.date));
       const aiSubs = deduped.filter(s => {
         if (s.type === 'ai-gym-response') return true;
         if (s.day != null) return true;
-        if (s.challengeTitle && (s.challengeTitle.includes('Micro') || s.challengeTitle.includes('माइक्रो') || s.challengeTitle.includes('AI'))) return true;
-        if (s.date && (s.date.startsWith('2026-11-25') || s.date.startsWith('2026-11-26') || s.date.startsWith('2026-11-27') || s.date.startsWith('2026-11-28') || s.date.startsWith('2026-11-29') || s.date.startsWith('2026-11-30') || s.date.startsWith('2026-12-01'))) return true;
+        if (s.courseId && String(s.courseId).toLowerCase().includes('ai')) return true;
+        if (s.date && aiDateSet.has(s.date)) return true;
+        const rawAns = s.answer;
+        if (typeof rawAns === 'object' && rawAns !== null && (rawAns.type === 'ai-gym-response' || rawAns.day != null)) return true;
+        if (s.challengeTitle && (s.challengeTitle.includes('Micro') || s.challengeTitle.includes('माइक्रो') || s.challengeTitle.includes('AI') || s.challengeTitle.includes('Tokens') || s.challengeTitle.includes('Context'))) return true;
         return false;
+      }).map(s => {
+        const rawAns = s.answer;
+        const cleanAns = (typeof rawAns === 'object' && rawAns !== null)
+          ? (rawAns.answer || rawAns.text || JSON.stringify(rawAns))
+          : (rawAns ?? '');
+        const resolvedDay = s.day || (typeof rawAns === 'object' && rawAns !== null ? rawAns.day : null) || (s.date ? (INITIAL_GYM_CHALLENGES.find(m => m.date === s.date)?.day) : null);
+        const resolvedTitle = s.challengeTitle || (typeof rawAns === 'object' && rawAns !== null ? rawAns.challengeTitle : null);
+        const resolvedScore = s.score === 1 ? 20 : (typeof s.score === 'number' ? s.score : 20);
+        return {
+          ...s,
+          answer: String(cleanAns),
+          day: resolvedDay,
+          challengeTitle: resolvedTitle,
+          score: resolvedScore,
+        };
       });
 
       setSubmissions(aiSubs);
@@ -2602,10 +2623,14 @@ function AiGymSubmissionsTab({ courseId, onSwitchTab }) {
             await adminSaveGymQuestion(c.courseId, {
               date: ch.date,
               day: ch.day,
-              type: 'text',
-              text: ch.questionPrompt,
-              title: ch.caseStudyTitle,
-              explanation: ch.challenge,
+              type: ch.type || 'text',
+              text: ch.questionPromptHi || ch.questionPrompt,
+              title: ch.caseStudyTitleHi || ch.caseStudyTitle,
+              options: ch.options || null,
+              optionsHi: ch.optionsHi || null,
+              correctIndex: typeof ch.correctIndex === 'number' ? ch.correctIndex : null,
+              explanation: ch.feedback || ch.challenge || '',
+              explanationHi: ch.feedbackHi || ch.challengeHi || '',
               isAiGym: true,
               score: 20,
             });
@@ -2614,7 +2639,7 @@ function AiGymSubmissionsTab({ courseId, onSwitchTab }) {
           }
         }
       }
-      toast.success('All 7 AI Gym micro-experiment questions seeded into DynamoDB!');
+      toast.success(`All ${INITIAL_GYM_CHALLENGES.length} AI Gym questions seeded into DynamoDB!`);
       load();
     } catch (err) {
       toast.error('Failed to seed questions.');
@@ -2680,23 +2705,23 @@ function AiGymSubmissionsTab({ courseId, onSwitchTab }) {
     }
   }
 
-  const aiDaysMeta = [
-    { day: 1, date: '2026-11-25', weekday: 'Wednesday', weekdayHi: 'बुधवार', title: 'Micro-Experiment 1: AI as Personal Learning Companion' },
-    { day: 2, date: '2026-11-26', weekday: 'Thursday', weekdayHi: 'गुरुवार', title: 'Micro-Experiment 2: AI as Communication & Tone Editor' },
-    { day: 3, date: '2026-11-27', weekday: 'Friday', weekdayHi: 'शुक्रवार', title: 'Micro-Experiment 3: AI as Planning & Scheduling Assistant' },
-    { day: 4, date: '2026-11-28', weekday: 'Saturday', weekdayHi: 'शनिवार', title: 'Micro-Experiment 4: Document Intelligence & Extraction' },
-    { day: 5, date: '2026-11-29', weekday: 'Sunday', weekdayHi: 'रविवार', title: 'Micro-Experiment 5: Structured Decision Matrix & Trade-offs' },
-    { day: 6, date: '2026-11-30', weekday: 'Monday', weekdayHi: 'सोमवार', title: 'Micro-Experiment 6: Verification & Hallucination Spotting' },
-    { day: 7, date: '2026-12-01', weekday: 'Tuesday', weekdayHi: 'मंगलवार', title: 'Micro-Experiment 7: Iteration & Solution Refinement' },
-  ];
+  const aiDaysMeta = INITIAL_GYM_CHALLENGES.map((ch) => ({
+    day: ch.day,
+    date: ch.date,
+    weekday: ch.weekday,
+    weekdayHi: ch.weekdayHi,
+    title: ch.caseStudyTitleHi || ch.caseStudyTitle,
+    type: ch.type || 'text',
+    options: ch.optionsHi || ch.options || null,
+  }));
 
   const filtered = submissions.filter(sub => {
     const term = search.toLowerCase();
     const studentInfo = students[sub.userId] || {};
-    const stSearch = `${studentInfo.name || ''} ${studentInfo.email || ''} ${sub.userId || ''}`.toLowerCase();
-    const titleSearch = (sub.challengeTitle || '').toLowerCase();
-    const ansSearch = (sub.answer || '').toLowerCase();
-    const dateSearch = (sub.date || '').toLowerCase();
+    const stSearch = `${studentInfo.name || ''} ${studentInfo.email || ''} ${sub.studentName || ''} ${sub.userId || ''}`.toLowerCase();
+    const titleSearch = String(sub.challengeTitle || '').toLowerCase();
+    const ansSearch = String(sub.answer || '').toLowerCase();
+    const dateSearch = String(sub.date || '').toLowerCase();
     const matchesTerm = stSearch.includes(term) || titleSearch.includes(term) || ansSearch.includes(term) || dateSearch.includes(term);
 
     if (!matchesTerm) return false;
@@ -2784,9 +2809,9 @@ function AiGymSubmissionsTab({ courseId, onSwitchTab }) {
       {/* Header and Stat Badges */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
         <div>
-          <div style={s.cardTitle}>AI Gym Responses (7-Day Daily Micro-Experiments)</div>
+          <div style={s.cardTitle}>AI Gym Responses ({INITIAL_GYM_CHALLENGES.length}-Day Daily Challenges & Micro-Experiments)</div>
           <div style={{ fontSize: '0.825rem', color: 'var(--muted-foreground)', marginTop: '0.2rem' }}>
-            Track daily hands-on AI experiments submitted by AI Beginners cohort learners.
+            Track daily hands-on AI experiments, MCQs, and reflections submitted by AI Beginners cohort learners.
           </div>
         </div>
 
@@ -2798,7 +2823,7 @@ function AiGymSubmissionsTab({ courseId, onSwitchTab }) {
             👥 {uniqueStudentCount} Active Students
           </span>
           <span style={{ ...s.badge, background: '#fef3c7', color: '#b45309', border: '1px solid #fde68a', padding: '0.35rem 0.75rem', fontSize: '0.8rem', fontWeight: 700 }}>
-            ⚡ Day 2 Active (Thursday)
+            ⚡ {INITIAL_GYM_CHALLENGES.length} Challenges Active
           </span>
         </div>
       </div>
@@ -2814,11 +2839,11 @@ function AiGymSubmissionsTab({ courseId, onSwitchTab }) {
           />
           
           <select 
-            style={{ ...s.input, width: '220px', marginBottom: 0, paddingRight: '1.5rem' }}
+            style={{ ...s.input, width: '240px', marginBottom: 0, paddingRight: '1.5rem' }}
             value={selectedDayFilter}
             onChange={e => setSelectedDayFilter(e.target.value)}
           >
-            <option value="all">All Days (Days 1 to 7)</option>
+            <option value="all">All Days (Days 1 to {INITIAL_GYM_CHALLENGES.length})</option>
             <option value="1">Day 1: Learning Companion (Wed Nov 25)</option>
             <option value="2">Day 2: Tone & Writing Editor (Thu Nov 26)</option>
             <option value="3">Day 3: Planning Assistant (Fri Nov 27)</option>
@@ -2826,6 +2851,9 @@ function AiGymSubmissionsTab({ courseId, onSwitchTab }) {
             <option value="5">Day 5: Decision Matrix (Sun Nov 29)</option>
             <option value="6">Day 6: Verification & Facts (Mon Nov 30)</option>
             <option value="7">Day 7: Solution Refinement (Tue Dec 01)</option>
+            <option value="8">Day 8: Q1 MCQ · Tokens (Wed Dec 02)</option>
+            <option value="9">Day 9: Q2 Text · Tokens & Numbers (Thu Dec 03)</option>
+            <option value="10">Day 10: Q3 Text · Context Window (Fri Dec 04)</option>
           </select>
         </div>
 
@@ -2921,10 +2949,18 @@ function AiGymSubmissionsTab({ courseId, onSwitchTab }) {
                   const subDay = sub.day || (sub.date ? (aiDaysMeta.find(m => m.date === sub.date)?.day) : 1);
                   const dayMeta = aiDaysMeta.find(m => m.day === subDay) || { weekday: '', weekdayHi: '', title: sub.challengeTitle || `Day ${subDay}` };
                   const challengeTitle = sub.challengeTitle || dayMeta.title;
-                  const answerText = typeof sub.answer === 'string' ? sub.answer : JSON.stringify(sub.answer);
+                  let answerText = typeof sub.answer === 'string'
+                    ? sub.answer
+                    : (typeof sub.answer === 'object' && sub.answer !== null ? (sub.answer.answer || sub.answer.text || JSON.stringify(sub.answer)) : String(sub.answer ?? ''));
+                  if (dayMeta.type === 'quiz' && dayMeta.options) {
+                    const optIdx = typeof sub.selectedIndex === 'number' ? sub.selectedIndex : parseInt(answerText, 10);
+                    if (!isNaN(optIdx) && dayMeta.options[optIdx]) {
+                      answerText = dayMeta.options[optIdx];
+                    }
+                  }
                   const isLong = answerText && answerText.length > 70;
                   const snippet = isLong ? `${answerText.slice(0, 70)}…` : answerText;
-                  const xp = typeof sub.score === 'number' ? sub.score : 20;
+                  const xp = sub.score === 1 ? 20 : (typeof sub.score === 'number' ? sub.score : 20);
 
                   return (
                     <tr key={i}>
@@ -3114,6 +3150,9 @@ function AiGymSubmissionsTab({ courseId, onSwitchTab }) {
                     <option value={5}>Day 5: Decision Matrix (Sun Nov 29)</option>
                     <option value={6}>Day 6: Verification & Facts (Mon Nov 30)</option>
                     <option value={7}>Day 7: Solution Refinement (Tue Dec 01)</option>
+                    <option value={8}>Day 8: Q1 MCQ · Tokens (Wed Dec 02)</option>
+                    <option value={9}>Day 9: Q2 Text · Tokens & Numbers (Thu Dec 03)</option>
+                    <option value={10}>Day 10: Q3 Text · Context Window (Fri Dec 04)</option>
                   </select>
                 </div>
                 <div>

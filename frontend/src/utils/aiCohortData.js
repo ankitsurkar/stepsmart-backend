@@ -541,7 +541,7 @@ export function getTodayGymDay() {
     const startDate = new Date(Date.UTC(2026, 10, 25)); // Nov 25, 2026 (Month is 0-indexed: 10 = Nov)
     const diffDays = Math.floor((currentDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
     if (diffDays < 1) return 1;
-    if (diffDays > 7) return 7;
+    if (diffDays > 10) return 10;
     return diffDays;
   } catch (err) {
     return 2;
@@ -682,6 +682,100 @@ export const INITIAL_GYM_CHALLENGES = [
     categoryHi: "सटीक सुधार",
     promptSuggestion: "Here is my previous prompt and output: [Paste]. Help me elevate this to level 2: add edge case handling, role constraints, and output formatting.",
     promptSuggestionHi: "मेरा पिछला प्रॉम्प्ट और आउटपुट यह था: [पेस्ट करें]। इसे लेवल 2 पर ले जाने में मदद करो: अतिरिक्त शर्तें जोड़ो और स्ट्रक्चर्ड आउटपुट दो।",
+    type: 'text',
+    completed: false
+  },
+  {
+    day: 8,
+    date: '2026-12-02',
+    weekday: 'Wednesday',
+    weekdayHi: 'बुधवार',
+    caseStudyTitle: "Q1 · MCQ · Tokens (Hindi vs English)",
+    caseStudyTitleHi: "Q1 · MCQ · Tokens (Hindi बनाम English)",
+    challenge: "एक ही बात Hindi और English में लिखने पर आम तौर पर किसमें ज़्यादा tokens लगने की संभावना है, और क्यों?",
+    challengeHi: "एक ही बात Hindi और English में लिखने पर आम तौर पर किसमें ज़्यादा tokens लगने की संभावना है, और क्यों?",
+    questionPrompt: "The same sentence is written in two ways:\n\nEnglish: \"Please send me the material list today.\"\nHindi: \"कृपया आज मुझे material की सूची भेजिए।\"\n\nWhich one is likely to use more tokens, and why?",
+    questionPromptHi: "एक ही बात दो तरह से लिखी गई:\n\nEnglish: \"Please send me the material list today.\"\nHindi: \"कृपया आज मुझे material की सूची भेजिए।\"\n\nआम तौर पर किसमें ज़्यादा tokens लगने की संभावना है, और क्यों?",
+    newExperience: "AI Systems · Prediction",
+    newExperienceHi: "AI सिस्टम · अनुमान लगाना",
+    category: "Tokens",
+    categoryHi: "Tokens",
+    type: 'quiz',
+    options: [
+      "A. दोनों में बराबर, क्योंकि मतलब एक ही है (Equal in both)",
+      "B. Hindi में, क्योंकि tokenizer देवनागरी को अक्सर ज़्यादा छोटे टुकड़ों में तोड़ता है",
+      "C. English में, क्योंकि English के शब्द लंबे होते हैं",
+      "D. जितने शब्द, उतने ही tokens"
+    ],
+    optionsHi: [
+      "A. दोनों में बराबर, क्योंकि मतलब एक ही है",
+      "B. Hindi में, क्योंकि tokenizer देवनागरी को अक्सर ज़्यादा छोटे टुकड़ों में तोड़ता है",
+      "C. English में, क्योंकि English के शब्द लंबे होते हैं",
+      "D. जितने शब्द, उतने ही tokens"
+    ],
+    correctIndex: 1,
+    feedback: "Token count is determined by how the tokenizer works, not by word count. Many tokenizers are built better for English, so Hindi often takes more tokens. The real impact is that a Hindi prompt takes more room in your context window.",
+    feedbackHi: "सही जवाब: B — Token गिनती शब्दों से नहीं, tokenizer के तरीके से तय होती है। कई tokenizers English पर ज़्यादा अच्छी तरह बने होते हैं, इसलिए Hindi में अक्सर ज़्यादा tokens लगते हैं। इसका असली असर यह है कि Hindi prompt आपकी window में ज़्यादा जगह लेगा। (सटीक गिनती model के tokenizer पर निर्भर करती है। Tokenizer tool से जाँचा जा सकता है।)",
+    completed: false
+  },
+  {
+    day: 9,
+    date: '2026-12-03',
+    weekday: 'Thursday',
+    weekdayHi: 'गुरुवार',
+    caseStudyTitle: "Q2 · Text answer · Tokens & Numbers",
+    caseStudyTitleHi: "Q2 · Text answer · Tokens और नंबर",
+    challenge: "क्या पास-पास Token IDs (101, 102) का मतलब है कि शब्द एक जैसे हैं? Model रिश्ते कैसे पकड़ता है?",
+    challengeHi: "क्या पास-पास Token IDs (101, 102) का मतलब है कि शब्द एक जैसे हैं? Model रिश्ते कैसे पकड़ता है?",
+    questionPrompt: "Suppose a tokenizer gives these example IDs:\n\nApple = 101 · Banana = 102 · Car = 245\n\nYour friend says: \"101 and 102 are next to each other, so the model will understand that Apple and Banana are similar.\"\n\nIs your friend right? Write your reason in 2–3 lines, and explain how the model captures relationships.",
+    questionPromptHi: "मान लीजिए किसी tokenizer ने ये उदाहरण IDs दिए:\n\nApple = 101 · Banana = 102 · Car = 245\n\nआपके दोस्त ने कहा: \"101 और 102 पास-पास हैं, इसलिए model समझ जाएगा कि Apple और Banana एक जैसे हैं।\"\n\nक्या वह सही है? 2–3 line में अपना कारण लिखिए। साथ में बताइए कि model रिश्ते कैसे पकड़ता है।",
+    newExperience: "AI Systems · Reasoning",
+    newExperienceHi: "AI सिस्टम · तर्क समझना",
+    category: "Tokens & Embeddings",
+    categoryHi: "Tokens और नंबर",
+    type: 'text',
+    rubricPoints: [
+      "Your friend is not right. Token ID is just a label / identifier.",
+      "Nearby IDs carry no semantic meaning.",
+      "The model captures relationships through embeddings (learned number patterns) formed during training."
+    ],
+    rubricPointsHi: [
+      "दोस्त सही नहीं है। Token ID सिर्फ़ एक पहचान या नाम-पट्टी है।",
+      "ID के पास-पास होने का कोई मतलब नहीं होता।",
+      "Model रिश्ते embeddings (सीखे हुए नंबरों के रूप) से पकड़ता है, जो training के दौरान बनते हैं।"
+    ],
+    feedback: "ID tells 'which token this is'. Embedding tells 'how it relates to other tokens'. They are not the same thing.",
+    feedbackHi: "Feedback: ID बताता है \"यह कौन-सा token है\"। Embedding बताता है \"यह दूसरे tokens के साथ कैसे जुड़ा है\"। दोनों एक चीज़ नहीं हैं।",
+    completed: false
+  },
+  {
+    day: 10,
+    date: '2026-12-04',
+    weekday: 'Friday',
+    weekdayHi: 'शुक्रवार',
+    caseStudyTitle: "Q3 · Text answer · Context window",
+    caseStudyTitleHi: "Q3 · Text answer · Context window",
+    challenge: "8,000 tokens की demo window में 7,200 tokens हो चुके हैं और 1,500 tokens की report चाहिए — क्या दिक्कत आएगी और 2 समाधान लिखें।",
+    challengeHi: "8,000 tokens की demo window में 7,200 tokens हो चुके हैं और 1,500 tokens की report चाहिए — क्या दिक्कत आएगी और 2 समाधान लिखें।",
+    questionPrompt: "In this demo, a model's context window is 8,000 tokens. Your chat so far plus your new prompt total 7,200 tokens, and you want it to write a detailed 1,500-token report.\n\n(a) What problem will occur? Show your math.\n(b) Write 2 ways to solve this.",
+    questionPromptHi: "एक demo model की window 8,000 tokens की है। अब तक की chat और आपका नया prompt मिलाकर 7,200 tokens हो चुके हैं। आप उससे 1,500 tokens की विस्तृत report लिखवाना चाहते हैं।\n\n(क) क्या दिक्कत आएगी? हिसाब के साथ बताइए।\n(ख) इसे सुलझाने के 2 तरीके लिखिए।",
+    newExperience: "AI Systems · Problem Solving",
+    newExperienceHi: "AI सिस्टम · समस्या सुलझाना",
+    category: "Context Window",
+    categoryHi: "Context window",
+    type: 'text',
+    rubricPoints: [
+      "Math: 7,200 + 1,500 = 8,700 tokens (~700 tokens over 8,000).",
+      "Result: Response may be cut off early, or earlier context gets dropped.",
+      "Solutions (any 2): start a fresh chat with a summary, remove extra background, request the report in smaller parts, or reduce output length."
+    ],
+    rubricPointsHi: [
+      "हिसाब: 7,200 + 1,500 = 8,700, जो 8,000 से लगभग 700 tokens ज़्यादा है।",
+      "नतीजा: जवाब अधूरा कट सकता है, या पुरानी बातें बाहर हो सकती हैं।",
+      "तरीके (कोई भी 2): summary के साथ नई chat शुरू करना, फ़ालतू background हटाना, report को छोटे हिस्सों में माँगना, जवाब की लंबाई घटाना।"
+    ],
+    feedback: "Both input and output occupy window space. It isn't enough to check how large your prompt is — you must also plan how much space remains for the reply.",
+    feedbackHi: "Feedback: Input और output, दोनों window की जगह लेते हैं। इसलिए सिर्फ़ यह देखना काफ़ी नहीं कि prompt कितना बड़ा है, यह भी सोचना पड़ता है कि जवाब के लिए कितनी जगह बची है।",
     completed: false
   }
 ];
