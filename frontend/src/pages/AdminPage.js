@@ -2516,7 +2516,11 @@ function AiGymSubmissionsTab({ courseId, onSwitchTab }) {
       let coursesList = [];
       try {
         const coursesRes = await getMyCourses();
-        coursesList = coursesRes.data?.courses || [];
+        coursesList = (coursesRes.data?.courses || []).filter(c =>
+          c.courseId === courseId ||
+          String(c.courseId || '').toLowerCase().includes('ai') ||
+          String(c.name || '').toLowerCase().includes('ai')
+        );
       } catch (cErr) {
         console.warn('Fallback courses list:', cErr);
       }
@@ -2533,30 +2537,40 @@ function AiGymSubmissionsTab({ courseId, onSwitchTab }) {
             adminGetAllProgress(c.courseId),
             adminGetStudents(c.courseId),
           ]);
+          const enrolledKeys = new Set();
+          for (const st of (stuRes.data?.students || [])) {
+            const info = {
+              name: st.name || st.email || st.Username,
+              email: st.email || '',
+              enrolled: st.enrolled ?? false
+            };
+            if (st.Username) studentMap[st.Username] = info;
+            if (st.email) studentMap[st.email] = info;
+            if (st.sub) studentMap[st.sub] = info;
+            if (st.enrolled === true) {
+              if (st.Username) enrolledKeys.add(st.Username);
+              if (st.email) enrolledKeys.add(st.email);
+              if (st.sub) enrolledKeys.add(st.sub);
+            }
+          }
+          const filterToCourse = (list) => (list || []).filter(s =>
+            (!s.courseId || s.courseId === c.courseId) &&
+            (enrolledKeys.size === 0 || enrolledKeys.has(s.userId) || s.studentName)
+          );
           if (progRes.data?.gymSubmissions) {
-            allGym.push(...progRes.data.gymSubmissions);
+            allGym.push(...filterToCourse(progRes.data.gymSubmissions));
           }
           if (progRes.data?.aiGymSubmissions) {
-            allGym.push(...progRes.data.aiGymSubmissions);
+            allGym.push(...filterToCourse(progRes.data.aiGymSubmissions));
           }
           for (const s of (progRes.data?.gymSubmissions || [])) {
-            if (s.studentName && s.userId) {
+            if (s.studentName && s.userId && (!s.courseId || s.courseId === c.courseId)) {
               studentMap[s.userId] = {
                 name: s.studentName,
                 email: s.studentEmail || '',
                 enrolled: true,
               };
             }
-          }
-          for (const st of (stuRes.data?.students || [])) {
-            const info = {
-              name: st.name || st.email || st.Username,
-              email: st.email || '',
-              enrolled: st.enrolled ?? true
-            };
-            if (st.Username) studentMap[st.Username] = info;
-            if (st.email) studentMap[st.email] = info;
-            if (st.sub) studentMap[st.sub] = info;
           }
         } catch (err) {
           console.warn(`Scan error for ${c.courseId}:`, err);

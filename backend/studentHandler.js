@@ -560,11 +560,11 @@ function getOrCreateEntry(entries, userId, profiles, currentUserId, item) {
 async function buildLeaderboard(courseId, currentUserId, event) {
   const userPoolId = deriveUserPoolId(event);
   const isAiCourse = String(courseId).toLowerCase().includes('ai');
-  const progressScanParams = { TableName: PROGRESS_TABLE };
-  if (!isAiCourse) {
-    progressScanParams.FilterExpression = 'courseId = :cid';
-    progressScanParams.ExpressionAttributeValues = { ':cid': courseId };
-  }
+  const progressScanParams = {
+    TableName: PROGRESS_TABLE,
+    FilterExpression: 'courseId = :cid',
+    ExpressionAttributeValues: { ':cid': courseId },
+  };
 
   const [weeksResult, progressResult, userProfiles, enrollmentsResult] = await Promise.all([
     ddb.send(new QueryCommand({
@@ -650,28 +650,20 @@ async function buildLeaderboard(courseId, currentUserId, event) {
 
   const leaderboardEntries = new Map();
 
-  const aiChallengeDates = new Set(AI_GYM_CHALLENGES.map((c) => c.date));
-
   for (const item of (progressResult.Items || [])) {
     const rawItemUserId = item.userId || (item.pk ? item.pk.replace('USER#', '') : null);
     if (!rawItemUserId) continue;
     const matchedProfile = getProfile(rawItemUserId) || getProfile(item.studentEmail);
     const itemUserId = matchedProfile?.sub || rawItemUserId;
 
-    if (!isAiCourse) {
-      if (item.courseId && item.courseId !== courseId) continue;
-      if (enrolledUserIds.size > 0 && !enrolledUserIds.has(itemUserId) && !enrolledUserIds.has(rawItemUserId) && !enrolledUserIds.has(item.userId)) continue;
-    } else {
-      // For AI courses, match any AI challenge or submission belonging to this course
-      const isAiItem = item.courseId === courseId ||
-        item.type === 'ai-gym-response' ||
-        (item.sk && item.sk.startsWith('GYM#') && (
-          item.day != null ||
-          aiChallengeDates.has(item.date) ||
-          (item.challengeTitle && item.challengeTitle.toLowerCase().includes('micro'))
-        ));
-      if (!isAiItem) continue;
-    }
+    if (item.courseId && item.courseId !== courseId) continue;
+    // Keep strictly enrolled students of this courseId on the leaderboard
+    const isEnrolled = enrolledUserIds.has(itemUserId) ||
+      enrolledUserIds.has(rawItemUserId) ||
+      enrolledUserIds.has(item.userId) ||
+      (matchedProfile?.email && enrolledUserIds.has(matchedProfile.email)) ||
+      (matchedProfile?.username && enrolledUserIds.has(matchedProfile.username));
+    if (!isEnrolled) continue;
 
     // PM Gym & AI Gym question completion gives score points
     if (item.sk && item.sk.startsWith('GYM#')) {
@@ -749,7 +741,7 @@ async function buildLeaderboard(courseId, currentUserId, event) {
     }
   }
 
-  if (currentUserId && !leaderboardEntries.has(currentUserId)) {
+  if (currentUserId && enrolledUserIds.has(currentUserId) && !leaderboardEntries.has(currentUserId)) {
     leaderboardEntries.set(
       currentUserId,
       makeLeaderboardEntry(currentUserId, getProfile(currentUserId), currentUserId),

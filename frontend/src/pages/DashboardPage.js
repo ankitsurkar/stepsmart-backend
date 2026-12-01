@@ -21,6 +21,8 @@ import {
   MODULE_0_DRAWER_ITEMS,
   WEEKLY_REMINDERS,
   getSlideBullets,
+  getCurrentWeekGymDaysIST,
+  getTodayIstDateString,
   AI_PROMPT_LIBRARY
 } from '../utils/aiCohortData';
 
@@ -2610,10 +2612,6 @@ export default function DashboardPage() {
   async function enrichAdminLeaderboardAndSubmissions(targetCourseId, baseLeaderboard, isTargetAi, allCoursesList) {
     if (!(isAdmin || user?.isAdmin || user?.username === 'admin') || !targetCourseId) return baseLeaderboard;
     try {
-      const scanCourses = isTargetAi && Array.isArray(allCoursesList) && allCoursesList.length > 0
-        ? allCoursesList
-        : [{ courseId: targetCourseId }];
-
       const [stuRes, progRes] = await Promise.all([
         adminGetStudents(targetCourseId).catch(() => ({ data: { students: [] } })),
         adminGetAllProgress(targetCourseId).catch(() => ({ data: { progress: [], gymSubmissions: [] } })),
@@ -2621,31 +2619,10 @@ export default function DashboardPage() {
 
       const stList = stuRes?.data?.students || [];
       const progList = progRes?.data?.progress || [];
-      let gymList = [...(progRes?.data?.gymSubmissions || [])];
-
-      // Also scan other courses for AI Gym responses so admin sees all cohort answers
-      if (isTargetAi && scanCourses.length > 1) {
-        const extraResults = await Promise.all(
-          scanCourses
-            .filter(c => c?.courseId && c.courseId !== targetCourseId)
-            .map(c => Promise.all([
-              adminGetAllProgress(c.courseId).catch(() => ({ data: { gymSubmissions: [] } })),
-              adminGetStudents(c.courseId).catch(() => ({ data: { students: [] } })),
-            ]))
-        );
-        for (const [pRes, sRes] of extraResults) {
-          if (pRes?.data?.gymSubmissions) gymList.push(...pRes.data.gymSubmissions);
-          if (sRes?.data?.students) {
-            for (const s of sRes.data.students) {
-              if (!stList.some(existing => existing.sub === s.sub || existing.Username === s.Username)) {
-                stList.push(s);
-              }
-            }
-          }
-        }
-      }
+      const gymList = progRes?.data?.gymSubmissions || [];
 
       const studentLookup = {};
+      const enrolledIds = new Set();
       const entryMap = new Map();
 
       const getDisplayForStudent = (st, fallbackId) =>
@@ -2654,52 +2631,73 @@ export default function DashboardPage() {
         st?.Username ||
         `Student ${String(fallbackId || '').slice(-6) || 'Unknown'}`;
 
-      for (const base of (baseLeaderboard || [])) {
-        if (!base?.userId) continue;
-        entryMap.set(base.userId, { ...base });
-      }
-
       for (const st of stList) {
         const info = {
           name: st.name || st.email || st.Username,
           email: st.email || '',
           sub: st.sub || st.Username,
-          enrolled: st.enrolled ?? true,
+          enrolled: Boolean(st.enrolled),
         };
         if (st.Username) studentLookup[st.Username] = info;
         if (st.email) studentLookup[st.email] = info;
         if (st.sub) studentLookup[st.sub] = info;
 
-        // Add all enrolled students to the complete leaderboard list
-        if (st.enrolled !== false) {
+        // Strictly add ONLY students enrolled in targetCourseId (AI Beginners cohort only)
+        if (st.enrolled === true) {
           const uid = st.sub || st.Username || st.email;
-          if (uid && !entryMap.has(uid)) {
-            entryMap.set(uid, {
-              userId: uid,
-              displayName: getDisplayForStudent(st, uid),
-              email: st.email || '',
-              completedLectures: 0,
-              completedQuizzes: 0,
-              assignmentsSubmitted: 0,
-              score: 0,
-              totalPoints: 0,
-              isCurrentUser: uid === (user?.userId || user?.sub || user?.username),
-            });
+          if (uid) {
+            enrolledIds.add(uid);
+            if (st.Username) enrolledIds.add(st.Username);
+            if (st.email) enrolledIds.add(st.email);
+            if (!entryMap.has(uid)) {
+              entryMap.set(uid, {
+                userId: uid,
+                displayName: getDisplayForStudent(st, uid),
+                email: st.email || '',
+                completedLectures: 0,
+                completedQuizzes: 0,
+                assignmentsSubmitted: 0,
+                score: 0,
+                totalPoints: 0,
+                isCurrentUser: uid === (user?.userId || user?.sub || user?.username),
+              });
+            }
           }
         }
       }
 
-      // Tally gym XP by user from progress & gym submissions (avoid double-counting against baseLeaderboard)
+      // Preserve server-computed scores only for students enrolled in this cohort
+      for (const base of (baseLeaderboard || [])) {
+        if (!base?.userId) continue;
+        const matched = studentLookup[base.userId] || studentLookup[base.email];
+        const canonicalId = matched?.sub || base.userId;
+        if (enrolledIds.size > 0 && !enrolledIds.has(canonicalId) && !enrolledIds.has(base.userId)) {
+          continue;
+        }
+        const existing = entryMap.get(canonicalId);
+        if (existing) {
+          existing.score = Math.max(existing.score || 0, base.score || base.totalPoints || 0);
+          existing.totalPoints = Math.max(existing.totalPoints || 0, base.totalPoints || base.score || 0);
+          existing.completedLectures = Math.max(existing.completedLectures || 0, base.completedLectures || 0);
+          existing.assignmentsSubmitted = Math.max(existing.assignmentsSubmitted || 0, base.assignmentsSubmitted || 0);
+        } else {
+          entryMap.set(canonicalId, { ...base, userId: canonicalId });
+        }
+      }
+
+      // Tally gym XP by user strictly for this cohort's submissions
       const gymXpByUser = new Map();
       const lectureXpByUser = new Map();
-      const aiDateSet = new Set(INITIAL_GYM_CHALLENGES.map(c => c.date));
       const seenGym = new Set();
       const filteredAiSubs = [];
 
       for (const g of gymList) {
         if (!g?.userId) continue;
+        if (g.courseId && g.courseId !== targetCourseId) continue;
         const matchedStudent = studentLookup[g.userId];
         const canonicalId = matchedStudent?.sub || g.userId;
+        if (enrolledIds.size > 0 && !enrolledIds.has(canonicalId) && !enrolledIds.has(g.userId)) continue;
+
         const gKey = `${canonicalId}#${g.date}`;
         if (seenGym.has(gKey)) continue;
         seenGym.add(gKey);
@@ -2707,11 +2705,7 @@ export default function DashboardPage() {
         const rawAns = g.answer;
         const cleanAns = extractAiAnswerText(rawAns);
         const resolvedDay = g.day || (typeof rawAns === 'object' && rawAns !== null ? rawAns.day : null) || INITIAL_GYM_CHALLENGES.find(c => c.date === g.date)?.day || null;
-        const isAiSub = g.type === 'ai-gym-response' ||
-          resolvedDay != null ||
-          aiDateSet.has(g.date) ||
-          (g.courseId && String(g.courseId).toLowerCase().includes('ai')) ||
-          (g.challengeTitle && /micro|माइक्रो|token|context|embedding|ai/i.test(g.challengeTitle));
+        const isAiSub = isTargetAi || g.type === 'ai-gym-response' || resolvedDay != null;
 
         const pts = (isAiSub && g.score === 1) ? 20 : (typeof g.score === 'number' ? g.score : (isTargetAi ? 20 : 1));
         gymXpByUser.set(canonicalId, (gymXpByUser.get(canonicalId) || 0) + pts);
@@ -2733,6 +2727,7 @@ export default function DashboardPage() {
         if (p?.videoComplete && p?.userId) {
           const matchedStudent = studentLookup[p.userId];
           const canonicalId = matchedStudent?.sub || p.userId;
+          if (enrolledIds.size > 0 && !enrolledIds.has(canonicalId) && !enrolledIds.has(p.userId)) continue;
           lectureXpByUser.set(canonicalId, (lectureXpByUser.get(canonicalId) || 0) + 2);
         }
       }
@@ -2740,22 +2735,10 @@ export default function DashboardPage() {
       for (const [uid, gXp] of gymXpByUser.entries()) {
         const lXp = lectureXpByUser.get(uid) || 0;
         const existing = entryMap.get(uid);
-        const stInfo = studentLookup[uid];
-        const computedTotal = gXp + lXp;
         if (existing) {
+          const computedTotal = gXp + lXp;
           existing.totalPoints = Math.max(existing.totalPoints || 0, computedTotal);
           existing.score = existing.totalPoints;
-        } else {
-          entryMap.set(uid, {
-            userId: uid,
-            displayName: stInfo?.name || uid,
-            email: stInfo?.email || '',
-            completedLectures: lXp / 2,
-            assignmentsSubmitted: 0,
-            score: computedTotal,
-            totalPoints: computedTotal,
-            isCurrentUser: uid === (user?.userId || user?.sub || user?.username),
-          });
         }
       }
 
@@ -3579,7 +3562,7 @@ export default function DashboardPage() {
     if (userEntry) {
       userEntry.totalPoints = Math.max(userEntry.totalPoints || 0, myAiPoints);
       userEntry.score = Math.max(userEntry.score || 0, myAiPoints);
-    } else {
+    } else if (!(isAdmin || user?.isAdmin || user?.username === 'admin') || rawLeaderboard.length === 0) {
       userEntry = {
         userId: user?.userId || user?.username || 'current_user',
         displayName: displayName || user?.username || 'You',
@@ -4765,8 +4748,10 @@ export default function DashboardPage() {
               </h3>
             </div>
             {isAiCohort && (() => {
-              const totalGymDays = aiGymChallenges.length || 10;
-              const weekdayStr = getAiGymWeekday(TODAY_GYM_DAY, aiLang);
+              const currentWeekDays = getCurrentWeekGymDaysIST(aiGymChallenges);
+              const todaySlot = currentWeekDays.find(d => d.isToday) || currentWeekDays[0];
+              const weekDayNum = todaySlot?.weekDayNumber || 1;
+              const weekdayStr = aiLang === 'hindi' ? (todaySlot?.weekdayHi || '') : (todaySlot?.weekday || '');
 
               return (
                 <span style={{
@@ -4782,7 +4767,9 @@ export default function DashboardPage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                 }}>
-                  {aiLang === 'hindi' ? `${totalGymDays}-दिवसीय चैलेंज • दिन ${TODAY_GYM_DAY} / ${totalGymDays} (${weekdayStr})` : `${totalGymDays}-Day Challenge • Day ${TODAY_GYM_DAY} of ${totalGymDays} (${weekdayStr})`}
+                  {aiLang === 'hindi'
+                    ? `7-दिवसीय साप्ताहिक स्ट्रीक (सोम–रवि) • दिन ${weekDayNum} / 7 (${weekdayStr})`
+                    : `7-Day Weekly Streak (Mon–Sun) • Day ${weekDayNum} of 7 (${weekdayStr})`}
                 </span>
               );
             })()}
@@ -4803,12 +4790,14 @@ export default function DashboardPage() {
           >
             {isAiCohort
               ? (() => {
-                  const totalGymDays = aiGymChallenges.length || 10;
-                  const todayChallenge = aiGymChallenges.find(c => c.day === TODAY_GYM_DAY) || aiGymChallenges[0];
-                  const weekdayStr = getAiGymWeekday(TODAY_GYM_DAY, aiLang);
+                  const currentWeekDays = getCurrentWeekGymDaysIST(aiGymChallenges);
+                  const todaySlot = currentWeekDays.find(d => d.isToday) || currentWeekDays[0];
+                  const todayChallenge = todaySlot?.challenge || aiGymChallenges.find(c => c.day === TODAY_GYM_DAY) || aiGymChallenges[0];
+                  const weekDayNum = todaySlot?.weekDayNumber || 1;
+                  const weekdayStr = aiLang === 'hindi' ? (todaySlot?.weekdayHi || '') : (todaySlot?.weekday || '');
                   const categoryText = aiLang === 'hindi' ? (todayChallenge.categoryHi || todayChallenge.newExperienceHi || 'एक्सपेरिमेंट') : (todayChallenge.category || todayChallenge.newExperience || 'Experiment');
                   const challengeDesc = aiLang === 'hindi' ? (todayChallenge.challengeHi || todayChallenge.questionPromptHi || todayChallenge.challenge) : (todayChallenge.challenge || todayChallenge.questionPrompt);
-                  return `[AI Gym · दिन ${TODAY_GYM_DAY} / ${totalGymDays} (${weekdayStr}): ${categoryText}] ${challengeDesc} (+20 XP आज)`;
+                  return `[AI Gym · सप्ताह का दिन ${weekDayNum} / 7 (${weekdayStr}): ${categoryText}] ${challengeDesc} (+20 XP आज)`;
                 })()
               : (isClosedDay
                 ? 'Closed today for resting. Rest up, or review previous answers!'
@@ -4976,37 +4965,35 @@ export default function DashboardPage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', width: isMobile ? '100%' : 'auto', minWidth: isMobile ? '0' : '180px', boxSizing: 'border-box' }}>
               <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#e0f2fe', opacity: 0.9, textAlign: 'center' }}>
-                Weekly Goal
+                {isAiCohort ? (aiLang === 'hindi' ? 'साप्ताहिक लक्ष्य (सोम–रवि)' : 'Weekly Streak (Mon–Sun)') : 'Weekly Goal'}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'center', gap: '0.35rem', flexWrap: 'wrap', maxWidth: '240px', margin: '0 auto' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: isCompact ? '0.55rem' : '0.35rem', flexWrap: 'nowrap' }}>
                 {isAiCohort ? (
-                  aiGymChallenges.map((challenge) => {
-                    const dayNum = challenge.day;
-                    const shortLabels = { 1: 'D1', 2: 'D2', 3: 'D3', 4: 'D4', 5: 'D5', 6: 'D6', 7: 'D7', 8: 'D8', 9: 'D9', 10: 'D10' };
-                    const label = shortLabels[dayNum] || `D${dayNum}`;
-                    const isDone = challenge?.completed;
-                    const isTodayDay = dayNum === TODAY_GYM_DAY;
-                    const isLocked = dayNum > TODAY_GYM_DAY;
-                    const dayName = getAiGymWeekday(challenge, aiLang);
+                  getCurrentWeekGymDaysIST(aiGymChallenges).map((weekSlot) => {
+                    const challenge = weekSlot.challenge;
+                    const isDone = Boolean(challenge?.completed);
+                    const isTodayDay = weekSlot.isToday;
+                    const isLocked = weekSlot.isFuture || !challenge;
+                    const dayName = aiLang === 'hindi' ? weekSlot.weekdayHi : weekSlot.weekday;
 
                     return (
                       <button
-                        key={dayNum}
+                        key={weekSlot.dateStr}
                         type="button"
                         onClick={() => {
                           if (isLocked) {
                             toast.info(aiLang === 'hindi'
-                              ? `🔒 दिन ${dayNum} (${dayName}) की चुनौती ${dayName} को ही अनलॉक होगी। रोज़ाना एक नया AI प्रयोग सीखें!`
-                              : `🔒 Day ${dayNum} (${dayName}) is locked until ${dayName}! Practice one drill every day.`);
+                              ? `🔒 ${dayName} (${weekSlot.dateStr}) की चुनौती ${dayName} को ही अनलॉक होगी!`
+                              : `🔒 ${dayName} (${weekSlot.dateStr}) challenge unlocks on ${dayName}!`);
                             return;
                           }
                           openAiGymModal(challenge);
                         }}
                         title={isLocked
-                          ? (aiLang === 'hindi' ? `🔒 दिन ${dayNum} (${dayName}): लॉक है (${dayName} को अनलॉक होगा)` : `🔒 Day ${dayNum} (${dayName}): Locked (Unlocks ${dayName})`)
+                          ? (aiLang === 'hindi' ? `🔒 ${dayName} (${weekSlot.dateStr}): लॉक है` : `🔒 ${dayName} (${weekSlot.dateStr}): Locked`)
                           : (aiLang === 'hindi'
-                            ? `दिन ${dayNum} (${dayName}): ${challenge?.challengeHi || challenge?.challenge || ''}`
-                            : `Day ${dayNum} (${dayName}): ${challenge?.challenge || ''}`)}
+                            ? `${dayName} (${weekSlot.dateStr}): ${challenge?.challengeHi || challenge?.challenge || ''}`
+                            : `${dayName} (${weekSlot.dateStr}): ${challenge?.challenge || ''}`)}
                         style={{
                           width: '28px',
                           height: '28px',
@@ -5023,7 +5010,7 @@ export default function DashboardPage() {
                             : isLocked
                               ? 'rgba(255, 255, 255, 0.5)'
                               : '#ffffff',
-                          fontSize: isLocked ? '0.6rem' : '0.68rem',
+                          fontSize: isLocked ? '0.6rem' : '0.72rem',
                           fontWeight: 800,
                           display: 'flex',
                           alignItems: 'center',
@@ -5036,7 +5023,7 @@ export default function DashboardPage() {
                           opacity: isLocked ? 0.75 : 1,
                         }}
                       >
-                        {isDone ? '✓' : isLocked ? '🔒' : label}
+                        {isDone ? '✓' : isLocked ? '🔒' : weekSlot.shortLabel}
                       </button>
                     );
                   })
@@ -5113,7 +5100,7 @@ export default function DashboardPage() {
                   height: '100%',
                   background: '#ffffff',
                   width: isAiCohort
-                    ? `${(aiGymChallenges.filter(c => c.completed).length / Math.max(aiGymChallenges.length, 1)) * 100}%`
+                    ? `${(getCurrentWeekGymDaysIST(aiGymChallenges).filter(w => w.challenge?.completed).length / 7) * 100}%`
                     : `${(weeklyGoalDays.filter(d => d.active).length / 4) * 100}%`,
                   transition: 'width 0.3s ease'
                 }} />
@@ -5259,9 +5246,12 @@ export default function DashboardPage() {
                 <div>
                   <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.75rem' : '0.8125rem' }}>
                     {isAiCohort
-                      ? (aiLang === 'hindi'
-                          ? `स्ट्रीक: ${completedAiDrills} / ${aiGymChallenges.length || 10} दिन पूर्ण`
-                          : `Streak: ${completedAiDrills} / ${aiGymChallenges.length || 10} days completed`)
+                      ? (() => {
+                          const weekDoneCount = getCurrentWeekGymDaysIST(aiGymChallenges).filter(w => w.challenge?.completed).length;
+                          return aiLang === 'hindi'
+                            ? `साप्ताहिक स्ट्रीक (सोम–रवि): ${weekDoneCount} / 7 दिन`
+                            : `Weekly Streak (Mon–Sun): ${weekDoneCount} / 7 days`;
+                        })()
                       : `Total: ${gymProgress.length} ${gymProgress.length === 1 ? 'day' : 'days'}`
                     }
                   </div>
@@ -6993,6 +6983,245 @@ export default function DashboardPage() {
     const completedDays = aiGymChallenges.filter(c => c.completed).length;
     const totalPoints = aiGymChallenges.reduce((sum, c) => sum + (c.completed ? (c.scoreAwarded || 20) : 0), 0);
     const isAdminViewer = Boolean(isAdmin || user?.isAdmin || user?.username === 'admin');
+    const currentWeekSlots = getCurrentWeekGymDaysIST(aiGymChallenges);
+    const currentWeekDates = new Set(currentWeekSlots.map(s => s.dateStr));
+    const thisWeekDone = currentWeekSlots.filter(s => s.challenge?.completed).length;
+    const thisWeekChallenges = aiGymChallenges.filter(c => currentWeekDates.has(c.date));
+    const otherChallenges = aiGymChallenges.filter(c => !currentWeekDates.has(c.date));
+
+    const renderAiChallengeCard = (challenge) => {
+      const isToday = challenge.day === TODAY_GYM_DAY;
+      const isCompleted = challenge.completed;
+      const isPast = challenge.day < TODAY_GYM_DAY;
+      const isFuture = challenge.day > TODAY_GYM_DAY;
+      const dayWeekday = getAiGymWeekday(challenge, aiLang);
+      const submittedAnsText = extractAiAnswerText(challenge.answer);
+      const feedbackText = aiLang === 'hindi' ? (challenge.feedbackHi || challenge.feedback) : (challenge.feedback || challenge.feedbackHi);
+      const rubricList = aiLang === 'hindi' ? (challenge.rubricPointsHi || challenge.rubricPoints) : (challenge.rubricPoints || challenge.rubricPointsHi);
+
+      return (
+        <div
+          key={challenge.day}
+          style={{
+            background: isFuture ? '#f8fafc' : '#ffffff',
+            border: isToday
+              ? '2px solid #027A9B'
+              : isFuture
+                ? '1px dashed #cbd5e1'
+                : '1px solid rgba(20, 49, 86, 0.08)',
+            borderRadius: isMobile ? '16px' : '20px',
+            padding: isMobile ? '1.15rem 1rem' : '1.35rem 1.6rem',
+            boxShadow: isToday ? '0 8px 24px rgba(2, 122, 155, 0.12)' : isFuture ? 'none' : '0 4px 16px rgba(15, 40, 80, 0.04)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: isMobile ? 'stretch' : 'flex-start',
+            flexDirection: isMobile ? 'column' : 'row',
+            gap: '1rem',
+            position: 'relative',
+            overflow: 'hidden',
+            opacity: isFuture ? 0.88 : 1,
+          }}
+        >
+          {isToday && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                bottom: 0,
+                width: '6px',
+                background: '#027A9B',
+              }}
+            />
+          )}
+
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: isMobile ? '0.75rem' : '1.25rem', flex: 1, minWidth: 0 }}>
+            <div
+              style={{
+                width: isMobile ? '46px' : '52px',
+                height: isMobile ? '46px' : '52px',
+                borderRadius: '14px',
+                background: isCompleted ? '#ecfdf5' : isToday ? '#e0f2fe' : isFuture ? '#f1f5f9' : '#f8fafc',
+                color: isCompleted ? '#059669' : isToday ? '#027A9B' : isFuture ? '#94a3b8' : '#94a3b8',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 800,
+                fontSize: '0.8rem',
+                border: isCompleted ? '1.5px solid #10b981' : isToday ? '1.5px solid #027A9B' : '1px dashed #cbd5e1',
+                flexShrink: 0,
+              }}
+            >
+              <span style={{ fontSize: '0.62rem' }}>{aiLang === 'hindi' ? 'दिन' : 'DAY'}</span>
+              <span style={{ fontSize: isMobile ? '0.95rem' : '1.05rem', lineHeight: 1 }}>{challenge.day}</span>
+            </div>
+
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
+                <span
+                  style={{
+                    background: isCompleted ? '#dcfce7' : isToday ? '#e0f2fe' : isFuture ? '#f1f5f9' : '#fef3c7',
+                    color: isCompleted ? '#166534' : isToday ? '#0369a1' : isFuture ? '#64748b' : '#b45309',
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                    padding: '0.2rem 0.55rem',
+                    borderRadius: '999px',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {isCompleted
+                    ? (aiLang === 'hindi' ? `✓ पूर्ण (${dayWeekday})` : `✓ Completed (${dayWeekday})`)
+                    : isToday
+                      ? (aiLang === 'hindi' ? `🔥 आज सक्रिय (${dayWeekday} • 20 XP)` : `🔥 Active Today (${dayWeekday} • 20 XP)`)
+                      : isPast
+                        ? (aiLang === 'hindi' ? `⏱️ छूटा हुआ (${dayWeekday} • 8 XP)` : `⏱️ Missed (${dayWeekday} • 8 XP)`)
+                        : (aiLang === 'hindi' ? `🔒 आगामी (${dayWeekday} को अनलॉक होगा)` : `🔒 Locked (Unlocks on ${dayWeekday})`)
+                  }
+                </span>
+                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b' }}>
+                  {(aiLang === 'hindi' ? challenge.newExperienceHi : challenge.newExperience) || challenge.newExperience} • {(aiLang === 'hindi' ? challenge.categoryHi : challenge.category) || challenge.category}
+                </span>
+              </div>
+
+              <h4 style={{ fontSize: isMobile ? '0.98rem' : '1.05rem', fontWeight: 700, color: isFuture ? '#334155' : '#0f172a', margin: '0 0 0.35rem 0' }}>
+                {aiLang === 'hindi'
+                  ? (challenge.caseStudyTitleHi || challenge.challengeHi || challenge.caseStudyTitle)
+                  : (challenge.caseStudyTitle || challenge.challenge)
+                }
+              </h4>
+
+              {isFuture ? (
+                <p style={{ fontSize: isMobile ? '0.82rem' : '0.85rem', color: '#64748b', margin: 0, lineHeight: 1.45, fontStyle: 'italic', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <span>🔒</span>
+                  <span>
+                    {aiLang === 'hindi'
+                      ? `यह चुनौती ${dayWeekday} (${challenge.date}) को अनलॉक होगी। सीखने की गति बनाए रखने के लिए हर दिन एक प्रश्न खुलता है!`
+                      : `This challenge unlocks on ${dayWeekday} (${challenge.date}). Challenges unlock day-by-day to maintain steady learning habits!`}
+                  </span>
+                </p>
+              ) : (
+                <>
+                  <p style={{ fontSize: isMobile ? '0.82rem' : '0.85rem', color: '#475569', margin: 0, lineHeight: 1.5, maxWidth: '720px', whiteSpace: 'pre-line' }}>
+                    {aiLang === 'hindi'
+                      ? (challenge.questionPromptHi || challenge.challengeHi || challenge.questionPrompt)
+                      : (challenge.questionPrompt || challenge.challenge)
+                    }
+                  </p>
+
+                  {isCompleted && submittedAnsText && (
+                    <div style={{
+                      marginTop: '0.75rem',
+                      background: '#f0fdf4',
+                      border: '1px solid #bbf7d0',
+                      borderRadius: '12px',
+                      padding: '0.75rem 0.9rem',
+                    }}>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#15803d', textTransform: 'uppercase', marginBottom: '0.25rem' }}>
+                        {aiLang === 'hindi' ? '✅ आपका सबमिट किया गया उत्तर' : '✅ Your Submitted Answer'}
+                      </div>
+                      <div style={{ fontSize: '0.85rem', color: '#0f172a', lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                        {submittedAnsText}
+                      </div>
+                      {(feedbackText || (rubricList && rubricList.length > 0)) && (
+                        <div style={{ marginTop: '0.6rem', paddingTop: '0.55rem', borderTop: '1px dashed #86efac', fontSize: '0.8rem', color: '#166534', lineHeight: 1.45 }}>
+                          {rubricList && rubricList.length > 0 && (
+                            <ul style={{ margin: '0 0 0.35rem 1.1rem', padding: 0 }}>
+                              {rubricList.map((pt, idx) => <li key={idx}>{pt}</li>)}
+                            </ul>
+                          )}
+                          {feedbackText && <div style={{ fontWeight: 600 }}>{feedbackText}</div>}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: isMobile ? 'stretch' : 'flex-end', gap: '0.75rem', width: isMobile ? '100%' : 'auto', flexShrink: 0 }}>
+            {isCompleted ? (
+              <div style={{ textAlign: isMobile ? 'left' : 'right', display: 'flex', flexDirection: isMobile ? 'row' : 'column', justifyContent: 'space-between', alignItems: isMobile ? 'center' : 'flex-end', gap: '0.5rem', width: isMobile ? '100%' : 'auto' }}>
+                <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#059669' }}>
+                  +{challenge.scoreAwarded || 20} XP
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openAiGymModal(challenge)}
+                  style={{
+                    border: '1px solid #027A9B',
+                    background: '#ffffff',
+                    color: '#027A9B',
+                    borderRadius: '999px',
+                    padding: '0.5rem 1rem',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {aiLang === 'hindi' ? 'उत्तर देखें / बदलें' : 'View / Edit Answer'}
+                </button>
+              </div>
+            ) : isFuture ? (
+              <button
+                type="button"
+                onClick={() => {
+                  toast.info(aiLang === 'hindi'
+                    ? `🔒 दिन ${challenge.day} की चुनौती ${dayWeekday} (${challenge.date}) को अनलॉक होगी!`
+                    : `🔒 Day ${challenge.day} unlocks on ${dayWeekday} (${challenge.date})!`);
+                }}
+                style={{
+                  background: '#f1f5f9',
+                  color: '#64748b',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '999px',
+                  padding: '0.75rem 1.4rem',
+                  fontSize: isMobile ? '0.9rem' : '0.85rem',
+                  fontWeight: 700,
+                  cursor: 'not-allowed',
+                  whiteSpace: 'nowrap',
+                  width: isMobile ? '100%' : 'auto',
+                  minHeight: '44px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.4rem',
+                }}
+              >
+                <span>🔒</span>
+                <span>{aiLang === 'hindi' ? `${dayWeekday} को अनलॉक होगा` : `Locked (${dayWeekday})`}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAiGymModal(challenge)}
+                style={{
+                  background: isToday ? '#027A9B' : '#ffffff',
+                  color: isToday ? '#ffffff' : '#027A9B',
+                  border: isToday ? 'none' : '1.5px solid #027A9B',
+                  borderRadius: '999px',
+                  padding: '0.75rem 1.4rem',
+                  fontSize: isMobile ? '0.95rem' : '0.85rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: isToday ? '0 4px 12px rgba(2, 122, 155, 0.25)' : 'none',
+                  transition: 'all 0.15s ease',
+                  whiteSpace: 'nowrap',
+                  width: isMobile ? '100%' : 'auto',
+                  minHeight: '44px',
+                }}
+              >
+                {isToday
+                  ? (aiLang === 'hindi' ? 'आज हल करें (+20 XP)' : 'Solve Today (+20 XP)')
+                  : (aiLang === 'hindi' ? 'उत्तर दें / कैच अप (+8 XP)' : 'Solve / Catch Up (+8 XP)')
+                }
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    };
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%' }}>
@@ -7019,267 +7248,57 @@ export default function DashboardPage() {
             />
             <div>
               <div style={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#e0f2fe' }}>
-                {totalGymDays}-Day AI Intuition Gym & Streak Tracker
+                7-Day Weekly Streak (Mon–Sun) & All AI Challenges
               </div>
               <h2 style={{ fontSize: isMobile ? '1.25rem' : '1.6rem', fontWeight: 800, margin: '0.2rem 0', color: '#ffffff' }}>
                 {aiLang === 'hindi' ? 'AI Seekho, AI Apnao • Daily AI Challenges' : 'Hands-On AI Practice • 1 Question Everyday'}
               </h2>
               <p style={{ fontSize: isMobile ? '0.82rem' : '0.88rem', color: '#e0f2fe', margin: 0, opacity: 0.95, maxWidth: '640px' }}>
                 {aiLang === 'hindi'
-                  ? 'हर दिन 1 प्रश्न/एक्सपेरिमेंट हल करें (20 XP)। कोई दिन छूट जाए तो कैच-अप करके 8 XP पाएं।'
-                  : 'Solve 1 drill daily for 20 XP on the scheduled day. Missed days can be completed anytime here for 8 XP catch-up.'}
+                  ? 'इस सप्ताह (सोमवार–रविवार) के सभी चैलेंज और पिछले दिनों के कैच-अप प्रश्न यहाँ देखें।'
+                  : 'Complete this week’s Monday–Sunday 7-day streak (20 XP/day) or catch up on earlier challenges (8 XP).'}
               </p>
             </div>
           </div>
 
           <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', justifyContent: isMobile ? 'space-between' : 'flex-start' }}>
             <div style={{ background: 'rgba(255, 255, 255, 0.15)', backdropFilter: 'blur(8px)', borderRadius: '16px', padding: '0.75rem 1.25rem', textAlign: 'center', flex: isMobile ? 1 : 'none' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#e0f2fe', textTransform: 'uppercase' }}>Streak</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#ffffff' }}>{completedDays} / {totalGymDays}</div>
+              <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#e0f2fe', textTransform: 'uppercase' }}>Weekly Streak</div>
+              <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#ffffff' }}>{thisWeekDone} / 7</div>
             </div>
             <div style={{ background: 'rgba(255, 255, 255, 0.15)', backdropFilter: 'blur(8px)', borderRadius: '16px', padding: '0.75rem 1.25rem', textAlign: 'center', flex: isMobile ? 1 : 'none' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#e0f2fe', textTransform: 'uppercase' }}>XP Earned</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#fef08a' }}>+{totalPoints} XP</div>
+              <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#e0f2fe', textTransform: 'uppercase' }}>Total XP ({completedDays}/{totalGymDays})</div>
+              <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#fef08a' }}>+{totalPoints} XP</div>
             </div>
           </div>
         </div>
 
-        {/* Daily Roadmap Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' }}>
-          {aiGymChallenges.map((challenge) => {
-            const isToday = challenge.day === TODAY_GYM_DAY;
-            const isCompleted = challenge.completed;
-            const isPast = challenge.day < TODAY_GYM_DAY;
-            const isFuture = challenge.day > TODAY_GYM_DAY;
-            const dayWeekday = getAiGymWeekday(challenge, aiLang);
-            const submittedAnsText = extractAiAnswerText(challenge.answer);
-            const feedbackText = aiLang === 'hindi' ? (challenge.feedbackHi || challenge.feedback) : (challenge.feedback || challenge.feedbackHi);
-            const rubricList = aiLang === 'hindi' ? (challenge.rubricPointsHi || challenge.rubricPoints) : (challenge.rubricPoints || challenge.rubricPointsHi);
-
-            return (
-              <div
-                key={challenge.day}
-                style={{
-                  background: isFuture ? '#f8fafc' : '#ffffff',
-                  border: isToday
-                    ? '2px solid #027A9B'
-                    : isFuture
-                      ? '1px dashed #cbd5e1'
-                      : '1px solid rgba(20, 49, 86, 0.08)',
-                  borderRadius: isMobile ? '16px' : '20px',
-                  padding: isMobile ? '1.15rem 1rem' : '1.35rem 1.6rem',
-                  boxShadow: isToday ? '0 8px 24px rgba(2, 122, 155, 0.12)' : isFuture ? 'none' : '0 4px 16px rgba(15, 40, 80, 0.04)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: isMobile ? 'stretch' : 'flex-start',
-                  flexDirection: isMobile ? 'column' : 'row',
-                  gap: '1rem',
-                  position: 'relative',
-                  overflow: 'hidden',
-                  opacity: isFuture ? 0.88 : 1,
-                }}
-              >
-                {isToday && (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      bottom: 0,
-                      width: '6px',
-                      background: '#027A9B',
-                    }}
-                  />
-                )}
-
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: isMobile ? '0.75rem' : '1.25rem', flex: 1, minWidth: 0 }}>
-                  <div
-                    style={{
-                      width: isMobile ? '46px' : '52px',
-                      height: isMobile ? '46px' : '52px',
-                      borderRadius: '14px',
-                      background: isCompleted ? '#ecfdf5' : isToday ? '#e0f2fe' : isFuture ? '#f1f5f9' : '#f8fafc',
-                      color: isCompleted ? '#059669' : isToday ? '#027A9B' : isFuture ? '#94a3b8' : '#94a3b8',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontWeight: 800,
-                      fontSize: '0.8rem',
-                      border: isCompleted ? '1.5px solid #10b981' : isToday ? '1.5px solid #027A9B' : '1px dashed #cbd5e1',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <span style={{ fontSize: '0.62rem' }}>{aiLang === 'hindi' ? 'दिन' : 'DAY'}</span>
-                    <span style={{ fontSize: isMobile ? '0.95rem' : '1.05rem', lineHeight: 1 }}>{challenge.day}</span>
-                  </div>
-
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
-                      <span
-                        style={{
-                          background: isCompleted ? '#dcfce7' : isToday ? '#e0f2fe' : isFuture ? '#f1f5f9' : '#fef3c7',
-                          color: isCompleted ? '#166534' : isToday ? '#0369a1' : isFuture ? '#64748b' : '#b45309',
-                          fontSize: '0.72rem',
-                          fontWeight: 800,
-                          padding: '0.2rem 0.55rem',
-                          borderRadius: '999px',
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        {isCompleted
-                          ? (aiLang === 'hindi' ? `✓ पूर्ण (${dayWeekday})` : `✓ Completed (${dayWeekday})`)
-                          : isToday
-                            ? (aiLang === 'hindi' ? `🔥 आज सक्रिय (${dayWeekday} • 20 XP)` : `🔥 Active Today (${dayWeekday} • 20 XP)`)
-                            : isPast
-                              ? (aiLang === 'hindi' ? `⏱️ छूटा हुआ (${dayWeekday} • 8 XP)` : `⏱️ Missed (${dayWeekday} • 8 XP)`)
-                              : (aiLang === 'hindi' ? `🔒 आगामी (${dayWeekday} को अनलॉक होगा)` : `🔒 Locked (Unlocks on ${dayWeekday})`)
-                        }
-                      </span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b' }}>
-                        {(aiLang === 'hindi' ? challenge.newExperienceHi : challenge.newExperience) || challenge.newExperience} • {(aiLang === 'hindi' ? challenge.categoryHi : challenge.category) || challenge.category}
-                      </span>
-                    </div>
-
-                    <h4 style={{ fontSize: isMobile ? '0.98rem' : '1.05rem', fontWeight: 700, color: isFuture ? '#334155' : '#0f172a', margin: '0 0 0.35rem 0' }}>
-                      {aiLang === 'hindi'
-                        ? (challenge.caseStudyTitleHi || challenge.challengeHi || challenge.caseStudyTitle)
-                        : (challenge.caseStudyTitle || challenge.challenge)
-                      }
-                    </h4>
-
-                    {isFuture ? (
-                      <p style={{ fontSize: isMobile ? '0.82rem' : '0.85rem', color: '#64748b', margin: 0, lineHeight: 1.45, fontStyle: 'italic', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                        <span>🔒</span>
-                        <span>
-                          {aiLang === 'hindi'
-                            ? `यह चुनौती ${dayWeekday} (${challenge.date}) को अनलॉक होगी। सीखने की गति बनाए रखने के लिए हर दिन एक प्रश्न खुलता है!`
-                            : `This challenge unlocks on ${dayWeekday} (${challenge.date}). Challenges unlock day-by-day to maintain steady learning habits!`}
-                        </span>
-                      </p>
-                    ) : (
-                      <>
-                        <p style={{ fontSize: isMobile ? '0.82rem' : '0.85rem', color: '#475569', margin: 0, lineHeight: 1.5, maxWidth: '720px', whiteSpace: 'pre-line' }}>
-                          {aiLang === 'hindi'
-                            ? (challenge.questionPromptHi || challenge.challengeHi || challenge.questionPrompt)
-                            : (challenge.questionPrompt || challenge.challenge)
-                          }
-                        </p>
-
-                        {isCompleted && submittedAnsText && (
-                          <div style={{
-                            marginTop: '0.75rem',
-                            background: '#f0fdf4',
-                            border: '1px solid #bbf7d0',
-                            borderRadius: '12px',
-                            padding: '0.75rem 0.9rem',
-                          }}>
-                            <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#15803d', textTransform: 'uppercase', marginBottom: '0.25rem' }}>
-                              {aiLang === 'hindi' ? '✅ आपका सबमिट किया गया उत्तर' : '✅ Your Submitted Answer'}
-                            </div>
-                            <div style={{ fontSize: '0.85rem', color: '#0f172a', lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                              {submittedAnsText}
-                            </div>
-                            {(feedbackText || (rubricList && rubricList.length > 0)) && (
-                              <div style={{ marginTop: '0.6rem', paddingTop: '0.55rem', borderTop: '1px dashed #86efac', fontSize: '0.8rem', color: '#166534', lineHeight: 1.45 }}>
-                                {rubricList && rubricList.length > 0 && (
-                                  <ul style={{ margin: '0 0 0.35rem 1.1rem', padding: 0 }}>
-                                    {rubricList.map((pt, idx) => <li key={idx}>{pt}</li>)}
-                                  </ul>
-                                )}
-                                {feedbackText && <div style={{ fontWeight: 600 }}>{feedbackText}</div>}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: isMobile ? 'stretch' : 'flex-end', gap: '0.75rem', width: isMobile ? '100%' : 'auto', flexShrink: 0 }}>
-                  {isCompleted ? (
-                    <div style={{ textAlign: isMobile ? 'left' : 'right', display: 'flex', flexDirection: isMobile ? 'row' : 'column', justifyContent: 'space-between', alignItems: isMobile ? 'center' : 'flex-end', gap: '0.5rem', width: isMobile ? '100%' : 'auto' }}>
-                      <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#059669' }}>
-                        +{challenge.scoreAwarded || 20} XP
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => openAiGymModal(challenge)}
-                        style={{
-                          border: '1px solid #027A9B',
-                          background: '#ffffff',
-                          color: '#027A9B',
-                          borderRadius: '999px',
-                          padding: '0.5rem 1rem',
-                          fontSize: '0.8rem',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {aiLang === 'hindi' ? 'उत्तर देखें / बदलें' : 'View / Edit Answer'}
-                      </button>
-                    </div>
-                  ) : isFuture ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        toast.info(aiLang === 'hindi'
-                          ? `🔒 दिन ${challenge.day} की चुनौती ${dayWeekday} (${challenge.date}) को अनलॉक होगी!`
-                          : `🔒 Day ${challenge.day} unlocks on ${dayWeekday} (${challenge.date})!`);
-                      }}
-                      style={{
-                        background: '#f1f5f9',
-                        color: '#64748b',
-                        border: '1px solid #e2e8f0',
-                        borderRadius: '999px',
-                        padding: '0.75rem 1.4rem',
-                        fontSize: isMobile ? '0.9rem' : '0.85rem',
-                        fontWeight: 700,
-                        cursor: 'not-allowed',
-                        whiteSpace: 'nowrap',
-                        width: isMobile ? '100%' : 'auto',
-                        minHeight: '44px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '0.4rem',
-                      }}
-                    >
-                      <span>🔒</span>
-                      <span>{aiLang === 'hindi' ? `${dayWeekday} को अनलॉक होगा` : `Locked (${dayWeekday})`}</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => openAiGymModal(challenge)}
-                      style={{
-                        background: isToday ? '#027A9B' : '#ffffff',
-                        color: isToday ? '#ffffff' : '#027A9B',
-                        border: isToday ? 'none' : '1.5px solid #027A9B',
-                        borderRadius: '999px',
-                        padding: '0.75rem 1.4rem',
-                        fontSize: isMobile ? '0.95rem' : '0.85rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        boxShadow: isToday ? '0 4px 12px rgba(2, 122, 155, 0.25)' : 'none',
-                        transition: 'all 0.15s ease',
-                        whiteSpace: 'nowrap',
-                        width: isMobile ? '100%' : 'auto',
-                        minHeight: '44px',
-                      }}
-                    >
-                      {isToday
-                        ? (aiLang === 'hindi' ? 'आज हल करें (+20 XP)' : 'Solve Today (+20 XP)')
-                        : (aiLang === 'hindi' ? 'उत्तर दें / कैच अप (+8 XP)' : 'Solve / Catch Up (+8 XP)')
-                      }
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+        {/* This Week Section (Mon–Sun) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>
+              {aiLang === 'hindi' ? '🔥 इस सप्ताह की 7-दिवसीय स्ट्रीक (सोमवार – रविवार)' : '🔥 This Week (Monday – Sunday · 7-Day Streak)'}
+            </h3>
+            <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b' }}>
+              {currentWeekSlots[0]?.dateStr} → {currentWeekSlots[6]?.dateStr}
+            </span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' }}>
+            {thisWeekChallenges.map(renderAiChallengeCard)}
+          </div>
         </div>
+
+        {/* Previous Challenges Section */}
+        {otherChallenges.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: '#334155' }}>
+              {aiLang === 'hindi' ? '📚 पिछले दिनों की चुनौतियाँ (कैच-अप के लिए उपलब्ध)' : '📚 Earlier Challenges (Catch-Up Archive)'}
+            </h3>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' }}>
+              {otherChallenges.map(renderAiChallengeCard)}
+            </div>
+          </div>
+        )}
 
         {/* Instructor / Admin Visibility: Submitted Cohort Answers */}
         {isAdminViewer && (

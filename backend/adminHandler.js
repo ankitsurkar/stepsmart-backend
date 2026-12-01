@@ -255,6 +255,10 @@ async function listStudents(courseId, event) {
     return res(500, { message: 'Failed to load enrolled roster' });
   }
   const enrolledUserIds = new Set((enrollmentsResult.Items || []).map(item => item.enrollmentId));
+  for (const item of (enrollmentsResult.Items || [])) {
+    if (item.userId) enrolledUserIds.add(item.userId);
+    if (item.email) enrolledUserIds.add(item.email);
+  }
 
   // 2. Get all Cognito users
   const userPoolId = deriveUserPoolId(event);
@@ -922,12 +926,11 @@ async function deleteWeek(courseId, weekId) {
 // At larger scale, add a GSI on (courseId, weekId).
 async function getCourseProgress(courseId) {
   const isAi = String(courseId).toLowerCase().includes('ai');
-  const scanParams = { TableName: PROGRESS_TABLE };
-  if (!isAi) {
-    scanParams.FilterExpression = 'courseId = :cid';
-    scanParams.ExpressionAttributeValues = { ':cid': courseId };
-  }
-  const result = await ddb.send(new ScanCommand(scanParams));
+  const result = await ddb.send(new ScanCommand({
+    TableName: PROGRESS_TABLE,
+    FilterExpression: 'courseId = :cid',
+    ExpressionAttributeValues: { ':cid': courseId },
+  }));
 
   const progress = [];
   const gymSubmissions = [];

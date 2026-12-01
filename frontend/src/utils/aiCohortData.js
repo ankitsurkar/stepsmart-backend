@@ -548,6 +548,51 @@ export function getTodayGymDay() {
   }
 }
 
+export function getTodayIstDateString() {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().split('T')[0];
+  }
+}
+
+export function getCurrentWeekGymDaysIST(challenges = []) {
+  const istToday = getTodayIstDateString();
+  const [y, m, d] = istToday.split('-').map(Number);
+  const utcToday = new Date(Date.UTC(y, m - 1, d));
+  const dayOfWeek = utcToday.getUTCDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+  const offsetFromMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+  const mondayUtc = new Date(utcToday.getTime());
+  mondayUtc.setUTCDate(utcToday.getUTCDate() - offsetFromMonday);
+
+  const labels = ['M', 'T', 'W', 'Th', 'F', 'Sa', 'Su'];
+  const weekdaysEn = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const weekdaysHi = ['सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार'];
+
+  return Array.from({ length: 7 }, (_, idx) => {
+    const dt = new Date(mondayUtc.getTime());
+    dt.setUTCDate(mondayUtc.getUTCDate() + idx);
+    const dateStr = dt.toISOString().split('T')[0];
+    const challenge = (challenges || []).find((c) => c.date === dateStr) || null;
+    return {
+      weekDayNumber: idx + 1,
+      shortLabel: labels[idx],
+      weekday: weekdaysEn[idx],
+      weekdayHi: weekdaysHi[idx],
+      dateStr,
+      isToday: dateStr === istToday,
+      isPast: dateStr < istToday,
+      isFuture: dateStr > istToday,
+      challenge,
+    };
+  });
+}
+
 export const TODAY_GYM_DAY = getTodayGymDay();
 
 export const INITIAL_GYM_CHALLENGES = [
