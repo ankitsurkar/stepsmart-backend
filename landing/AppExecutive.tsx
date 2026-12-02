@@ -2094,12 +2094,12 @@ export function AppExecutive() {
 
             </div>
 
-            {/* Payment, Installments, Refund & Transparency Box placed below Only Need One Piece */}
+            {/* Payment, Installments & Transparency Box placed below Only Need One Piece */}
             <div className="bg-white rounded-2xl border-2 border-[#141413] p-6 sm:p-8 shadow-[0px_4px_0px_0px_#141413] text-left max-w-4xl mx-auto mt-12">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-[#141413]/15">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 divide-y-2 md:divide-y-0 md:divide-x-2 divide-[#141413]/15">
                 
                 {/* Payment */}
-                <div className="pt-4 sm:pt-0 sm:px-4 first:pt-0 first:pl-0">
+                <div className="pt-4 md:pt-0 md:px-5 first:pt-0 first:pl-0">
                   <div className="flex items-center gap-2 mb-1.5">
                     <span className="text-base">💳</span>
                     <h4 className="font-mono font-black text-xs uppercase tracking-wider text-[#141413]">
@@ -2112,7 +2112,7 @@ export function AppExecutive() {
                 </div>
 
                 {/* Installments */}
-                <div className="pt-4 sm:pt-0 sm:px-4">
+                <div className="pt-4 md:pt-0 md:px-5">
                   <div className="flex items-center gap-2 mb-1.5">
                     <span className="text-base">📅</span>
                     <h4 className="font-mono font-black text-xs uppercase tracking-wider text-[#141413]">
@@ -2124,21 +2124,8 @@ export function AppExecutive() {
                   </p>
                 </div>
 
-                {/* Refund */}
-                <div className="pt-4 sm:pt-0 sm:px-4">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-base">🛡️</span>
-                    <h4 className="font-mono font-black text-xs uppercase tracking-wider text-[#141413]">
-                      Refund
-                    </h4>
-                  </div>
-                  <p className="text-xs sm:text-sm font-bold text-[#141413]/85 leading-relaxed">
-                    If you leave after the first week, receive a complete full refund — no friction, no hassle.
-                  </p>
-                </div>
-
                 {/* No promises */}
-                <div className="pt-4 sm:pt-0 sm:px-4">
+                <div className="pt-4 md:pt-0 md:px-5">
                   <div className="flex items-center gap-2 mb-1.5">
                     <span className="text-base">🤝</span>
                     <h4 className="font-mono font-black text-xs uppercase tracking-wider text-[#141413]">
