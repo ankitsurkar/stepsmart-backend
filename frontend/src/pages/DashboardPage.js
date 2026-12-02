@@ -15,10 +15,10 @@ import 'react-loading-skeleton/dist/skeleton.css';
 import { INTERVIEW_CATEGORIES, INTERVIEW_COMPANIES, ALL_INTERVIEW_QUESTIONS } from '../utils/interviewQuestions';
 import { BATCH_2_PRODUCT_DESIGN_CASE_STUDY } from '../utils/batch2GymQuestions';
 import {
+  AI_MODULES,
   MODULE_0_SLIDES,
   TODAY_GYM_DAY,
   INITIAL_GYM_CHALLENGES,
-  MODULE_0_DRAWER_ITEMS,
   WEEKLY_REMINDERS,
   getSlideBullets,
   getCurrentWeekGymDaysIST,
@@ -2561,8 +2561,13 @@ export default function DashboardPage() {
     localStorage.setItem('stepsmart_ai_lang', lang);
   };
 
+  const [aiModuleId, setAiModuleId] = useState('module-1');
   const [aiSlideIndex, setAiSlideIndex] = useState(0);
   const [aiMode, setAiMode] = useState('learner');
+  const handleSelectAiModule = (moduleId, slideIdx = 0) => {
+    setAiModuleId(moduleId);
+    setAiSlideIndex(slideIdx);
+  };
   const [aiGymChallenges, setAiGymChallenges] = useState(() => {
     try {
       const saved = localStorage.getItem('stepsmart_ai_gym_challenges_v3');
@@ -5266,7 +5271,7 @@ export default function DashboardPage() {
             <div style={{ display: 'grid', gridTemplateColumns: isCompact ? '1fr' : '1.6fr 1fr', gap: '1.25rem', alignItems: 'stretch' }}>
               <div style={s.continueCard}>
                 <div style={s.activeCourse}>
-                  {isAiCohort ? 'ACTIVE COURSE: AI Beginners (Week 1)' : activeCourseLine}
+                  {isAiCohort ? 'ACTIVE COURSE: AI Beginners (Week 2)' : activeCourseLine}
                 </div>
                 <div style={{ ...s.headerEyebrow, marginBottom: '0.5rem', color: '#0f172a' }}>
                   Continue Learning
@@ -5274,8 +5279,8 @@ export default function DashboardPage() {
                 <div style={s.continueTitle}>
                   {isAiCohort
                     ? (aiLang === 'hindi'
-                      ? 'Module 0 • AI: Ab kaam karne ka tareeka badalne wala hai!'
-                      : 'Module 0 • AI: How We Work is About to Change Forever!')
+                      ? 'Module 1 • AI कैसे काम करता है? (How AI Works)'
+                      : 'Module 1 • How Does AI Work? (27 Slides)')
                     : (continueLesson
                       ? `${continueLesson.displayWeekNumber} • ${continueLesson.title}`
                       : 'No lesson available yet')
@@ -5298,7 +5303,10 @@ export default function DashboardPage() {
                 {isAiCohort ? (
                   <button
                     type="button"
-                    onClick={() => setActiveView('courses')}
+                    onClick={() => {
+                      handleSelectAiModule('module-1', 0);
+                      setActiveView('courses');
+                    }}
                     style={{ ...s.resumeButton, cursor: 'pointer', border: 'none' }}
                   >
                     <span>▶</span>
@@ -5322,8 +5330,8 @@ export default function DashboardPage() {
                 <div style={s.upNext}>
                   {isAiCohort
                     ? (aiLang === 'hindi'
-                      ? 'आगे: मॉड्यूल 1 • प्रॉम्प्ट इंजीनियरिंग व दैनिक वर्कफ़्लोज़'
-                      : 'Up next: Module 1 • Prompt Engineering & Daily Workflows')
+                      ? 'आगे: मॉड्यूल 2 • AI को सही instruction कैसे दें (Prompting)'
+                      : 'Up next: Module 2 • How to Give AI the Right Instructions')
                     : `Up next: ${upcomingLesson
                       ? `${upcomingLesson.displayWeekNumber} • ${upcomingLesson.title}`
                       : continueLesson
@@ -5376,7 +5384,9 @@ export default function DashboardPage() {
 
   function renderCoursesView() {
     if (isAiCohort) {
-      const currentSlide = MODULE_0_SLIDES[aiSlideIndex] || MODULE_0_SLIDES[0];
+      const activeAiModule = AI_MODULES.find((mod) => mod.id === aiModuleId) || AI_MODULES[0];
+      const activeModuleSlides = activeAiModule.slides || MODULE_0_SLIDES;
+      const currentSlide = activeModuleSlides[aiSlideIndex] || activeModuleSlides[0];
       const slideContent = aiLang === 'hindi' ? currentSlide.hindi : currentSlide.english;
       const bullets = getSlideBullets(currentSlide, aiLang);
 
@@ -5396,19 +5406,28 @@ export default function DashboardPage() {
             boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                style={{
-                  ...s.courseTab,
-                  ...s.courseTabActive,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                }}
-              >
-                <span>📽️</span>
-                <span>Module 0 Slides Deck</span>
-              </button>
+              {AI_MODULES.map((mod) => {
+                const isSelectedModule = activeAiModule.id === mod.id;
+                const modLabel = aiLang === 'hindi' ? mod.shortLabelHi : mod.shortLabel;
+                return (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    onClick={() => handleSelectAiModule(mod.id, 0)}
+                    style={{
+                      ...s.courseTab,
+                      ...(isSelectedModule ? s.courseTabActive : {}),
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.4rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <span>📽️</span>
+                    <span>{modLabel} Slides ({mod.slides.length})</span>
+                  </button>
+                );
+              })}
               <button
                 type="button"
                 style={{ ...s.courseTab, opacity: 0.7 }}
@@ -5495,72 +5514,110 @@ export default function DashboardPage() {
                 </h4>
               </div>
 
-              <div style={{ padding: '0.75rem 1.25rem 0.4rem 1.25rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 700, fontSize: '0.85rem', color: '#1e293b' }}>
-                  <span>{aiLang === 'hindi' ? '📁 मॉड्यूल 0' : '📁 Module 0'}</span>
-                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>{aiLang === 'hindi' ? '14 स्लाइड्स' : '14 slides'}</span>
-                </div>
-              </div>
-
-              {/* 14 Slides List matching Screenshot 1 */}
-              <div style={{ maxHeight: isMobile ? '360px' : '620px', overflowY: 'auto', padding: '0.25rem 0.75rem' }}>
-                {MODULE_0_DRAWER_ITEMS.map((item, idx) => {
-                  const isActive = aiSlideIndex === idx;
-                  const isDone = aiSlideIndex > idx;
-                  const displayLabel = (aiLang === 'hindi' ? item.labelHi : item.label) || item.label || item.title;
+              <div style={{ maxHeight: isMobile ? '420px' : '640px', overflowY: 'auto', padding: '0.5rem 0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                {AI_MODULES.map((mod) => {
+                  const isModActive = activeAiModule.id === mod.id;
+                  const modHeaderLabel = aiLang === 'hindi' ? mod.titleHi : mod.title;
+                  const drawerItems = mod.drawerItems || [];
 
                   return (
-                    <button
-                      key={item.index ?? idx}
-                      type="button"
-                      onClick={() => setAiSlideIndex(idx)}
+                    <div
+                      key={mod.id}
                       style={{
-                        width: '100%',
-                        textAlign: 'left',
-                        padding: '0.6rem 0.75rem',
-                        borderRadius: '10px',
-                        border: 'none',
-                        background: isActive ? '#f0f9ff' : 'transparent',
-                        color: isActive ? '#0284c7' : '#334155',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        cursor: 'pointer',
-                        transition: 'all 0.15s ease',
-                        marginBottom: '2px',
-                        borderLeft: isActive ? '3.5px solid #0284c7' : '3.5px solid transparent',
+                        borderRadius: '12px',
+                        border: isModActive ? '1px solid rgba(2, 132, 199, 0.25)' : '1px solid #f1f5f9',
+                        background: isModActive ? '#fafdff' : '#ffffff',
+                        overflow: 'hidden',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', overflow: 'hidden' }}>
-                        <span style={{
-                          width: '18px',
-                          height: '18px',
-                          borderRadius: '50%',
-                          background: isDone ? '#10b981' : isActive ? '#0284c7' : '#e2e8f0',
-                          color: '#ffffff',
-                          fontSize: '0.65rem',
-                          fontWeight: 700,
-                          display: 'inline-flex',
+                      <button
+                        type="button"
+                        onClick={() => handleSelectAiModule(mod.id, 0)}
+                        style={{
+                          width: '100%',
+                          border: 'none',
+                          background: isModActive ? '#e0f2fe' : '#f8fafc',
+                          padding: '0.7rem 0.85rem',
+                          display: 'flex',
+                          justifyContent: 'space-between',
                           alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}>
-                          {isDone ? '✓' : idx + 1}
+                          cursor: 'pointer',
+                          textAlign: 'left',
+                          gap: '0.5rem',
+                        }}
+                      >
+                        <span style={{ fontWeight: 700, fontSize: '0.82rem', color: isModActive ? '#0369a1' : '#1e293b' }}>
+                          📁 {modHeaderLabel}
                         </span>
-                        <span style={{
-                          fontSize: '0.8rem',
-                          fontWeight: isActive ? 700 : 500,
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}>
-                          {displayLabel}
+                        <span style={{ fontSize: '0.72rem', fontWeight: 600, color: isModActive ? '#0284c7' : '#64748b', flexShrink: 0 }}>
+                          {aiLang === 'hindi' ? `${drawerItems.length} स्लाइड्स` : `${drawerItems.length} slides`}
                         </span>
-                      </div>
-                      <span style={{ fontSize: '0.7rem', color: '#94a3b8', flexShrink: 0, marginLeft: '0.35rem' }}>
-                        {item.duration}
-                      </span>
-                    </button>
+                      </button>
+
+                      {isModActive && (
+                        <div style={{ padding: '0.35rem 0.4rem' }}>
+                          {drawerItems.map((item, idx) => {
+                            const isActive = aiSlideIndex === idx;
+                            const isDone = aiSlideIndex > idx;
+                            const displayLabel = (aiLang === 'hindi' ? item.labelHi : item.label) || item.label || item.title;
+
+                            return (
+                              <button
+                                key={item.id ?? item.index ?? idx}
+                                type="button"
+                                onClick={() => setAiSlideIndex(idx)}
+                                style={{
+                                  width: '100%',
+                                  textAlign: 'left',
+                                  padding: '0.55rem 0.65rem',
+                                  borderRadius: '10px',
+                                  border: 'none',
+                                  background: isActive ? '#f0f9ff' : 'transparent',
+                                  color: isActive ? '#0284c7' : '#334155',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  cursor: 'pointer',
+                                  transition: 'all 0.15s ease',
+                                  marginBottom: '2px',
+                                  borderLeft: isActive ? '3.5px solid #0284c7' : '3.5px solid transparent',
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', overflow: 'hidden' }}>
+                                  <span style={{
+                                    width: '18px',
+                                    height: '18px',
+                                    borderRadius: '50%',
+                                    background: isDone ? '#10b981' : isActive ? '#0284c7' : '#e2e8f0',
+                                    color: '#ffffff',
+                                    fontSize: '0.65rem',
+                                    fontWeight: 700,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    flexShrink: 0,
+                                  }}>
+                                    {isDone ? '✓' : idx + 1}
+                                  </span>
+                                  <span style={{
+                                    fontSize: '0.78rem',
+                                    fontWeight: isActive ? 700 : 500,
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                  }}>
+                                    {displayLabel}
+                                  </span>
+                                </div>
+                                <span style={{ fontSize: '0.68rem', color: '#94a3b8', flexShrink: 0, marginLeft: '0.35rem' }}>
+                                  {item.duration}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -5582,7 +5639,7 @@ export default function DashboardPage() {
                 boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
               }}>
                 <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#027A9B', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.2rem' }}>
-                  {aiLang === 'hindi' ? `स्लाइड ${aiSlideIndex + 1} / ${MODULE_0_SLIDES.length}` : `Slide ${aiSlideIndex + 1} of ${MODULE_0_SLIDES.length}`} • {currentSlide.categoryTag}
+                  {(aiLang === 'hindi' ? activeAiModule.shortLabelHi : activeAiModule.shortLabel)} • {aiLang === 'hindi' ? `स्लाइड ${aiSlideIndex + 1} / ${activeModuleSlides.length}` : `Slide ${aiSlideIndex + 1} of ${activeModuleSlides.length}`} • {currentSlide.categoryTag}
                 </div>
                 <h2 style={{ fontSize: isMobile ? '1.2rem' : '1.45rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                   {slideContent.heading}
@@ -5718,7 +5775,7 @@ export default function DashboardPage() {
                             </span>
                             <button
                               type="button"
-                              onClick={() => handleCopyAiPrompt(slideContent.promptBox?.text || slideContent.prompt, `slide-${aiSlideIndex}`)}
+                              onClick={() => handleCopyAiPrompt(slideContent.promptBox?.text || slideContent.prompt, `slide-${aiModuleId}-${aiSlideIndex}`)}
                               style={{
                                 background: 'rgba(255,255,255,0.15)',
                                 color: '#ffffff',
@@ -5730,7 +5787,7 @@ export default function DashboardPage() {
                                 cursor: 'pointer',
                               }}
                             >
-                              {aiCopiedId === `slide-${aiSlideIndex}`
+                              {aiCopiedId === `slide-${aiModuleId}-${aiSlideIndex}`
                                 ? (aiLang === 'hindi' ? 'कॉपी हो गया ✓' : 'Copied ✓')
                                 : (aiLang === 'hindi' ? 'प्रॉम्प्ट कॉपी करें' : 'Copy Prompt')
                               }
@@ -5841,18 +5898,18 @@ export default function DashboardPage() {
                     ❮
                   </button>
                   <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#f8fafc' }}>
-                    {aiLang === 'hindi' ? `स्लाइड ${aiSlideIndex + 1} / ${MODULE_0_SLIDES.length}` : `${aiSlideIndex + 1} of ${MODULE_0_SLIDES.length}`}
+                    {aiLang === 'hindi' ? `स्लाइड ${aiSlideIndex + 1} / ${activeModuleSlides.length}` : `${aiSlideIndex + 1} of ${activeModuleSlides.length}`}
                   </span>
                   <button
                     type="button"
-                    onClick={() => setAiSlideIndex(prev => Math.min(MODULE_0_SLIDES.length - 1, prev + 1))}
-                    disabled={aiSlideIndex === MODULE_0_SLIDES.length - 1}
+                    onClick={() => setAiSlideIndex(prev => Math.min(activeModuleSlides.length - 1, prev + 1))}
+                    disabled={aiSlideIndex >= activeModuleSlides.length - 1}
                     style={{
                       border: 'none',
                       background: 'transparent',
-                      color: aiSlideIndex === MODULE_0_SLIDES.length - 1 ? '#475569' : '#ffffff',
+                      color: aiSlideIndex >= activeModuleSlides.length - 1 ? '#475569' : '#ffffff',
                       fontSize: '1.2rem',
-                      cursor: aiSlideIndex === MODULE_0_SLIDES.length - 1 ? 'not-allowed' : 'pointer',
+                      cursor: aiSlideIndex >= activeModuleSlides.length - 1 ? 'not-allowed' : 'pointer',
                       padding: '0.2rem 0.5rem',
                     }}
                   >

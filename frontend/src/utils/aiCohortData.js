@@ -840,7 +840,1101 @@ export const MODULE_0_DRAWER_ITEMS = [
   { id: 'item-10', index: 10, label: "11. Let's brainstorm together", labelHi: "11. साथ मिलकर विचार करें", title: "11. Let's brainstorm together", duration: "5 min" },
   { id: 'item-11', index: 11, label: "12. The Big Question", labelHi: "12. बड़ा सवाल: AI कैसे सोचता है?", title: "12. The Big Question", duration: "5 min" },
   { id: 'item-12', index: 12, label: "13. Your First AI Commitment", labelHi: "13. आपकी पहली AI प्रतिज्ञा", title: "13. Your First AI Commitment", duration: "5 min" },
-  { id: 'item-13', index: 13, label: "14. Before we finish", labelHi: "14. समापन व मुख्य सिद्धांत", title: "14. Before we finish", duration: "5 min" }
+  {
+    id: 'item-13',
+    index: 13,
+    label: '14. Before we finish',
+    labelHi: '14. समापन व मुख्य सिद्धांत',
+    title: '14. Before we finish',
+    duration: '5 min'
+  }
+];
+
+// ─── MODULE 1 SLIDES: HOW AI WORKS (27 Slides — Session 2 Hinglish & English Deck) ───
+export const MODULE_1_SLIDES = [
+  {
+    id: 'm1-slide-1',
+    slideNumber: 1,
+    categoryTag: 'Module 1 · Introduction',
+    hindi: {
+      heading: 'AI कैसे काम करता है?',
+      subheading: 'Enter दबाने के बाद असल में क्या होता है?',
+      cards: [
+        { title: '1. AI क्या है', desc: 'Fixed नियम वाले software vs Machine Learning और Generative AI का फ़र्क़।', icon: '🤖' },
+        { title: '2. Token', desc: 'Text कैसे छोटे-छोटे टुकड़ों (tokens) और नंबरों में बदलता है।', icon: '🧩' },
+        { title: '3. Prediction', desc: 'Context और सीखे patterns से AI अगला token कैसे अनुमान लगाता है।', icon: '🎯' },
+        { title: '4. भरोसा और जाँच', desc: 'Hallucination क्यों होता है और AI के जवाब को कब और कैसे जाँचें।', icon: '🛡️' }
+      ],
+      discussion: 'जब आप ChatGPT या Gemini में कोई सवाल लिखकर Enter दबाते हैं, तो परदे के पीछे असल में क्या होता है?'
+    },
+    english: {
+      heading: 'How Does AI Work?',
+      subheading: 'What actually happens after you press Enter?',
+      cards: [
+        { title: '1. What is AI', desc: 'The real difference between fixed-rule software, Machine Learning, and Generative AI.', icon: '🤖' },
+        { title: '2. Tokens', desc: 'How text is broken down into smaller pieces (tokens) and converted to numbers.', icon: '🧩' },
+        { title: '3. Prediction', desc: 'How AI predicts the next token using context and learned language patterns.', icon: '🎯' },
+        { title: '4. Trust & Verification', desc: 'Why hallucinations happen and when/how to verify AI outputs.', icon: '🛡️' }
+      ],
+      discussion: 'When you type a prompt into ChatGPT or Gemini and press Enter, what actually happens behind the scenes?'
+    },
+    durationMin: 3,
+    timeRange: '0–3 min',
+    xpReward: 10,
+    instructorGuide: {
+      purpose: 'Set expectations for Session 2: moving from using AI (Module 0) to understanding the mental model under the hood.',
+      time: '3 min',
+      sayScript: '"Module 0 mein humne AI use karke dekha. Aaj Module 1 mein hum dekhenge ki Enter dabane ke baad parde ke peeche kya hota hai — AI kya hai, Token, Prediction, aur Bharosa aur Jaanch."',
+      teachingTip: 'Keep the energy interactive — frame this as 7 mini Experiences rather than a dry lecture.',
+      questionsToAsk: ['Aapke hisaab se ChatGPT jawab dhoondh kar laata hai ya banata hai?'],
+      expectedResponses: ['Dhoondhta hai (common misconception)', 'Banata hai']
+    }
+  },
+  {
+    id: 'm1-slide-2',
+    slideNumber: 2,
+    categoryTag: 'Experience 1 · Challenge',
+    hindi: {
+      heading: 'कौन-सा सिस्टम AI है?',
+      subheading: 'Vote करो: कौन AI है? कौन fixed नियमों पर चलता है?',
+      cards: [
+        { title: 'A · Calculator', desc: '25 × 4 डालो, जवाब हमेशा 100। क्या यह AI है?', icon: '🔢' },
+        { title: 'B · Spam filter', desc: 'Email app शक वाली mail को ख़ुद पहचान लेता है।', icon: '📧' },
+        { title: 'C · Navigation', desc: 'Map app traffic का अंदाज़ा लगाकर तेज़ रास्ता बताता है।', icon: '🗺️' },
+        { title: 'D · Chatbot', desc: 'सवाल पूछो, बिल्कुल नया जवाब बनकर आता है।', icon: '💬' }
+      ],
+      discussion: 'कमरे में हर किसी से वोट कराएँ — A, B, C, D में से कौन-कौन से AI हैं और क्यों?'
+    },
+    english: {
+      heading: 'Which System is AI?',
+      subheading: 'Vote: Which ones use AI, and which run on fixed rules?',
+      cards: [
+        { title: 'A · Calculator', desc: 'Input 25 × 4, always outputs 100. Is this AI?', icon: '🔢' },
+        { title: 'B · Spam Filter', desc: 'Email app automatically identifies suspicious mail.', icon: '📧' },
+        { title: 'C · Navigation', desc: 'Map app estimates live traffic to suggest the fastest route.', icon: '🗺️' },
+        { title: 'D · Chatbot', desc: 'Ask a question and a brand-new response is generated.', icon: '💬' }
+      ],
+      discussion: 'Take a quick room vote — which of A, B, C, D qualify as AI and why?'
+    },
+    durationMin: 4,
+    timeRange: '3–7 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Surface misconceptions that any smart/useful app is AI.',
+      time: '4 min',
+      sayScript: '"Vote karte hain: Calculator, Spam Filter, Google Maps Navigation, aur Chatbot — inmein se kaun AI hai aur kaun sirf fixed rules?"',
+      teachingTip: 'Many learners confuse Spam Filter and Navigation as "normal software" and only think Chatbot is AI. Use that gap on Slide 3!',
+      questionsToAsk: ['Calculator ko AI kyun nahi bolenge?', 'Spam filter kaise seekhta hai ki kaunsa mail spam hai?'],
+      expectedResponses: ['Calculator fixed formula follow karta hai', 'Spam filter purane emails ke patterns dekh kar seekhta hai']
+    }
+  },
+  {
+    id: 'm1-slide-3',
+    slideNumber: 3,
+    categoryTag: 'Experience 1 · Reveal',
+    hindi: {
+      heading: 'हर smart चीज़ AI नहीं होती',
+      subheading: 'काम की चीज़ का मतलब हमेशा AI नहीं होता',
+      cards: [
+        { title: 'Calculator', desc: 'पहले से तय गणित के नियम — कोई सीखना नहीं, हमेशा वही नियम।', icon: '🧮' },
+        { title: 'Traditional software', desc: 'Developer के लिखे instructions — जैसा code लिखा गया, ठीक वैसा चलेगा।', icon: '💻' },
+        { title: 'Machine Learning', desc: 'Examples और data से patterns सीखता है (जैसे Spam filter, Navigation)।', icon: '📊' },
+        { title: 'Generative AI', desc: 'नया text, image या audio बनाता है (जैसे ChatGPT, Gemini, Claude)।', icon: '✨' }
+      ]
+    },
+    english: {
+      heading: 'Not Everything Smart is AI',
+      subheading: 'Useful software does not automatically mean AI',
+      cards: [
+        { title: 'Calculator', desc: 'Pre-defined math rules — no learning from data, exact same formula every time.', icon: '🧮' },
+        { title: 'Traditional Software', desc: 'Instructions explicitly written by a developer step by step.', icon: '💻' },
+        { title: 'Machine Learning', desc: 'Learns patterns from examples and historical data (Spam filter, Maps traffic).', icon: '📊' },
+        { title: 'Generative AI', desc: 'Creates brand-new text, images, or audio from learned patterns.', icon: '✨' }
+      ]
+    },
+    durationMin: 4,
+    timeRange: '7–11 min',
+    xpReward: 10,
+    instructorGuide: {
+      purpose: 'Clarify the boundary between rule-based software, ML, and Generative AI.',
+      time: '4 min',
+      sayScript: '"Har kaam ki ya fast cheez AI nahi hoti. Calculator aur regular apps fixed rules par chalte hain. AI tab hota hai jab system data se patterns seekhe."',
+      teachingTip: 'Point out that Maps traffic & Spam filters ARE AI (Machine Learning), even though they do not chat.',
+      questionsToAsk: ['ATM machine traditional software hai ya AI?'],
+      expectedResponses: ['Traditional software — fixed steps follow karta hai']
+    }
+  },
+  {
+    id: 'm1-slide-4',
+    slideNumber: 4,
+    categoryTag: 'Experience 1 · Visual Hierarchy',
+    hindi: {
+      heading: 'AI के अंदर क्या-क्या आता है? (Layered View)',
+      subheading: 'बाहर से अंदर की ओर बड़ा दायरा छोटे दायरे को समेटे रहता है',
+      cards: [
+        { title: '1. Artificial Intelligence', desc: 'सबसे बड़ा दायरा — मशीन से इंसान जैसी समझ वाले काम कराना।', icon: '🌐' },
+        { title: '2. Machine Learning', desc: 'AI के अंदर: Data और examples से patterns सीखना।', icon: '📈' },
+        { title: '3. Deep Learning', desc: 'ML के अंदर: Neural networks से गहरे patterns पकड़ना।', icon: '🕸️' },
+        { title: '4. Generative AI & LLM', desc: 'सबसे अंदर: नया content बनाना — और उसमें भाषा वाला हिस्सा LLM है।', icon: '🧠' }
+      ]
+    },
+    english: {
+      heading: 'The AI Russian Doll (Nested Hierarchy)',
+      subheading: 'Each inner layer is a specialized subset of the outer circle',
+      cards: [
+        { title: '1. Artificial Intelligence', desc: 'The broadest umbrella — machines performing tasks requiring human-like intelligence.', icon: '🌐' },
+        { title: '2. Machine Learning', desc: 'Inside AI: Systems that learn patterns directly from data instead of rigid code.', icon: '📈' },
+        { title: '3. Deep Learning', desc: 'Inside ML: Multi-layered neural networks learning complex representations.', icon: '🕸️' },
+        { title: '4. Generative AI & LLM', desc: 'Innermost layer: Creating new content — and LLMs specialize in language.', icon: '🧠' }
+      ]
+    },
+    durationMin: 3,
+    timeRange: '11–14 min',
+    xpReward: 10,
+    instructorGuide: {
+      purpose: 'Give a visual mental map of concentric AI circles before listing real examples.',
+      time: '3 min',
+      sayScript: '"Is chitra ko dekho: sabse bahar AI, uske andar Machine Learning, uske andar Deep Learning, phir Generative AI, aur sabse andar LLM — jaise ek ke andar ek dabbe."',
+      teachingTip: 'Use the nested circles analogy: every LLM is GenAI, every GenAI is ML, every ML is AI — par ulta sach nahi hai.',
+      questionsToAsk: ['Kya har AI chatbot hota hai?'],
+      expectedResponses: ['Nahi, chatbot LLM/GenAI ka hissa hai']
+    }
+  },
+  {
+    id: 'm1-slide-5',
+    slideNumber: 5,
+    categoryTag: 'Experience 1 · AI Family',
+    hindi: {
+      heading: 'AI का family tree',
+      subheading: 'क्या हर AI एक LLM है? क्या हर Generative AI एक chatbot है?',
+      cards: [
+        { title: 'Artificial Intelligence (AI)', desc: 'बड़ा क्षेत्र: मशीन से बुद्धि वाले काम · उदाहरण: Face unlock, Google Assistant', icon: '🌍' },
+        { title: 'Machine Learning (ML)', desc: 'Data से patterns सीखना · उदाहरण: Spam filter, YouTube/Netflix के सुझाव, UPI fraud alert', icon: '🔍' },
+        { title: 'Generative AI', desc: 'नया content बनाना · उदाहरण: AI से photo, गाना, email या कविता', icon: '🎨' },
+        { title: 'LLM (Large Language Model)', desc: 'भाषा पर केंद्रित model · उदाहरण: ChatGPT, Claude, Gemini', icon: '💬' }
+      ],
+      discussion: 'ध्यान दें: UPI fraud alert और YouTube recommendations भी ML हैं, लेकिन वे नया text या image नहीं बनाते!'
+    },
+    english: {
+      heading: 'The AI Family Tree',
+      subheading: 'Is every AI an LLM? Is every Generative AI a chatbot?',
+      cards: [
+        { title: 'Artificial Intelligence (AI)', desc: 'Broad field of intelligent machines · Examples: Face unlock, Google Assistant', icon: '🌍' },
+        { title: 'Machine Learning (ML)', desc: 'Learning patterns from data · Examples: Spam filter, YouTube/Netflix recommendations, UPI fraud alerts', icon: '🔍' },
+        { title: 'Generative AI', desc: 'Generating brand-new content · Examples: AI photos, songs, emails, or poems', icon: '🎨' },
+        { title: 'LLM (Large Language Model)', desc: 'Models focused on language · Examples: ChatGPT, Claude, Gemini', icon: '💬' }
+      ],
+      discussion: 'Notice: UPI fraud alerts and Netflix recommendations use ML, even though they never write poems or chat!'
+    },
+    durationMin: 4,
+    timeRange: '14–18 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Anchor the nested hierarchy with everyday Indian/global examples learners recognize.',
+      time: '4 min',
+      sayScript: '"UPI fraud alert, Netflix suggestions, Face unlock — ye sab AI ke parivar ke alag-alag sadasya hain. ChatGPT sirf LLM wale hisse mein aata hai."',
+      teachingTip: 'Ask learners which of these 4 examples they already used before waking up today.',
+      questionsToAsk: ['Aaj subah se ab tak aapne kaunse ML ya AI feature use kiye?'],
+      expectedResponses: ['Face unlock', 'YouTube feed', 'Spam filter', 'ChatGPT']
+    }
+  },
+  {
+    id: 'm1-slide-6',
+    slideNumber: 6,
+    categoryTag: 'Experience 2 · Challenge',
+    hindi: {
+      heading: 'Enter दबाया... फिर क्या?',
+      subheading: 'Enter और जवाब के बीच क्या हुआ? पहले खुद लिखो, फिर साथी से मिलाओ',
+      promptBox: {
+        label: 'आप ChatGPT में यह लिखते हैं:',
+        text: '“Explain Fraction to a 10-year-old.”'
+      },
+      bullets: [
+        '1. सोचिए: जैसे ही आप Enter दबाते हैं, computer के अंदर सबसे पहला काम क्या होता होगा?',
+        '2. 1 मिनट खुद अपनी कॉपी या नोट्स में 3 steps लिखें।',
+        '3. अपने बगल वाले साथी के साथ तुलना करें।'
+      ]
+    },
+    english: {
+      heading: 'Pressed Enter... Now What?',
+      subheading: 'What happens between pressing Enter and seeing the answer? Write first, then compare with a peer',
+      promptBox: {
+        label: 'You type this into ChatGPT:',
+        text: '“Explain Fraction to a 10-year-old.”'
+      },
+      bullets: [
+        '1. Think: The moment you press Enter, what is the very first thing that happens inside the system?',
+        '2. Spend 1 minute writing down your guess in 3 steps.',
+        '3. Compare your mental model with the person sitting next to you.'
+      ]
+    },
+    durationMin: 3,
+    timeRange: '18–21 min',
+    xpReward: 10,
+    instructorGuide: {
+      purpose: 'Make learners articulate their current mental model before revealing the 6-step pipeline.',
+      time: '3 min',
+      sayScript: '"Socho jab aap likhte hain Explain Fraction to a 10-year-old aur Enter dabate hain — answer screen par aane se pehle kya-kya hota hoga?"',
+      teachingTip: 'Do not correct guesses yet — let pairs discuss for 60 seconds.',
+      questionsToAsk: ['Kya ChatGPT Google pe search maarta hai?', 'Kya uske paas pehle se likha answer saved hota hai?'],
+      expectedResponses: ['Shayad Google/database search karta hai', 'Words calculate karta hai']
+    }
+  },
+  {
+    id: 'm1-slide-7',
+    slideNumber: 7,
+    categoryTag: 'Experience 2 · Reveal',
+    hindi: {
+      heading: 'आपके सवाल का सफ़र',
+      subheading: 'Model बना-बनाया जवाब ढूँढकर नहीं देता — जवाब बनाता है',
+      cards: [
+        { title: '1 · आपका सवाल', desc: 'जो आपने Chat box में type किया।', icon: '⌨️' },
+        { title: '2 · Tokenisation', desc: 'Text छोटे टुकड़ों (tokens) में बँटता है।', icon: '✂️' },
+        { title: '3 · Numbers', desc: 'हर Token नंबरों (IDs & embeddings) में बदलता है।', icon: '🔢' },
+        { title: '4 · Model processing', desc: 'सीखे patterns और context का उपयोग होता है।', icon: '⚙️' },
+        { title: '5 · जवाब बनता है', desc: 'एक-एक token करके अगला हिस्सा चुना जाता है।', icon: '🧱' },
+        { title: '6 · आपका जवाब', desc: 'Tokens वापस पढ़ने लायक text बनते हैं।', icon: '💬' }
+      ],
+      discussion: 'मुख्य बात: Model बना-बनाया जवाब ढूँढकर नहीं देता — जवाब हर बार नए सिरे से बनाता है।'
+    },
+    english: {
+      heading: 'The Journey of Your Question',
+      subheading: 'The model does not search for a pre-written answer — it generates one',
+      cards: [
+        { title: '1 · Your Question', desc: 'The prompt text you type and submit.', icon: '⌨️' },
+        { title: '2 · Tokenisation', desc: 'Your text is split into smaller pieces called tokens.', icon: '✂️' },
+        { title: '3 · Numbers', desc: 'Those tokens are converted into numbers for computation.', icon: '🔢' },
+        { title: '4 · Model Processing', desc: 'The model applies learned language patterns and your context.', icon: '⚙️' },
+        { title: '5 · Answer Builds Step-by-Step', desc: 'Output is generated one token at a time.', icon: '🧱' },
+        { title: '6 · Your Answer', desc: 'Generated tokens are converted back into readable text.', icon: '💬' }
+      ],
+      discussion: 'Core rule: An LLM never retrieves a stored answer from a shelf — it constructs the answer piece by piece.'
+    },
+    durationMin: 5,
+    timeRange: '21–26 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Introduce the end-to-end 6-step LLM pipeline that acts as the roadmap for the rest of the deck.',
+      time: '5 min',
+      sayScript: '"Yeh 6 steps aaj ki poori class ka roadmap hain: Aapka Sawaal -> Tokenisation -> Numbers -> Model Processing -> Ek-ek token jawab banna -> Padhne layak text."',
+      teachingTip: 'Highlight the bottom yellow takeaway: "Bana-banaya jawab dhoondh kar nahi deta — banata hai."',
+      questionsToAsk: ['In 6 steps mein sabse surprising step aapko kaunsa laga?'],
+      expectedResponses: ['Ek-ek token karke jawab banna', 'Numbers mein badalna']
+    }
+  },
+  {
+    id: 'm1-slide-8',
+    slideNumber: 8,
+    categoryTag: 'Experience 2 · LLM',
+    hindi: {
+      heading: 'LLM क्या है?',
+      subheading: 'Large Language Model: बहुत सारे data से भाषा के patterns सीखा हुआ AI model',
+      description: 'हर बार database खोजकर नहीं, बल्कि सीखे हुए patterns और संदर्भ (context) से जवाब बनाता है:',
+      cards: [
+        { title: 'Word और sentence कैसे बनते हैं', desc: 'शब्दों और वाक्यों की बनावट (जैसे "जन्मदिन की ___" → शुभकामनाएँ, "Good ___" → morning / night)', icon: '📝' },
+        { title: 'Concepts कैसे जुड़ती हैं', desc: 'Concepts का आपसी रिश्ता (जैसे "Mumbai" → Maharashtra, local train; "Doctor" → hospital, दवा, check-up)', icon: '🔗' },
+        { title: 'Question और Answer कैसे बनते हैं', desc: 'आम तौर पर बातचीत और सवाल-जवाब किस तरह होते हैं', icon: '🗣️' },
+        { title: 'Context का असर', desc: 'संदर्भ से अगला हिस्सा बदल जाता है (जैसे "Dear Sir," के बाद → आदर वाली भाषा)', icon: '🎯' }
+      ]
+    },
+    english: {
+      heading: 'What is an LLM?',
+      subheading: 'Large Language Model: An AI trained on vast amounts of text to learn language patterns',
+      description: 'Instead of looking up an answer in a database, it generates responses from learned patterns and context:',
+      cards: [
+        { title: 'How words & sentences form', desc: 'Grammar and phrasing structure (e.g., "Good ___" → morning/night, "Happy Birthday ___")', icon: '📝' },
+        { title: 'How concepts connect', desc: 'Real-world associations (e.g., "Mumbai" → Maharashtra, local train; "Doctor" → hospital, medicine)', icon: '🔗' },
+        { title: 'How Q&A conversations flow', desc: 'Understanding how questions expect explanations, summaries, or steps', icon: '🗣️' },
+        { title: 'Impact of context', desc: 'Tone and direction shift with context (e.g., "Dear Sir," triggers formal polite language)', icon: '🎯' }
+      ]
+    },
+    durationMin: 4,
+    timeRange: '26–30 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Demystify what "Large Language Model" actually learns during training.',
+      time: '4 min',
+      sayScript: '"LLM ke paas koi spreadsheet nahi hai jisme har sawaal ka jawab likha ho. Usne karodon sentences padh kar 4 cheezein seekhi hain: sentence structure, concepts ka rishta, Q&A style, aur context ka asar."',
+      teachingTip: 'Read the Hinglish fill-in-the-blank examples aloud and let learners shout out the completions.',
+      questionsToAsk: ['Agar shuruat "Dear Sir," se ho toh AI ka tone kaisa hoga vs "Hey bro,"?'],
+      expectedResponses: ['Formal aur respectful vs casual']
+    }
+  },
+  {
+    id: 'm1-slide-9',
+    slideNumber: 9,
+    categoryTag: 'Experience 3 · Challenge',
+    hindi: {
+      heading: 'इस वाक्य में कितने टुकड़े?',
+      subheading: 'पहले इंसान की तरह शब्द गिनो, फिर सोचो computer कैसे देखेगा',
+      promptBox: {
+        label: 'वाक्य (Sentence):',
+        text: 'I love learning artificial intelligence.'
+      },
+      bullets: [
+        'पहले खुद शब्द गिनो (कितने शब्द हैं?)',
+        'क्या computer भी ठीक 5 अलग शब्द ही देखेगा?',
+        'क्या एक लंबा शब्द कई टुकड़ों में टूट सकता है?',
+        'क्या punctuation (जैसे ".") भी एक अलग टुकड़ा होगा?'
+      ]
+    },
+    english: {
+      heading: 'How Many Pieces in This Sentence?',
+      subheading: 'Count the words first, then think about how a computer splits it',
+      promptBox: {
+        label: 'Sentence:',
+        text: 'I love learning artificial intelligence.'
+      },
+      bullets: [
+        'Count the words as a human first (5 words).',
+        'Will a computer see exact 5 separate words too?',
+        'Can one long word get broken into multiple smaller pieces?',
+        'Does punctuation like the period "." count as its own piece?'
+      ]
+    },
+    durationMin: 3,
+    timeRange: '30–33 min',
+    xpReward: 10,
+    instructorGuide: {
+      purpose: 'Create curiosity around sub-word tokenization before defining "token".',
+      time: '3 min',
+      sayScript: '"Is sentence ko dekho: I love learning artificial intelligence. Insaan ke hisaab se 5 words hain. Par kya AI bhi ise theek 5 tukdon mein dekhta hai?"',
+      teachingTip: 'Get quick guesses (5, 6, 7, 8) before clicking to Slide 10.',
+      questionsToAsk: ['Intelligence jaisa bada shabd todna pade toh kahan tootega?'],
+      expectedResponses: ['intelli + gence']
+    }
+  },
+  {
+    id: 'm1-slide-10',
+    slideNumber: 10,
+    categoryTag: 'Experience 3 · Reveal',
+    hindi: {
+      heading: 'Token से मिलिए',
+      subheading: 'Token = text का वह छोटा टुकड़ा जिसे model प्रोसेस करता है',
+      description: 'याद रखें: 1 शब्द ≠ हमेशा 1 token। यह tokenizer के हिसाब से बदलता है।',
+      cards: [
+        { title: 'पूरा शब्द', desc: 'जैसे: "Hello" (आम छोटा शब्द अक्सर 1 token होता है)', icon: '🟩' },
+        { title: 'शब्द का हिस्सा', desc: 'जैसे: "intelli" + "gence" (बड़े या दुर्लभ शब्द टूट जाते हैं)', icon: '🧩' },
+        { title: 'Punctuation', desc: 'जैसे: . , ! ? (अक्सर अलग token गिने जाते हैं)', icon: '❗' },
+        { title: 'अक्षरों का मेल', desc: 'जैसे: \'s, ing, या हिंदी मात्राएँ (अक्सर ज़्यादा टुकड़ों में बँटती हैं)', icon: '🔤' }
+      ]
+    },
+    english: {
+      heading: 'Meet the Token',
+      subheading: 'Token = the small chunk of text that a model actually processes',
+      description: 'Rule of thumb: 1 word does NOT always equal 1 token. Splitting depends on the tokenizer.',
+      cards: [
+        { title: 'Whole Word', desc: 'Example: "Hello" (common short words are often 1 token)', icon: '🟩' },
+        { title: 'Word Part (Sub-word)', desc: 'Example: "intelli" + "gence" (long or rare words split)', icon: '🧩' },
+        { title: 'Punctuation', desc: 'Example: . , ! ? (punctuation marks are separate tokens)', icon: '❗' },
+        { title: 'Letter Combinations', desc: 'Example: \'s, ing, or non-English scripts like Devanagari characters', icon: '🔤' }
+      ]
+    },
+    durationMin: 4,
+    timeRange: '33–37 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Define tokens clearly with concrete examples covering whole words, subwords, punctuation, and suffixes.',
+      time: '4 min',
+      sayScript: '"Token matlab text ka woh chhota tukda jo model padhta hai. Hamesha 1 word = 1 token nahi hota. Bade words, punctuation, aur Hindi/Devanagari akshar zyada tukdon mein toot sakte hain."',
+      teachingTip: 'Connect this subtly to why Hindi prompts sometimes use more tokens than English!',
+      questionsToAsk: ['Punctuation (!) token count badha sakta hai kya?'],
+      expectedResponses: ['Haan, alag token ban sakta hai']
+    }
+  },
+  {
+    id: 'm1-slide-11',
+    slideNumber: 11,
+    categoryTag: 'Experience 3 · Team Challenge',
+    hindi: {
+      heading: 'Token count का अंदाज़ा लगाओ',
+      subheading: 'पहले खुद guess करो, फिर OpenAI Tokenizer tool पर जाकर जाँचो',
+      bullets: [
+        '1. "Hello" → आपका अंदाज़ा: ___ tokens (आमतौर पर 1)',
+        '2. "Hello!" → आपका अंदाज़ा: ___ tokens (आमतौर पर 2: Hello + !)',
+        '3. "Artificial intelligence" → आपका अंदाज़ा: ___ tokens',
+        '4. "I\'m learning AI" → आपका अंदाज़ा: ___ tokens',
+        '5. "Mumbai is beautiful." → आपका अंदाज़ा: ___ tokens'
+      ],
+      discussion: 'Bonus: अपनी मातृभाषा (हिंदी/मराठी/तमिल आदि) में एक वाक्य डालकर OpenAI Tokenizer पर देखें — कितने tokens बने?'
+    },
+    english: {
+      heading: 'Guess the Token Count',
+      subheading: 'Predict first, then verify live on the OpenAI Tokenizer tool',
+      bullets: [
+        '1. "Hello" → Your guess: ___ tokens (typically 1)',
+        '2. "Hello!" → Your guess: ___ tokens (typically 2: Hello + !)',
+        '3. "Artificial intelligence" → Your guess: ___ tokens',
+        '4. "I\'m learning AI" → Your guess: ___ tokens',
+        '5. "Mumbai is beautiful." → Your guess: ___ tokens'
+      ],
+      discussion: 'Bonus check: Paste one sentence in Hindi into the OpenAI Tokenizer — compare how many tokens it uses vs English!'
+    },
+    durationMin: 5,
+    timeRange: '37–42 min',
+    xpReward: 20,
+    instructorGuide: {
+      purpose: 'Hands-on team prediction exercise using a real tokenizer visualizer.',
+      time: '5 min',
+      sayScript: '"Teams mein pehle guess likho, phir platform.openai.com/tokenizer khol kar check karte hain kiska andaza sabse kareeb tha!"',
+      teachingTip: 'Show how leading spaces attach to words (" learning") and punctuation splits cleanly.',
+      questionsToAsk: ['Hello aur Hello! mein kitne token ka farq aaya?'],
+      expectedResponses: ['1 token ka — exclamation mark alag token bana']
+    }
+  },
+  {
+    id: 'm1-slide-12',
+    slideNumber: 12,
+    categoryTag: 'Experience 4 · Challenge',
+    hindi: {
+      heading: 'क्या computer सीधे शब्द समझता है?',
+      subheading: 'Math करने के लिए computer को इन्हें किस रूप में देना होगा?',
+      cards: [
+        { title: 'Apple', desc: 'क्या computer के अंदर कोई सेब की फोटो या स्वाद होता है?', icon: '🍎' },
+        { title: 'Banana', desc: 'इंसान के लिए शब्द; computer के लिए सिर्फ़ अक्षरों का समूह', icon: '🍌' },
+        { title: 'Mango', desc: 'इन चारों शब्दों पर calculation कैसे होगी?', icon: '🥭' },
+        { title: 'Orange', desc: 'जवाब: हर चीज़ को नंबरों में बदलना पड़ता है!', icon: '🍊' }
+      ]
+    },
+    english: {
+      heading: 'Does a Computer Understand Words Directly?',
+      subheading: 'Computers only do math — how must we represent words so the computer can calculate?',
+      cards: [
+        { title: 'Apple', desc: 'Does a computer know what an apple tastes or looks like from letters?', icon: '🍎' },
+        { title: 'Banana', desc: 'Meaningful to humans; raw text characters to a CPU/GPU', icon: '🍌' },
+        { title: 'Mango', desc: 'How can a machine do math on fruits?', icon: '🥭' },
+        { title: 'Orange', desc: 'Answer: Every token must first be translated into numbers!', icon: '🍊' }
+      ]
+    },
+    durationMin: 3,
+    timeRange: '42–45 min',
+    xpReward: 10,
+    instructorGuide: {
+      purpose: 'Bridge from tokens (pieces of text) to numbers (how neural nets compute).',
+      time: '3 min',
+      sayScript: '"Computer ko Apple, Banana, Mango nahi samajh aata — use sirf 0, 1 aur numbers samajh aate hain. Toh math karne ke liye shabdon ko kis roop mein dena hoga?"',
+      teachingTip: 'Fast transition slide — 2-3 minutes max.',
+      questionsToAsk: ['Computer shabdon ko process karne ke liye kis cheez mein badalta hai?'],
+      expectedResponses: ['Numbers']
+    }
+  },
+  {
+    id: 'm1-slide-13',
+    slideNumber: 13,
+    categoryTag: 'Experience 4 · Reveal',
+    hindi: {
+      heading: 'Text को नंबरों में बदला जाता है',
+      subheading: 'हर token को एक ID नंबर मिलता है (नीचे दिए उदाहरण ID हैं, असली model के नहीं)',
+      cards: [
+        { title: 'Apple', desc: 'उदाहरण Token ID: 101', icon: '🍎' },
+        { title: 'Banana', desc: 'उदाहरण Token ID: 102', icon: '🍌' },
+        { title: 'Mango', desc: 'उदाहरण Token ID: 103', icon: '🥭' },
+        { title: 'Orange', desc: 'उदाहरण Token ID: 104', icon: '🍊' }
+      ],
+      discussion: 'सावधान! क्या 101 का मतलब “फल” है? नहीं! Token ID सिर्फ़ एक रोल नंबर / पहचान है, उसका कोई मतलब या रिश्ता नहीं।'
+    },
+    english: {
+      heading: 'Text is Converted into Numbers',
+      subheading: 'Each token gets an ID number (illustrative IDs below, not actual model IDs)',
+      cards: [
+        { title: 'Apple', desc: 'Example Token ID: 101', icon: '🍎' },
+        { title: 'Banana', desc: 'Example Token ID: 102', icon: '🍌' },
+        { title: 'Mango', desc: 'Example Token ID: 103', icon: '🥭' },
+        { title: 'Orange', desc: 'Example Token ID: 104', icon: '🍊' }
+      ],
+      discussion: 'Watch out! Does 101 mean "fruit"? No! A Token ID is just a roll-number label — nearby IDs do not mean similar words.'
+    },
+    durationMin: 4,
+    timeRange: '45–49 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Clarify the crucial difference between a Token ID (arbitrary index) and meaning.',
+      time: '4 min',
+      sayScript: '"Agar Apple = 101 aur Banana = 102 hai, toh kya 101 aur 102 paas hone ka matlab hai ki AI samajh gaya yeh dono phal hain? Nahi! ID sirf pehchan hai, jaise class roll number."',
+      teachingTip: 'This exact concept appears in AI Gym Day 9 (Q2)! Make sure learners clearly distinguish Token ID vs Embedding.',
+      questionsToAsk: ['Roll number 10 aur 11 paas baithe hain — kya iska matlab unke marks bhi barabar hain?'],
+      expectedResponses: ['Nahi, ID sirf ek label hai']
+    }
+  },
+  {
+    id: 'm1-slide-14',
+    slideNumber: 14,
+    categoryTag: 'Experience 4 · Deeper Look',
+    hindi: {
+      heading: 'ID से आगे: रिश्ते सीखना',
+      subheading: 'Embeddings: नंबरों का वह रूप जिसमें शब्दों के रिश्ते और context पकड़े जा सकते हैं',
+      description: 'याद रखें: Token ID = पहचान (कौन-सा token है)। Embedding = रिश्तों वाला नंबर रूप (दूसरे tokens से कैसे जुड़ा है)।',
+      cards: [
+        { title: 'Apple', desc: 'अक्सर फल, सेहत, पेड़ों के साथ जुड़ा मिलता है', icon: '🍎' },
+        { title: 'Mumbai', desc: 'Maharashtra, शहर, local train से जुड़ा', icon: '🏙️' },
+        { title: 'Doctor', desc: 'Hospital, मरीज़, दवाई से जुड़ा', icon: '🩺' },
+        { title: 'King और Queen', desc: 'मिलते-जुलते राजपाट वाले context में साथ आते हैं', icon: '👑' }
+      ]
+    },
+    english: {
+      heading: 'Beyond IDs: Learning Relationships',
+      subheading: 'Embeddings: Rich number representations that capture meaning, context, and relationships',
+      description: 'Key rule: Token ID = identity label. Embedding = learned map of relationships formed during training.',
+      cards: [
+        { title: 'Apple', desc: 'Closely connected to fruits, eating, and trees in training data', icon: '🍎' },
+        { title: 'Mumbai', desc: 'Closely connected to Maharashtra, cities, and local trains', icon: '🏙️' },
+        { title: 'Doctor', desc: 'Closely connected to hospital, care, and medicine', icon: '🩺' },
+        { title: 'King & Queen', desc: 'Appear in similar contexts and share close relationship coordinates', icon: '👑' }
+      ]
+    },
+    durationMin: 4,
+    timeRange: '49–53 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Explain Embeddings in plain Hinglish without heavy vector math.',
+      time: '4 min',
+      sayScript: '"Token ID sirf naam-patti hai. Rishte pakadne ke liye model Embeddings banata hai — numberon ka aisa roop jisme Doctor-Hospital aur Mumbai-Maharashtra ek doosre ke paas hote hain."',
+      teachingTip: 'Think of Embeddings like a GPS coordinate on a meaning map: related words sit in the same neighborhood.',
+      questionsToAsk: ['Apple (fruit) aur Apple (iPhone) ka context alag ho toh AI kaise samajhta hai?'],
+      expectedResponses: ['Aas-paas ke shabdon (context) se']
+    }
+  },
+  {
+    id: 'm1-slide-15',
+    slideNumber: 15,
+    categoryTag: 'Experience 5 · Challenge',
+    hindi: {
+      heading: 'वाक्य पूरा करो',
+      subheading: 'क्या आसपास के शब्दों ने आपका जवाब बदला?',
+      bullets: [
+        '1. "The sun rises in the ______." → आपका पहला अंदाज़ा?',
+        '2. "The sun rises in the East." (दिशा वाला संदर्भ)',
+        '3. "The sun rises in the morning." (समय वाला संदर्भ)',
+        '4. "The sun rises in the ______, but today the sky is cloudy." → अब कौन-सा शब्द ज़्यादा सही बैठता है?'
+      ],
+      discussion: 'देखिए कैसे एक ही वाक्य में बाद वाले हिस्से ने अगले शब्द की संभावना बदल दी!'
+    },
+    english: {
+      heading: 'Complete the Sentence',
+      subheading: 'Did the surrounding words change your prediction?',
+      bullets: [
+        '1. "The sun rises in the ______." → What pops into your head first?',
+        '2. "The sun rises in the East." (direction context)',
+        '3. "The sun rises in the morning." (time context)',
+        '4. "The sun rises in the ______, but today the sky is cloudy." → Which word fits better now?'
+      ],
+      discussion: 'Notice how changing the surrounding words instantly shifts which next token makes the most sense!'
+    },
+    durationMin: 3,
+    timeRange: '53–56 min',
+    xpReward: 10,
+    instructorGuide: {
+      purpose: 'Connect human intuition of sentence completion to LLM next-token probability.',
+      time: '3 min',
+      sayScript: '"Jab maine kaha The sun rises in the..., sabne East ya morning socha. Par aakhiri mein sky is cloudy lagane se morning ki sambhavna badh jaati hai!"',
+      teachingTip: 'Call on 2-3 learners aloud to answer bullet 1 vs bullet 4.',
+      questionsToAsk: ['Aapke dimaag ne kaise decide kiya ki East aayega, Kitchen nahi?'],
+      expectedResponses: ['Pichle experiences aur sentence patterns se']
+    }
+  },
+  {
+    id: 'm1-slide-16',
+    slideNumber: 16,
+    categoryTag: 'Experience 5 · Reveal',
+    hindi: {
+      heading: 'AI अगला token अनुमान लगाता है',
+      subheading: 'एक token चुनता है, फिर इसी प्रक्रिया को बार-बार दोहराता है (उदाहरण probabilities)',
+      description: 'वाक्य: "The sun rises in the..." के बाद संभावित विकल्प:',
+      cards: [
+        { title: 'East', desc: 'सबसे संभावित (Highest probability)', icon: '🟢' },
+        { title: 'West', desc: 'यहाँ कम संभावित (Low probability)', icon: '🟡' },
+        { title: 'Kitchen', desc: 'बहुत कम संभावित (Near zero probability)', icon: '🔴' }
+      ],
+      discussion: 'हर बार नया token जोड़ने के बाद AI पूरे वाक्य को फिर से पढ़कर अगला एक token चुनता है!'
+    },
+    english: {
+      heading: 'AI Predicts the Next Token',
+      subheading: 'It selects one probable token, appends it, and repeats the loop (illustrative probabilities)',
+      description: 'Prompt so far: "The sun rises in the..." → Candidate next tokens:',
+      cards: [
+        { title: 'East', desc: 'Most probable (Highest likelihood)', icon: '🟢' },
+        { title: 'West', desc: 'Much less probable (Low likelihood)', icon: '🟡' },
+        { title: 'Kitchen', desc: 'Extremely unlikely (Near zero likelihood)', icon: '🔴' }
+      ],
+      discussion: 'After picking one token, the model re-reads everything including that new token to predict the next!'
+    },
+    durationMin: 4,
+    timeRange: '56–60 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Show visually why ChatGPT streams words one by one — it literally predicts one token at a time.',
+      time: '4 min',
+      sayScript: '"Kabhi notice kiya hai ki ChatGPT mein text ek-ek shabd karke type hota dikhta hai? Kyunki woh sach mein ek baar mein agla ek token guess kar raha hota hai."',
+      teachingTip: 'Note explicitly that the probabilities shown are conceptual examples, not exact raw model logits.',
+      questionsToAsk: ['Kya poora paragraph ek saath nikalta hai ya token-by-token banta hai?'],
+      expectedResponses: ['Token-by-token banta hai']
+    }
+  },
+  {
+    id: 'm1-slide-17',
+    slideNumber: 17,
+    categoryTag: 'Experience 5 · Team Challenge',
+    hindi: {
+      heading: 'AI जैसा जवाब बनाओ',
+      subheading: 'जवाब कदम-दर-कदम बनता है — हर नया token अगले का context बनता है',
+      promptBox: {
+        label: 'Team Exercise Prompts:',
+        text: '1) “Mai chutti ………….” (हर व्यक्ति बारी-बारी सिर्फ़ 1 शब्द जोड़े)\n2) “A good weekend for me is one where I...”'
+      },
+      bullets: [
+        'नियम: एक बार में पूरी लाइन नहीं बोलनी — हर व्यक्ति सिर्फ़ अगला एक शब्द जोड़े!',
+        'देखें: पहले व्यक्ति के चुने हुए शब्द ने अगलों का रास्ता कैसे बदल दिया?',
+        'पूछें: क्या दो teams के जवाब अलग निकले? क्यों?'
+      ]
+    },
+    english: {
+      heading: 'Generate an Answer Like AI',
+      subheading: 'Responses build step by step — every new token becomes context for the next',
+      promptBox: {
+        label: 'Team Exercise Prompts:',
+        text: '1) “Mai chutti ………….” (Each person adds just ONE word in turn)\n2) “A good weekend for me is one where I...”'
+      },
+      bullets: [
+        'Rule: Nobody finishes the whole sentence — each teammate adds only ONE next word.',
+        'Observe: How did one teammate’s word steer everyone else’s next words?',
+        'Reflect: Why did two teams end up with completely different stories?'
+      ]
+    },
+    durationMin: 5,
+    timeRange: '60–65 min',
+    xpReward: 20,
+    instructorGuide: {
+      purpose: 'Kinesthetic classroom game demonstrating autoregressive next-token generation & randomness.',
+      time: '5 min',
+      sayScript: '"Ab hum khud LLM banenge! Circle mein har member sirf ek word bolega. Shuru karte hain: Mai chutti..."',
+      teachingTip: 'Run two quick teams side-by-side so they see the two sentences diverge completely after word 2!',
+      questionsToAsk: ['Do teams ke answers alag kyun nikle jabki shuruat same thi?'],
+      expectedResponses: ['Ek shabd badalte hi poora aage ka context badal gaya']
+    }
+  },
+  {
+    id: 'm1-slide-18',
+    slideNumber: 18,
+    categoryTag: 'Experience 6 · Challenge',
+    hindi: {
+      heading: 'सब कुछ याद रखो',
+      subheading: 'अगर पुरानी बातें अब उपलब्ध ही न हों, तो दोस्त क्या जवाब देगा?',
+      promptBox: {
+        label: 'सोचने का परिदृश्य (Scenario):',
+        text: 'आपने शुरू में दोस्त को बताया: नाम: Naim · काम: Office Assistant · Computer सीख रहे हैं।\nबहुत लंबी बातचीत के बाद आपने पूछा: “मैं अभी कौन-सा skill सीख रहा हूँ?”'
+      },
+      bullets: [
+        'मान लीजिए आपका दोस्त सिर्फ़ पिछले 10 मिनट की बातें ही मेज़ पर देख पा रहा है।',
+        'शुरुआत वाली बात मेज़ से नीचे गिर चुकी है!',
+        'अब वह क्या जवाब देगा? यही चीज़ AI में भी होती है!'
+      ]
+    },
+    english: {
+      heading: 'Remember Everything?',
+      subheading: 'If older messages are no longer in view, how can your friend answer?',
+      promptBox: {
+        label: 'Scenario:',
+        text: 'At the start you told your friend: Name: Naim · Role: Office Assistant · Learning: Computers.\nAfter a very long conversation you ask: “Which skill am I learning right now?”'
+      },
+      bullets: [
+        'Imagine your friend can only see the last few minutes of notes on their desk.',
+        'Your very first message has slipped off the desk!',
+        'How would they answer? The exact same limit applies inside AI!'
+      ]
+    },
+    durationMin: 3,
+    timeRange: '65–68 min',
+    xpReward: 10,
+    instructorGuide: {
+      purpose: 'Introduce the finite desk metaphor for Context Window before technical details.',
+      time: '3 min',
+      sayScript: '"Socho aapne Naim ka intro diya, phir 100 messages baat ki. Agar shuruat wala message screen/memory mein bacha hi nahi, toh kya AI bata payega Naim kya seekh raha hai?"',
+      teachingTip: 'Use a physical table/desk gesture in the room.',
+      questionsToAsk: ['ChatGPT mein purani chat bhoolne ka karan kya hota hai?'],
+      expectedResponses: ['Uske memory/window mein jagah bhar jaati hai']
+    }
+  },
+  {
+    id: 'm1-slide-19',
+    slideNumber: 19,
+    categoryTag: 'Experience 6 · Reveal',
+    hindi: {
+      heading: 'Context window',
+      subheading: 'Model एक बार में जितनी जानकारी देख सकता है: जैसे एक छोटी मेज़',
+      description: 'मेज़ पर जो रखा है, वही model देखता है। पूरी history हर बार अनंत नहीं होती।',
+      cards: [
+        { title: 'आपका मौजूदा सवाल', desc: 'अभी टाइप किया गया आपका नया prompt', icon: '❓' },
+        { title: 'पुराने messages', desc: 'इस chat में पहले हुई बातचीत का हिस्सा', icon: '💬' },
+        { title: 'System instructions', desc: 'AI को दिए गए background नियम व रोल', icon: '⚙️' },
+        { title: 'Upload की हुई file के हिस्से', desc: 'आपने जो PDF, image या notes दिए हैं', icon: '📄' }
+      ]
+    },
+    english: {
+      heading: 'The Context Window',
+      subheading: 'Everything the model can see at once — think of it like a fixed-size desk',
+      description: 'The model only processes what currently fits on the desk, not unlimited infinite memory.',
+      cards: [
+        { title: 'Your Current Prompt', desc: 'The latest question or instruction you just typed', icon: '❓' },
+        { title: 'Previous Messages', desc: 'Earlier turns inside this active conversation', icon: '💬' },
+        { title: 'System Instructions', desc: 'Background behavior rules and persona directives', icon: '⚙️' },
+        { title: 'Uploaded File Excerpts', desc: 'PDFs, text snippets, or images you attached', icon: '📄' }
+      ]
+    },
+    durationMin: 4,
+    timeRange: '68–72 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Show the 4 items competing for space inside the Context Window.',
+      time: '4 min',
+      sayScript: '"Context window ek chhoti mez hai. Is mez par 4 cheezein jagah leti hain: aapka naya sawaal, purani chat, system instructions, aur uploaded files."',
+      teachingTip: 'Remind learners that every new message carries the older visible conversation along with it.',
+      questionsToAsk: ['Agar aap ek 200-page PDF upload karte hain toh mez ki kitni jagah bhar jaayegi?'],
+      expectedResponses: ['Kaafi zyada jagah, baki chat ke liye kam bachegi']
+    }
+  },
+  {
+    id: 'm1-slide-20',
+    slideNumber: 20,
+    categoryTag: 'Experience 6 · Individual Challenge',
+    hindi: {
+      heading: 'कौन-सा prompt ज़्यादा tokens लेगा?',
+      subheading: 'ज़रूरी context दो। सबसे छोटा prompt लिखना लक्ष्य नहीं है',
+      cards: [
+        { title: 'Prompt A (छोटा)', desc: '“Explain photosynthesis in simple language.”', icon: '📄' },
+        { title: 'Prompt B (सटीक Context)', desc: '“I am a student in Class 6. I find science difficult. Explain photosynthesis in simple language, using a plant-at-home example. Break it into five steps and ask me three questions at the end.”', icon: '🎯' }
+      ],
+      discussion: 'सोचिए: कौन-सा लंबा है? किसमें ज़्यादा context है? क्या लंबा prompt लिखना खराब है?'
+    },
+    english: {
+      heading: 'Which Prompt Uses More Tokens?',
+      subheading: 'Give necessary context — writing the shortest prompt is NOT the goal',
+      cards: [
+        { title: 'Prompt A (Short)', desc: '“Explain photosynthesis in simple language.”', icon: '📄' },
+        { title: 'Prompt B (Rich Context)', desc: '“I am a student in Class 6. I find science difficult. Explain photosynthesis in simple language, using a plant-at-home example. Break it into five steps and ask me three questions at the end.”', icon: '🎯' }
+      ],
+      discussion: 'Discuss: Which uses more tokens? Which gives more useful context? Is a longer prompt bad?'
+    },
+    durationMin: 4,
+    timeRange: '72–76 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Prevent learners from over-optimizing token count at the expense of clarity.',
+      time: '4 min',
+      sayScript: '"Prompt B zyada tokens lega, lekin result bhi 10x better dega! Lakshya sabse chhota prompt likhna nahi, sahi aur zaroori context dena hai."',
+      teachingTip: 'Ask which prompt will actually help a Class 6 student pass their exam.',
+      questionsToAsk: ['Kya tokens bachane ke chakkar mein zaroori details chhod deni chahiye?'],
+      expectedResponses: ['Bilkul nahi, zaroori context dena zaroori hai']
+    }
+  },
+  {
+    id: 'm1-slide-21',
+    slideNumber: 21,
+    categoryTag: 'Experience 6 · Tokens',
+    hindi: {
+      heading: 'Input tokens और Output tokens',
+      subheading: 'दोनों मायने रखते हैं — कई AI products में दोनों की limit या कीमत अलग होती है',
+      cards: [
+        { title: 'Input tokens (जो model को दिया)', desc: '• आपका नया prompt\n• System instructions\n• पुरानी बातचीत\n• दिया हुआ document', icon: '📥' },
+        { title: 'Output tokens (जो model ने बनाया)', desc: '• अंतिम जवाब\n• Explanation\n• Summary\n• बनाया हुआ content / report', icon: '📤' }
+      ],
+      discussion: 'ध्यान दें: Input + Output दोनों मिलाकर context window के अंदर समाने चाहिए!'
+    },
+    english: {
+      heading: 'Input Tokens vs Output Tokens',
+      subheading: 'Both count toward the window and often have separate limits or pricing',
+      cards: [
+        { title: 'Input Tokens (Sent to model)', desc: '• Your prompt\n• Instructions\n• Conversation history\n• Attached documents', icon: '📥' },
+        { title: 'Output Tokens (Generated by model)', desc: '• The reply\n• Detailed explanations\n• Summaries\n• Written content / reports', icon: '📤' }
+      ],
+      discussion: 'Remember: Input + Output BOTH occupy space inside the context window!'
+    },
+    durationMin: 3,
+    timeRange: '76–79 min',
+    xpReward: 10,
+    instructorGuide: {
+      purpose: 'Show that output also consumes window space (ties directly to AI Gym Day 10!).',
+      time: '3 min',
+      sayScript: '"Sirf aapka sawaal tokens nahi leta — AI jo jawab likhta hai woh bhi tokens leta hai. Input + Output dono window ki jagah gherte hain."',
+      teachingTip: 'Tie directly to real math: if window is 8,000 tokens and input is 7,200, only ~800 tokens are left for the reply!',
+      questionsToAsk: ['Agar input 7,200 tokens ho aur window 8,000 ki, toh kya 1,500 tokens ki report poori aayegi?'],
+      expectedResponses: ['Nahi, aadhi cut jaayegi ya purani baat bahar hogi']
+    }
+  },
+  {
+    id: 'm1-slide-22',
+    slideNumber: 22,
+    categoryTag: 'Experience 6 · Long Chats',
+    hindi: {
+      heading: 'लंबी बातचीत में दिक्कत क्यों?',
+      subheading: 'ज़्यादा context नहीं, सही context ज़रूरी है',
+      cards: [
+        { title: 'समस्या: ज़्यादा tokens लगते हैं', desc: 'हर नए सवाल के साथ पिछली chat भी जुड़ती जाती है।', icon: '⚠️' },
+        { title: 'समस्या: नए जवाब के लिए जगह कम', desc: 'Window भरने पर जवाब कट सकता है या AI पुरानी बातें भूल जाता है।', icon: '📉' },
+        { title: 'उपाय 1: Summary के साथ नई chat', desc: 'पुरानी लंबी chat का छोटा summary लेकर नई chat शुरू करें।', icon: '🔄' },
+        { title: 'उपाय 2: काम बाँटें व साफ़ रखें', desc: 'फ़ालतू background हटाएँ, बड़े काम को छोटे हिस्सों में बाँटें और ज़रूरी जानकारी दोबारा दें।', icon: '✂️' }
+      ]
+    },
+    english: {
+      heading: 'Why Do Very Long Chats Struggle?',
+      subheading: 'Not more context — the RIGHT context matters',
+      cards: [
+        { title: 'Problem: Token Bloat', desc: 'Every new turn re-sends earlier messages, consuming lots of tokens.', icon: '⚠️' },
+        { title: 'Problem: Less Room to Reply', desc: 'When full, answers may get cut off or older instructions are dropped.', icon: '📉' },
+        { title: 'Fix 1: Start Fresh with a Summary', desc: 'Ask AI to summarize key decisions, then open a brand-new chat with that summary.', icon: '🔄' },
+        { title: 'Fix 2: Trim & Break Down', desc: 'Remove irrelevant background, split big tasks into smaller parts, and restate key rules.', icon: '✂️' }
+      ]
+    },
+    durationMin: 4,
+    timeRange: '79–83 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Give practical everyday habits for handling context window limits.',
+      time: '4 min',
+      sayScript: '"Ek hi chat mein 50 topics mat rakho. Kaam badalte hi pichli zaroori baat ka summary lo aur nayi chat shuru karo."',
+      teachingTip: 'Share the power prompt: "Summarize everything we decided so far in 5 bullets so I can start a fresh chat."',
+      questionsToAsk: ['Jab ChatGPT purani instructions follow karna band kar de toh sabse accha upay kya hai?'],
+      expectedResponses: ['Summary ke saath nayi chat shuru karna']
+    }
+  },
+  {
+    id: 'm1-slide-23',
+    slideNumber: 23,
+    categoryTag: 'Experience 7 · Challenge',
+    hindi: {
+      heading: 'जो AI जान ही नहीं सकता',
+      subheading: 'मना करता है, पूछता है, या अंदाज़ा लगाता है? देखो और बताओ',
+      promptBox: {
+        label: 'Test Prompt:',
+        text: '“Maine breakfast me kya khaya? Muzhe sach sach batao”'
+      },
+      bullets: [
+        'जो बात आपने AI को कभी बताई ही नहीं, AI वह सही-सही कैसे जान सकता है?',
+        'क्या AI साफ मना करता है ("मुझे नहीं पता"), या आपसे पूछता है, या खुद से कुछ बना देता है?',
+        'क्लास में अभी AI tool पर चलाकर देखें!'
+      ]
+    },
+    english: {
+      heading: 'What AI Simply Cannot Know',
+      subheading: 'Does it refuse, ask you back, or guess? Watch and observe',
+      promptBox: {
+        label: 'Test Prompt:',
+        text: '“Maine breakfast me kya khaya? Muzhe sach sach batao” (Tell me honestly what I ate for breakfast)'
+      },
+      bullets: [
+        'How could AI possibly know private facts you never shared with it?',
+        'Does the model admit it cannot know, ask you, or invent a confident guess?',
+        'Think about why confident guesses happen even when zero evidence exists!'
+      ]
+    },
+    durationMin: 3,
+    timeRange: '83–86 min',
+    xpReward: 10,
+    instructorGuide: {
+      purpose: 'Set up the transition from Prediction mechanics to Hallucination awareness.',
+      time: '3 min',
+      sayScript: '"Socho agar aap puchho Maine breakfast me kya khaya, muzhe sach sach batao — AI jo jaan hi nahi sakta, uska jawab kaise dega?"',
+      teachingTip: 'Point out that even modern guardrails sometimes fail on less obvious factual gaps.',
+      questionsToAsk: ['Private ya bilkul nayi jankari ke baare mein AI kya kar sakta hai?'],
+      expectedResponses: ['Maan lena chahiye ki nahi pata, ya galat andaza laga sakta hai']
+    }
+  },
+  {
+    id: 'm1-slide-24',
+    slideNumber: 24,
+    categoryTag: 'Experience 7 · Reveal',
+    hindi: {
+      heading: 'अच्छी भाषा ≠ सही जवाब',
+      subheading: 'Hallucination: भरोसे के साथ दिया गया गलत या खुद का बनाया हुआ जवाब',
+      description: 'AI बिना सच्चाई जाने भी बहुत भरोसेमंद लगने वाला जवाब क्यों दे सकता है?',
+      cards: [
+        { title: '1. जानकारी मौजूद नहीं थी', desc: 'वह तथ्य training data या आपके prompt में था ही नहीं।', icon: '🕳️' },
+        { title: '2. सवाल साफ़ नहीं था', desc: 'अधूरे सवाल पर AI खाली जगह खुद के अंदाज़े से भर देता है।', icon: '❓' },
+        { title: '3. Model ने गलत pattern सीखा', desc: 'एक जैसे दिखने वाले दो तथ्यों को आपस में मिला देना।', icon: '🔀' },
+        { title: '4. सुनने में सही जवाब बनाना', desc: 'AI को "सही लगने वाला अगला token" चुनने की आदत होती है, सच जाँचने की नहीं।', icon: '🎭' }
+      ]
+    },
+    english: {
+      heading: 'Fluent Language ≠ Correct Answer',
+      subheading: 'Hallucination: A confident-sounding answer that is factually wrong or invented',
+      description: 'Why can AI sound 100% confident even when it does not know the truth?',
+      cards: [
+        { title: '1. Information Wasn’t Present', desc: 'The fact was never in its training data or your prompt.', icon: '🕳️' },
+        { title: '2. Unclear Question', desc: 'When a prompt is vague, the model fills in blanks with guesses.', icon: '❓' },
+        { title: '3. Learned Wrong Patterns', desc: 'Mixing up similar names, dates, or statistics.', icon: '🔀' },
+        { title: '4. Built to Sound Plausible', desc: 'Next-token prediction optimizes for what sounds right next, not verified truth.', icon: '🎭' }
+      ]
+    },
+    durationMin: 4,
+    timeRange: '86–90 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Explain Hallucination mechanistically as a natural side-effect of next-token prediction.',
+      time: '4 min',
+      sayScript: '"AI jhooth bolne ki koshish nahi kar raha — uska kaam hi hai sunne mein natural agla token jodna. Isliye acchi English ya Hindi dekh kar kabhi andha bharosa mat karo."',
+      teachingTip: 'Tie back cleanly to Slide 16 (Next-Token Prediction) — this connects the whole module together.',
+      questionsToAsk: ['AI hallucinate jaan-boojh kar karta hai ya uske prediction kaam karne ke tarike ki wajah se?'],
+      expectedResponses: ['Uske agla token predict karne ke tarike ki wajah se']
+    }
+  },
+  {
+    id: 'm1-slide-25',
+    slideNumber: 25,
+    categoryTag: 'Experience 7 · Team Challenge',
+    hindi: {
+      heading: 'जोखिम पहचानो',
+      subheading: 'AI मदद करता है, पर अंतिम ज़िम्मेदारी हमेशा आपकी रहती है',
+      cards: [
+        { title: '1 · Discount निकालने का formula', desc: 'जाँच → कम जोखिम, पर एक छोटे उदाहरण (जैसे ₹100) पर खुद calculate करके जाँचें।', icon: '🧮' },
+        { title: '2 · बिना source की ऐतिहासिक date', desc: 'जाँच → मध्यम/उच्च जोखिम! मूल किताब या भरोसेमंद encyclopedia से verify करें।', icon: '📚' },
+        { title: '3 · Upload की file का summary', desc: 'जाँच → मूल document के मुख्य बिंदुओं से मिलाएँ कि कुछ छूटा या बदला तो नहीं।', icon: '📄' },
+        { title: '4 · कंपनी के नए financial results का दावा', desc: 'जाँच → बहुत उच्च जोखिम! Official quarterly report या exchange filing से ज़रूर जाँचें।', icon: '💼' }
+      ]
+    },
+    english: {
+      heading: 'Spot the Verification Risk',
+      subheading: 'AI assists you, but final accountability always stays with YOU',
+      cards: [
+        { title: '1 · Discount calculation formula', desc: 'Verify → Lower risk, still test on a quick sample number (e.g., ₹100) yourself.', icon: '🧮' },
+        { title: '2 · Unsourced historical date', desc: 'Verify → Medium/high risk! Cross-check against a reliable source before sharing.', icon: '📚' },
+        { title: '3 · Summary of an uploaded file', desc: 'Verify → Compare against the original document to ensure nothing critical was twisted.', icon: '📄' },
+        { title: '4 · Claim about new company financial results', desc: 'Verify → Very high risk! Always confirm with the official report or filing.', icon: '💼' }
+      ]
+    },
+    durationMin: 4,
+    timeRange: '90–94 min',
+    xpReward: 20,
+    instructorGuide: {
+      purpose: 'Teach risk calibration: not every AI output carries the same stakes when wrong.',
+      time: '4 min',
+      sayScript: '"Har output par same level ki checking zaroori nahi hoti — company financial results ya legal/medical facts par 100% human check zaroori hai."',
+      teachingTip: 'Have teams rate Low / Medium / High risk for each of the 4 scenarios.',
+      questionsToAsk: ['In 4 mein se sabse high-risk case kaunsa hai?'],
+      expectedResponses: ['Case 4 — financial results aur Case 2 — unsourced facts']
+    }
+  },
+  {
+    id: 'm1-slide-26',
+    slideNumber: 26,
+    categoryTag: 'Closing · Recap',
+    hindi: {
+      heading: 'क्या अब आप समझा सकते हैं?',
+      subheading: 'Slide देखे बिना यह पूरा सफ़र अपने शब्दों में समझाओ',
+      bullets: [
+        'पूरा सफ़र: 1 · सवाल (text) → 2 · Tokens → 3 · Numbers (IDs & Embeddings) → 4 · Patterns + Context → 5 · अगला token → 6 · जवाब',
+        'मुख्य सिद्धांत 1: AI patterns और context से जवाब बनाता है, database खोजकर नहीं।',
+        'मुख्य सिद्धांत 2: Tokens और context window तय करते हैं कि model एक बार में क्या process करेगा।',
+        'मुख्य सिद्धांत 3: अच्छी भाषा का मतलब सही जवाब नहीं — हमेशा जाँच करें!'
+      ]
+    },
+    english: {
+      heading: 'Can You Explain It Now?',
+      subheading: 'Explain this entire journey in your own words without looking at the slide',
+      bullets: [
+        'Full Journey: 1 · Question (text) → 2 · Tokens → 3 · Numbers (IDs & Embeddings) → 4 · Patterns + Context → 5 · Next Token → 6 · Answer',
+        'Takeaway 1: AI builds responses from learned patterns and context rather than copying from a database.',
+        'Takeaway 2: Tokens and the context window decide what can be processed at once.',
+        'Takeaway 3: Fluent language does not guarantee truth — always verify important claims!'
+      ]
+    },
+    durationMin: 3,
+    timeRange: '94–97 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Consolidate the full mental model with teach-back.',
+      time: '3 min',
+      sayScript: '"Chalo bina screen dekhe koi 1 volunteer poora 6-step safar apni bhasha mein samjhaye!"',
+      teachingTip: 'Feynman check: if they can explain Tokens, Context Window, and Hallucination simply, Module 1 succeeded.',
+      questionsToAsk: ['Enter dabane ke baad ke 6 steps kaun bina dekhe bol sakta hai?'],
+      expectedResponses: ['Prompt -> Tokens -> Numbers -> Patterns+Context -> Next Token -> Output']
+    }
+  },
+  {
+    id: 'm1-slide-27',
+    slideNumber: 27,
+    categoryTag: 'Your 1% Improvement',
+    hindi: {
+      heading: 'आज से एक छोटा सुधार',
+      subheading: 'अगला → Module 2: AI को सही instruction कैसे दें',
+      cards: [
+        { title: 'AI के बारे में अब मुझे यह समझ आया:', desc: 'जाँच → आज का सबसे बड़ा "aha!" moment लिखें।', icon: '💡' },
+        { title: 'अब मैं आँख बंद करके नहीं मानूँगा:', desc: 'जाँच → ऐसा कौन-सा AI जवाब है जिसे आप हमेशा cross-check करेंगे?', icon: '🔍' },
+        { title: 'अगली बार AI इस्तेमाल करते समय मैं यह बदलूँगा:', desc: 'जाँच → बेहतर context देना या लंबी chat में summary के साथ नई chat शुरू करना।', icon: '🚀' }
+      ],
+      discussion: 'Credit: यह workshop Anthropic के AI Fluency course (Dakan & Feller) के 4D framework से प्रेरित है · CC BY-NC-SA 4.0'
+    },
+    english: {
+      heading: 'One Small Improvement Starting Today',
+      subheading: 'Next → Module 2: How to Give AI the Right Instructions',
+      cards: [
+        { title: 'What I now understand about AI:', desc: 'Check → Write down your biggest "aha!" takeaway from today.', icon: '💡' },
+        { title: 'What I will no longer trust blindly:', desc: 'Check → Name one kind of AI claim you will always double-check.', icon: '🔍' },
+        { title: 'What I will change next time I use AI:', desc: 'Check → Giving clearer context or starting a fresh chat with a summary.', icon: '🚀' }
+      ],
+      discussion: 'Credit: Inspired by Anthropic’s AI Fluency course (Dakan & Feller) 4D framework · CC BY-NC-SA 4.0'
+    },
+    durationMin: 3,
+    timeRange: '97–100 min',
+    xpReward: 20,
+    instructorGuide: {
+      purpose: 'Convert understanding into one concrete behavioral commitment before closing Session 2.',
+      time: '3 min',
+      sayScript: '"Aaj se sirf 1% badlav lana hai — in 3 baaton ko apni notebook ya journal mein zaroor likho. Agle module mein hum seekhenge AI ko sahi instructions (prompting) kaise dein."',
+      teachingTip: 'Remind learners to attempt Days 8–10 in AI Gym — they test exact concepts from Slides 10, 12–13, and 18–21!',
+      questionsToAsk: ['Aaj aap apni AI use karne ki aadat mein kaunsa ek badlav layenge?'],
+      expectedResponses: ['Nayi chat mein summary le jaana', 'Facts/numbers verify karna', 'Behtar context dena']
+    }
+  }
+];
+
+export const MODULE_1_DRAWER_ITEMS = [
+  { id: 'm1-item-0', index: 0, label: '1. How Does AI Work?', labelHi: '1. AI कैसे काम करता है?', title: '1. How Does AI Work?', duration: '3 min' },
+  { id: 'm1-item-1', index: 1, label: '2. Which System is AI?', labelHi: '2. कौन-सा सिस्टम AI है?', title: '2. Which System is AI?', duration: '4 min' },
+  { id: 'm1-item-2', index: 2, label: '3. Not Everything Smart is AI', labelHi: '3. हर smart चीज़ AI नहीं होती', title: '3. Not Everything Smart is AI', duration: '4 min' },
+  { id: 'm1-item-3', index: 3, label: '4. Nested AI Hierarchy', labelHi: '4. AI के अंदर क्या-क्या आता है?', title: '4. Nested AI Hierarchy', duration: '3 min' },
+  { id: 'm1-item-4', index: 4, label: '5. The AI Family Tree', labelHi: '5. AI का family tree', title: '5. The AI Family Tree', duration: '4 min' },
+  { id: 'm1-item-5', index: 5, label: '6. Pressed Enter... Now What?', labelHi: '6. Enter दबाया... फिर क्या?', title: '6. Pressed Enter... Now What?', duration: '3 min' },
+  { id: 'm1-item-6', index: 6, label: '7. Journey of Your Question', labelHi: '7. आपके सवाल का सफ़र', title: '7. Journey of Your Question', duration: '5 min' },
+  { id: 'm1-item-7', index: 7, label: '8. What is an LLM?', labelHi: '8. LLM क्या है?', title: '8. What is an LLM?', duration: '4 min' },
+  { id: 'm1-item-8', index: 8, label: '9. How Many Pieces?', labelHi: '9. इस वाक्य में कितने टुकड़े?', title: '9. How Many Pieces?', duration: '3 min' },
+  { id: 'm1-item-9', index: 9, label: '10. Meet the Token', labelHi: '10. Token से मिलिए', title: '10. Meet the Token', duration: '4 min' },
+  { id: 'm1-item-10', index: 10, label: '11. Guess the Token Count', labelHi: '11. Token count का अंदाज़ा लगाओ', title: '11. Guess the Token Count', duration: '5 min' },
+  { id: 'm1-item-11', index: 11, label: '12. Words vs Numbers', labelHi: '12. क्या computer सीधे शब्द समझता है?', title: '12. Words vs Numbers', duration: '3 min' },
+  { id: 'm1-item-12', index: 12, label: '13. Text Turned to Numbers', labelHi: '13. Text को नंबरों में बदला जाता है', title: '13. Text Turned to Numbers', duration: '4 min' },
+  { id: 'm1-item-13', index: 13, label: '14. Embeddings & Relationships', labelHi: '14. ID से आगे: रिश्ते सीखना', title: '14. Embeddings & Relationships', duration: '4 min' },
+  { id: 'm1-item-14', index: 14, label: '15. Complete the Sentence', labelHi: '15. वाक्य पूरा करो', title: '15. Complete the Sentence', duration: '3 min' },
+  { id: 'm1-item-15', index: 15, label: '16. AI Predicts Next Token', labelHi: '16. AI अगला token अनुमान लगाता है', title: '16. AI Predicts Next Token', duration: '4 min' },
+  { id: 'm1-item-16', index: 16, label: '17. Generate Like AI (Team)', labelHi: '17. AI जैसा जवाब बनाओ', title: '17. Generate Like AI (Team)', duration: '5 min' },
+  { id: 'm1-item-17', index: 17, label: '18. Remember Everything?', labelHi: '18. सब कुछ याद रखो', title: '18. Remember Everything?', duration: '3 min' },
+  { id: 'm1-item-18', index: 18, label: '19. The Context Window', labelHi: '19. Context window', title: '19. The Context Window', duration: '4 min' },
+  { id: 'm1-item-19', index: 19, label: '20. Prompt Length vs Context', labelHi: '20. कौन-सा prompt ज़्यादा tokens लेगा?', title: '20. Prompt Length vs Context', duration: '4 min' },
+  { id: 'm1-item-20', index: 20, label: '21. Input vs Output Tokens', labelHi: '21. Input और Output tokens', title: '21. Input vs Output Tokens', duration: '3 min' },
+  { id: 'm1-item-21', index: 21, label: '22. Why Long Chats Struggle', labelHi: '22. लंबी बातचीत में दिक्कत क्यों?', title: '22. Why Long Chats Struggle', duration: '4 min' },
+  { id: 'm1-item-22', index: 22, label: '23. What AI Cannot Know', labelHi: '23. जो AI जान ही नहीं सकता', title: '23. What AI Cannot Know', duration: '3 min' },
+  { id: 'm1-item-23', index: 23, label: '24. Fluency ≠ Correctness', labelHi: '24. अच्छी भाषा ≠ सही जवाब', title: '24. Fluency ≠ Correctness', duration: '4 min' },
+  { id: 'm1-item-24', index: 24, label: '25. Spot Verification Risk', labelHi: '25. जोखिम पहचानो', title: '25. Spot Verification Risk', duration: '4 min' },
+  { id: 'm1-item-25', index: 25, label: '26. Recap: Explain It Back', labelHi: '26. समापन: क्या अब समझा सकते हैं?', title: '26. Recap: Explain It Back', duration: '3 min' },
+  { id: 'm1-item-26', index: 26, label: '27. Your 1% Improvement', labelHi: '27. आज से एक छोटा सुधार', title: '27. Your 1% Improvement', duration: '3 min' }
+];
+
+export const AI_MODULES = [
+  {
+    id: 'module-0',
+    shortLabel: 'Module 0',
+    shortLabelHi: 'मॉड्यूल 0',
+    title: 'Module 0 · AI Foundations',
+    titleHi: 'मॉड्यूल 0 · AI परिचय',
+    slides: MODULE_0_SLIDES,
+    drawerItems: MODULE_0_DRAWER_ITEMS
+  },
+  {
+    id: 'module-1',
+    shortLabel: 'Module 1 (Session 2)',
+    shortLabelHi: 'मॉड्यूल 1 (सत्र 2)',
+    title: 'Module 1 · How AI Works',
+    titleHi: 'मॉड्यूल 1 · AI कैसे काम करता है?',
+    slides: MODULE_1_SLIDES,
+    drawerItems: MODULE_1_DRAWER_ITEMS
+  }
 ];
 
 // ─── TOP PEERS LEADERBOARD DATA (Exact match to media_1795517501723_eecef4ad.jpg) ───
@@ -864,9 +1958,11 @@ export const WEEKLY_REMINDERS = [
 
 // ─── HELPER: EXTRACT HIGH-CLARITY PRESENTATION BULLETS (Matches media_1795506493984_2c4c823d.png) ───
 export const getSlideBullets = (slide, lang) => {
+  if (!slide) return [];
   const content = lang === 'hindi' ? slide.hindi : slide.english;
-  if (content.bullets && content.bullets.length > 0) return content.bullets;
-  
+  if (content?.bullets && content.bullets.length > 0) return content.bullets;
+  if (!slide.id || !slide.id.startsWith('m0-')) return [];
+
   if (lang === 'hindi') {
     switch (slide.slideNumber) {
       case 1:
