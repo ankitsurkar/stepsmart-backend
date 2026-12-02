@@ -324,7 +324,7 @@ export function AnnouncementBanner() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 text-center">
             <span>
               🚀 <span className="bg-white border border-[#111111] px-1.5 py-0.2 text-[10px] font-black uppercase mr-1">{batchConfig.batchNumber || "BATCH #03"}</span>
-              {batchConfig.batchName || "PM-X ACCELERATOR"} — Starts <strong>{batchConfig.startDate}</strong>{' '}
+              {batchConfig.batchName || "PM-X ACCELERATOR"} — {batchConfig.startDate?.toLowerCase().includes('filled') ? <strong>{batchConfig.startDate}</strong> : <>Starts <strong>{batchConfig.startDate}</strong></>}{' '}
               <span className="text-red-700 font-extrabold hidden lg:inline">({batchConfig.urgencyTag})</span>
             </span>
             <button

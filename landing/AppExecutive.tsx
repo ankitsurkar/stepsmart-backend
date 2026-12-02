@@ -540,7 +540,7 @@ export function AppExecutive() {
             <div className="inline-block mb-8">
               <span className="bg-white rounded-full border-2 border-[#141413] px-4 sm:px-5 py-1.5 font-mono font-bold text-xs uppercase shadow-[2px_2px_0px_0px_#141413] inline-flex items-center gap-2 tracking-wider select-none">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                ★ THE AI PM COHORT · 12 WEEKS · ONE REAL AI PRODUCT · STARTS 1ST JAN 2027 · CAPPED AT 15 SEATS
+                ★ THE AI PM COHORT · 12 WEEKS · ONE REAL AI PRODUCT · DECEMBER COHORT FILLED · CAPPED AT 15 SEATS
               </span>
             </div>
 
@@ -989,7 +989,7 @@ export function AppExecutive() {
             <div className="bg-[#e6f1fb] rounded-2xl border-2 border-[#141413] p-5 shadow-[0px_4px_0px_0px_#141413] grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-black uppercase text-[#141413]">
               <div>
                 <span className="text-[#141413] opacity-75 block text-[10px] font-black">NEXT COHORT</span>
-                <span className="text-[#141413] font-black">STARTS 1ST JAN 2027</span>
+                <span className="text-[#141413] font-black">DECEMBER COHORT FILLED</span>
               </div>
               <div>
                 <span className="text-[#141413] opacity-75 block text-[10px] font-black">DURATION</span>
@@ -1232,7 +1232,7 @@ export function AppExecutive() {
                       FLAGSHIP MODULE · 12 WEEKS LIVE
                     </span>
                     <span className="bg-[#FEF08A] text-[#141413] rounded-full border-2 border-[#141413] px-3 py-1 font-mono font-black text-xs uppercase shadow-[0px_1.5px_0px_0px_#141413]">
-                      STARTS 1ST JAN 2027
+                      DECEMBER COHORT FILLED
                     </span>
                     <span className="bg-[#A7F3D0] text-emerald-950 rounded-full border-2 border-[#141413] px-3 py-1 font-mono font-black text-xs uppercase shadow-[0px_1.5px_0px_0px_#141413]">
                       CAPPED AT 15 SEATS
@@ -1480,7 +1480,7 @@ export function AppExecutive() {
               
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <span className="bg-[#FEF08A] rounded-full border-2 border-[#141413] px-3.5 py-1 font-mono font-black text-xs uppercase shadow-[2px_2px_0px_0px_#141413] rotate-[-1deg] inline-block select-none">
-                  COHORT TIMELINE · STARTS 1ST JAN 2027
+                  COHORT TIMELINE · DECEMBER COHORT FILLED
                 </span>
                 <span className="font-mono font-black text-xs uppercase text-[#188ab2] bg-[#e0f2fe] rounded-full border-2 border-[#141413] px-3 py-1 shadow-[0px_1.5px_0px_0px_#141413]">
                   12 Weeks · The AI PM Track + Parallel Modules
@@ -1640,9 +1640,9 @@ export function AppExecutive() {
               {/* Start Date Confirmation Banner */}
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-[#141413]/20">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
                   <span className="text-xs sm:text-sm font-extrabold text-[#141413]">
-                    Cohort Starts <span className="bg-[#FEF08A] rounded-md px-2 py-0.5 border border-[#141413] font-mono font-black">1st January 2027</span> · Strictly capped to 15 seats · Joining by conversation
+                    <span className="bg-[#FEF08A] rounded-md px-2 py-0.5 border border-[#141413] font-mono font-black">December cohort filled</span> · Strictly capped to 15 seats · Joining by conversation
                   </span>
                 </div>
                 <div className="flex items-center gap-2.5 flex-wrap">
@@ -2257,7 +2257,7 @@ export function AppExecutive() {
                 <span className="underline decoration-[#188ab2] decoration-[4px]">Build the proof with us.</span>
               </h2>
               <p className="text-sm sm:text-base font-black text-[#141413] mb-8 font-mono">
-                Module ₹7,000 each · AI PM ₹30,000 · Starts 1st Jan 2027
+                Module ₹7,000 each · AI PM ₹30,000 · December cohort filled
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
