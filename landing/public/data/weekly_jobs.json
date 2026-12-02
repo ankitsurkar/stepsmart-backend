@@ -1,0 +1,313 @@
+{
+  "weekLabel": "Week of Dec 2, 2026",
+  "updatedAt": "2026-12-02",
+  "updateCadence": "Updated Weekly",
+  "jobs": [
+    {
+      "id": "meesho-pm-ii",
+      "company": "Meesho",
+      "role": "PM II",
+      "category": "Core PM",
+      "url": "https://jobs.lever.co/meesho/bb950ba6-dd50-4caf-9c52-00d5168a59a5",
+      "source": "Lever",
+      "featured": true
+    },
+    {
+      "id": "uber-spm",
+      "company": "Uber",
+      "role": "SPM",
+      "category": "Senior & Lead PM",
+      "url": "https://in.indeed.com/viewjob?jk=35257936198cd882",
+      "source": "Indeed",
+      "featured": true
+    },
+    {
+      "id": "visa-spm",
+      "company": "Visa",
+      "role": "SPM",
+      "category": "Senior & Lead PM",
+      "url": "https://in.indeed.com/viewjob?jk=b6c9f61e82fda594",
+      "source": "Indeed",
+      "featured": true
+    },
+    {
+      "id": "visa-director-pm",
+      "company": "Visa",
+      "role": "Director PM",
+      "category": "Senior & Lead PM",
+      "url": "https://in.indeed.com/viewjob?jk=b45198f9f2ac9e3a",
+      "source": "Indeed",
+      "featured": true
+    },
+    {
+      "id": "mastercard-lead-pm",
+      "company": "Mastercard",
+      "role": "Lead PM",
+      "category": "Senior & Lead PM",
+      "url": "https://in.indeed.com/viewjob?jk=32e2f7ad3d0cd092",
+      "source": "Indeed",
+      "featured": true
+    },
+    {
+      "id": "american-express-pm",
+      "company": "American Express",
+      "role": "PM",
+      "category": "Core PM",
+      "url": "https://in.indeed.com/viewjob?jk=cc4719427e56aadf",
+      "source": "Indeed",
+      "featured": true
+    },
+    {
+      "id": "infibeam-avenues-pm",
+      "company": "Infibeam Avenues",
+      "role": "PM",
+      "category": "Core PM",
+      "url": "https://in.indeed.com/viewjob?jk=0f93d89ae6be34fb",
+      "source": "Indeed",
+      "featured": true
+    },
+    {
+      "id": "karta-ai-founding-ai-pm",
+      "company": "Karta AI",
+      "role": "Founding AI PM",
+      "category": "AI PM",
+      "url": "https://in.indeed.com/viewjob?jk=0bd11b48c592545e",
+      "source": "Indeed",
+      "featured": true
+    },
+    {
+      "id": "gushwork-apm",
+      "company": "Gushwork",
+      "role": "APM",
+      "category": "APM",
+      "url": "https://in.indeed.com/viewjob?jk=60d533820b090897",
+      "source": "Indeed",
+      "featured": true
+    },
+    {
+      "id": "gammamoney-apm",
+      "company": "GammaMoney",
+      "role": "APM",
+      "category": "APM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010340775855",
+      "source": "Glassdoor",
+      "featured": true
+    },
+    {
+      "id": "akasa-finance-pm",
+      "company": "Akasa Finance",
+      "role": "PM",
+      "category": "Core PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010338282517",
+      "source": "Glassdoor",
+      "featured": false
+    },
+    {
+      "id": "entain-ivy-pm",
+      "company": "Entain (Ivy)",
+      "role": "PM",
+      "category": "Core PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010339147577",
+      "source": "Glassdoor",
+      "featured": false
+    },
+    {
+      "id": "the-luxury-closet-pm",
+      "company": "The Luxury Closet",
+      "role": "PM",
+      "category": "Core PM",
+      "url": "https://in.indeed.com/viewjob?jk=c7c27455866525cd",
+      "source": "Indeed",
+      "featured": false
+    },
+    {
+      "id": "wego-pm",
+      "company": "wego",
+      "role": "PM",
+      "category": "Core PM",
+      "url": "https://careers.wego.com/jobs/8800354-product-manager",
+      "source": "Wego Careers",
+      "featured": false
+    },
+    {
+      "id": "te-connectivity-pm",
+      "company": "TE Connectivity",
+      "role": "PM",
+      "category": "Core PM",
+      "url": "https://careers.te.com/job/Specialist-Product-Management/162837-en_US",
+      "source": "TE Careers",
+      "featured": false
+    },
+    {
+      "id": "vertiv-pm",
+      "company": "Vertiv",
+      "role": "PM",
+      "category": "Core PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010339397401",
+      "source": "Glassdoor",
+      "featured": false
+    },
+    {
+      "id": "huron-consulting-group-pm",
+      "company": "Huron Consulting Group",
+      "role": "PM",
+      "category": "Core PM",
+      "url": "https://in.indeed.com/viewjob?jk=2ea2d1e2411ee037",
+      "source": "Indeed",
+      "featured": false
+    },
+    {
+      "id": "cgi-pm",
+      "company": "CGI",
+      "role": "PM",
+      "category": "Core PM",
+      "url": "https://in.indeed.com/viewjob?jk=581f0585bd7f28ee",
+      "source": "Indeed",
+      "featured": false
+    },
+    {
+      "id": "digirank-ai-pm",
+      "company": "Digirank",
+      "role": "AI PM",
+      "category": "AI PM",
+      "url": "https://in.indeed.com/viewjob?jk=9fe9b3b10b8041ab",
+      "source": "Indeed",
+      "featured": false
+    },
+    {
+      "id": "digirank-pm",
+      "company": "Digirank",
+      "role": "PM",
+      "category": "Core PM",
+      "url": "https://in.indeed.com/viewjob?jk=87d7c64c5bc5cf2c",
+      "source": "Indeed",
+      "featured": false
+    },
+    {
+      "id": "broadridge-lead-pm",
+      "company": "Broadridge",
+      "role": "Lead PM",
+      "category": "Senior & Lead PM",
+      "url": "https://in.indeed.com/viewjob?jk=7919b7fdd2a1e879",
+      "source": "Indeed",
+      "featured": false
+    },
+    {
+      "id": "teradata-sr-staff-pm",
+      "company": "Teradata",
+      "role": "Sr. Staff PM",
+      "category": "Senior & Lead PM",
+      "url": "https://in.indeed.com/viewjob?jk=014500880ac3378d",
+      "source": "Indeed",
+      "featured": false
+    },
+    {
+      "id": "highlevel-spm",
+      "company": "HighLevel",
+      "role": "SPM",
+      "category": "Senior & Lead PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010336690565",
+      "source": "Glassdoor",
+      "featured": false
+    },
+    {
+      "id": "tesco-spm",
+      "company": "Tesco",
+      "role": "SPM",
+      "category": "Senior & Lead PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010341125538",
+      "source": "Glassdoor",
+      "featured": false
+    },
+    {
+      "id": "bidgely-spm",
+      "company": "Bidgely",
+      "role": "SPM",
+      "category": "Senior & Lead PM",
+      "url": "https://in.indeed.com/viewjob?jk=eb8d3808eac2b562",
+      "source": "Indeed",
+      "featured": false
+    },
+    {
+      "id": "blackhawk-network-spm",
+      "company": "Blackhawk Network",
+      "role": "SPM",
+      "category": "Senior & Lead PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010336119355",
+      "source": "Glassdoor",
+      "featured": false
+    },
+    {
+      "id": "blackbaud-spm",
+      "company": "Blackbaud",
+      "role": "SPM",
+      "category": "Senior & Lead PM",
+      "url": "https://in.indeed.com/viewjob?jk=2f8ab328f3f9ecaf",
+      "source": "Indeed",
+      "featured": false
+    },
+    {
+      "id": "palo-alto-networks-principal-pm",
+      "company": "Palo Alto Networks",
+      "role": "Principal PM",
+      "category": "Senior & Lead PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010339541026",
+      "source": "Glassdoor",
+      "featured": false
+    },
+    {
+      "id": "bmc-software-principal-pm",
+      "company": "BMC Software",
+      "role": "Principal PM",
+      "category": "Senior & Lead PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010339405162",
+      "source": "Glassdoor",
+      "featured": false
+    },
+    {
+      "id": "coupa-spm",
+      "company": "Coupa",
+      "role": "SPM",
+      "category": "Senior & Lead PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010335088217",
+      "source": "Glassdoor",
+      "featured": false
+    },
+    {
+      "id": "target-spm",
+      "company": "Target",
+      "role": "SPM",
+      "category": "Senior & Lead PM",
+      "url": "https://corporate.target.com/job/id/R0000481212",
+      "source": "Target Careers",
+      "featured": false
+    },
+    {
+      "id": "novartis-ai-pm",
+      "company": "Novartis",
+      "role": "AI PM",
+      "category": "AI PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010335694449",
+      "source": "Glassdoor",
+      "featured": false
+    },
+    {
+      "id": "gsk-staff-ai-pm",
+      "company": "GSK",
+      "role": "Staff AI PM",
+      "category": "AI PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010335373448",
+      "source": "Glassdoor",
+      "featured": false
+    },
+    {
+      "id": "hirezy-ai-ai-pm",
+      "company": "Hirezy.ai",
+      "role": "AI PM",
+      "category": "AI PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010336496273",
+      "source": "Glassdoor",
+      "featured": false
+    }
+  ]
+}

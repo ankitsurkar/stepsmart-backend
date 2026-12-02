@@ -4331,6 +4331,7 @@ export default function App() {
           <Route path="/blog/:blogId" element={<BlogPage />} />
           <Route path="/resources" element={<ResourcesPage />} />
           <Route path="/resources/:resourceId" element={<ResourcesPage />} />
+          <Route path="/jobs" element={<ResourcesPage defaultTab="jobs" />} />
           <Route path="/gym" element={<Navigate to="/resources" replace />} />
           <Route path="/pm-gym" element={<Navigate to="/resources" replace />} />
           <Route path="/resources/gym" element={<Navigate to="/resources" replace />} />

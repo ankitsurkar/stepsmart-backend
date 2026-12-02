@@ -20,7 +20,8 @@ import {
   ChevronDown,
   BookOpen,
   HelpCircle,
-  Newspaper
+  Newspaper,
+  Briefcase
 } from 'lucide-react';
 import { getStoredBatchConfig, type BatchConfig } from './batchConfig';
 import { startBrochureDownload, saveLeadToDemoDB } from './AppBrutalism';
@@ -339,6 +340,24 @@ export function AppExecutive() {
                 </li>
                 <li>
                   <Link
+                    to="/resources?tab=jobs"
+                    onClick={closeResourcesMenu}
+                    className="flex items-start gap-3 p-2.5 rounded-xl border border-transparent hover:bg-[#FEF08A] hover:border-[#141413] transition-all text-[#141413]"
+                  >
+                    <Briefcase className="w-4 h-4 mt-0.5 shrink-0 text-[#188ab2]" aria-hidden="true" />
+                    <div>
+                      <div className="font-black text-xs uppercase tracking-wide flex items-center gap-1.5">
+                        <span>Job Listings</span>
+                        <span className="bg-[#FEF08A] text-[#141413] text-[9px] font-black px-1.5 py-0.2 rounded-full border border-[#141413]">
+                          Weekly
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-semibold text-[#141413]/70">Curated PM &amp; AI PM openings</div>
+                    </div>
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     to="/blog"
                     onClick={closeResourcesMenu}
                     className="flex items-start gap-3 p-2.5 rounded-xl border border-transparent hover:bg-[#FEF08A] hover:border-[#141413] transition-all text-[#141413]"
@@ -436,6 +455,16 @@ export function AppExecutive() {
                   >
                     <HelpCircle className="w-4 h-4 text-[#188ab2]" aria-hidden="true" />
                     <span>Question Bank</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/resources?tab=jobs"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center gap-2 py-1.5 text-sm font-extrabold text-[#141413] hover:text-[#188ab2]"
+                  >
+                    <Briefcase className="w-4 h-4 text-[#188ab2]" aria-hidden="true" />
+                    <span>Job Listings (Weekly)</span>
                   </Link>
                 </li>
                 <li>
@@ -2324,6 +2353,11 @@ export function AppExecutive() {
                 <li>
                   <Link to="/resources" className="hover:text-[#188ab2] transition-colors">
                     Resources &amp; Interview Guides
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/resources?tab=jobs" className="hover:text-[#188ab2] transition-colors">
+                    Weekly PM Job Listings 💼
                   </Link>
                 </li>
                 <li>

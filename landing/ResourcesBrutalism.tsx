@@ -33,9 +33,17 @@ import {
   Layers,
   ChevronDown,
   ChevronUp,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Briefcase,
+  Calendar
 } from 'lucide-react';
 import { Logo, Button, NavLink, AnnouncementBanner, saveLeadToDemoDB } from './AppBrutalism';
+import {
+  WEEKLY_JOBS_FALLBACK,
+  WEEKLY_JOB_CATEGORIES,
+  type WeeklyJobsFeed,
+  type WeeklyJobCategory,
+} from './weeklyJobsData';
 
 export const WHATSAPP_COMMUNITY_URL = "https://chat.whatsapp.com/BwmKS1htgjW8Tkt9v4fMwD";
 
@@ -1281,35 +1289,54 @@ The process typically involves 4 structured rounds:
   }
 ];
 
-export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'questions' } = {}) {
+export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'questions' | 'jobs' } = {}) {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { resourceId } = useParams();
   // Prefer the clean /resources/:id path; fall back to legacy /resources?id=<id> links.
   const activeResourceId = resourceId || searchParams.get('id');
 
   const tabParam = searchParams.get('tab');
-  const initialTab: 'guides' | 'questions' =
+  const initialTab: 'guides' | 'questions' | 'jobs' =
     defaultTab ||
     (tabParam === 'questions'
       ? 'questions'
+      : tabParam === 'jobs'
+      ? 'jobs'
       : 'guides');
 
   const [resources, setResources] = useState<ResourceItem[]>(DEMO_RESOURCES);
   const [questions, setQuestions] = useState<QuestionItem[]>(IIT_QUESTIONS_DATA);
+  const [weeklyJobsFeed, setWeeklyJobsFeed] = useState<WeeklyJobsFeed>(WEEKLY_JOBS_FALLBACK);
+  const [selectedJobCategory, setSelectedJobCategory] = useState<'All Roles' | WeeklyJobCategory>('All Roles');
+  const [jobSearchQuery, setJobSearchQuery] = useState<string>('');
   const [visibleQuestionCount, setVisibleQuestionCount] = useState<number>(60);
   const [selectedQuestionCategory, setSelectedQuestionCategory] = useState<string>('All Question Types');
-  const [activeResourceTab, setActiveResourceTab] = useState<'guides' | 'questions'>(initialTab);
+  const [activeResourceTab, setActiveResourceTab] = useState<'guides' | 'questions' | 'jobs'>(initialTab);
 
   useEffect(() => {
     if (defaultTab) {
       setActiveResourceTab(defaultTab);
     } else if (tabParam === 'questions') {
       setActiveResourceTab('questions');
+    } else if (tabParam === 'jobs') {
+      setActiveResourceTab('jobs');
     } else if (tabParam === 'guides') {
       setActiveResourceTab('guides');
     }
   }, [defaultTab, tabParam]);
+
+  const handleSelectResourceTab = (nextTab: 'guides' | 'questions' | 'jobs') => {
+    setActiveResourceTab(nextTab);
+    if (nextTab === 'guides') {
+      setSelectedQuestionCategory('All Question Types');
+    }
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('tab', nextTab);
+      return next;
+    }, { replace: true });
+  };
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [questionSearchQuery, setQuestionSearchQuery] = useState<string>('');
@@ -1456,6 +1483,26 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
       }
     };
     loadAllQuestions();
+    return () => { isMounted = false; };
+  }, []);
+
+  // Load weekly curated PM job listings from weekly_jobs.json
+  useEffect(() => {
+    let isMounted = true;
+    const loadWeeklyJobs = async () => {
+      try {
+        const res = await fetch('/data/weekly_jobs.json');
+        if (res.ok) {
+          const data: WeeklyJobsFeed = await res.json();
+          if (isMounted && data?.jobs?.length) {
+            setWeeklyJobsFeed(data);
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load weekly_jobs.json:', err);
+      }
+    };
+    loadWeeklyJobs();
     return () => { isMounted = false; };
   }, []);
 
@@ -1685,8 +1732,67 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
       script.type = 'application/ld+json';
       script.text = JSON.stringify(schemaData);
       document.head.appendChild(script);
+    } else if (activeResourceTab === 'jobs') {
+      // 3. Viewing the Weekly PM Job Listings
+      const jTitle = 'PM Job Listings — Weekly Curated Product Manager & AI PM Roles | StepSmart';
+      const jDesc = 'Weekly curated Product Management, APM, Senior PM & AI PM job openings across Meesho, Uber, Visa, Mastercard, Karta AI, Novartis & top companies.';
+      const jUrl = 'https://www.stepsmart.net/resources?tab=jobs';
+
+      document.title = jTitle;
+      setMeta('description', jDesc);
+      setMeta('og:title', jTitle);
+      setMeta('og:description', jDesc);
+      setMeta('og:url', jUrl);
+      setMeta('og:type', 'website');
+      setMeta('twitter:title', jTitle);
+      setMeta('twitter:description', jDesc);
+      setMeta('twitter:url', jUrl);
+      setCanonical(jUrl);
+
+      const schemaData = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            '@id': `${jUrl}#collection`,
+            'name': 'Weekly PM Job Listings',
+            'description': jDesc,
+            'url': jUrl,
+          },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${jUrl}#breadcrumb`,
+            'itemListElement': [
+              {
+                '@type': 'ListItem',
+                'position': 1,
+                'name': 'Home',
+                'item': 'https://www.stepsmart.net'
+              },
+              {
+                '@type': 'ListItem',
+                'position': 2,
+                'name': 'Resources',
+                'item': 'https://www.stepsmart.net/resources'
+              },
+              {
+                '@type': 'ListItem',
+                'position': 3,
+                'name': 'Job Listings',
+                'item': jUrl
+              }
+            ]
+          }
+        ]
+      };
+
+      const script = document.createElement('script');
+      script.id = 'stepsmart-dynamic-schema';
+      script.type = 'application/ld+json';
+      script.text = JSON.stringify(schemaData);
+      document.head.appendChild(script);
     } else {
-      // 3. Viewing the Company Guides Feed
+      // 4. Viewing the Company Guides Feed
       const gTitle = 'Product Manager Company Guides — 280+ PM Interview Teardowns | StepSmart';
       const gDesc = 'Comprehensive Product Manager (PM) interview guides for 280+ tech companies: interview loops, product cases, team structures, salary benchmarks, and preparation strategies.';
       const gUrl = 'https://www.stepsmart.net/resources';
@@ -2310,11 +2416,24 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
                   Company Prep Guides
                 </div>
               )}
+              {activeResourceTab === 'jobs' && (
+                <div className="inline-flex items-center gap-2 bg-[#FFF3A7] border-[3px] border-[#111111] px-4 sm:px-6 py-1.5 sm:py-2 font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] select-none mb-4 sm:mb-6 rotate-[-1deg]">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>{weeklyJobsFeed.updateCadence} · {weeklyJobsFeed.weekLabel}</span>
+                </div>
+              )}
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-4 sm:mb-6 text-[#111111] leading-tight">
                 {activeResourceTab === 'questions' ? (
                   <span className="inline-block bg-[#FFF3A7] border-[3px] border-[#111111] px-3 sm:px-4 py-0.5 rotate-[1.5deg] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
                     Question Bank
                   </span>
+                ) : activeResourceTab === 'jobs' ? (
+                  <>
+                    PM Job{' '}
+                    <span className="inline-block bg-[#FFF3A7] border-[3px] border-[#111111] px-3 sm:px-4 py-0.5 rotate-[1.5deg] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
+                      Listings
+                    </span>
+                  </>
                 ) : (
                   <>
                     PM Interview{' '}
@@ -2327,6 +2446,8 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
               <p className="text-base sm:text-lg md:text-xl text-[#111111] max-w-3xl mx-auto leading-relaxed font-bold mb-6 sm:mb-8">
                 {activeResourceTab === 'questions'
                   ? 'Real interview questions asked at Flipkart, Zomato, Google, Uber, Notion & leading tech companies.'
+                  : activeResourceTab === 'jobs'
+                  ? 'Weekly curated Product Management, APM, Core PM, AI PM & Senior PM openings across top companies — refreshed every week.'
                   : 'Company-by-company Product Manager (PM) and Associate Product Manager (APM) interview guides covering interview loops, core competencies, case studies, and preparation strategies.'}
               </p>
 
@@ -2347,13 +2468,11 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
             <div className="container mx-auto px-4 sm:px-6 max-w-7xl">
               <div className="w-full space-y-6 text-left">
 
-                {/* View Switcher Tabs: Guides vs Questions */}
+                {/* View Switcher Tabs: Guides vs Questions vs Job Listings */}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 border-b-2 border-[#111111]/10 pb-4">
                   <button
-                    onClick={() => {
-                      setActiveResourceTab('guides');
-                      setSelectedQuestionCategory('All Question Types');
-                    }}
+                    type="button"
+                    onClick={() => handleSelectResourceTab('guides')}
                     className={`w-full sm:w-auto flex-1 justify-center px-4 sm:px-6 py-3 font-black text-xs md:text-sm uppercase border-[3px] border-[#111111] transition-all flex items-center gap-2 select-none cursor-pointer ${
                       activeResourceTab === 'guides' 
                         ? 'bg-[#188ab2] text-white shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]' 
@@ -2370,9 +2489,8 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
                   </button>
 
                   <button
-                    onClick={() => {
-                      setActiveResourceTab('questions');
-                    }}
+                    type="button"
+                    onClick={() => handleSelectResourceTab('questions')}
                     className={`w-full sm:w-auto flex-1 justify-center px-4 sm:px-6 py-3 font-black text-xs md:text-sm uppercase border-[3px] border-[#111111] transition-all flex items-center gap-2 select-none cursor-pointer ${
                       activeResourceTab === 'questions' 
                         ? 'bg-[#188ab2] text-white shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]' 
@@ -2385,6 +2503,24 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
                       activeResourceTab === 'questions' ? 'bg-[#FFF3A7] text-[#111111]' : 'bg-slate-100 text-slate-700'
                     }`}>
                       {questions.length}+ Questions
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSelectResourceTab('jobs')}
+                    className={`w-full sm:w-auto flex-1 justify-center px-4 sm:px-6 py-3 font-black text-xs md:text-sm uppercase border-[3px] border-[#111111] transition-all flex items-center gap-2 select-none cursor-pointer ${
+                      activeResourceTab === 'jobs' 
+                        ? 'bg-[#188ab2] text-white shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]' 
+                        : 'bg-white text-[#111111] hover:bg-[#FFF3A7] shadow-[2px_2px_0px_0px_rgba(17,17,17,1)]'
+                    }`}
+                  >
+                    <Briefcase className="h-4 w-4 shrink-0" />
+                    <span>Job Listings</span>
+                    <span className={`text-[10px] px-2 py-0.5 font-extrabold rounded-full border border-[#111111] ${
+                      activeResourceTab === 'jobs' ? 'bg-[#FFF3A7] text-[#111111]' : 'bg-slate-100 text-slate-700'
+                    }`}>
+                      {weeklyJobsFeed.jobs.length} Weekly
                     </span>
                   </button>
                 </div>
@@ -2555,6 +2691,186 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
                               </button>
                             </div>
                           )}
+                        </>
+                      );
+                    })()}
+                  </div>
+                ) : activeResourceTab === 'jobs' ? (
+                  /* WEEKLY JOB LISTINGS VIEW */
+                  <div className="space-y-6">
+                    {/* Weekly Refresh Banner */}
+                    <div className="bg-[#FFFDF5] border-[3px] border-[#111111] p-5 sm:p-6 shadow-[6px_6px_0px_0px_rgba(17,17,17,1)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                          <span className="inline-flex items-center gap-1.5 bg-[#FFF3A7] text-[#111111] border-2 border-[#111111] px-2.5 py-0.5 text-[11px] font-black uppercase shadow-[1.5px_1.5px_0px_0px_rgba(17,17,17,1)]">
+                            <Calendar className="h-3.5 w-3.5" />
+                            <span>{weeklyJobsFeed.updateCadence}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 bg-[#DCFCE7] text-[#166534] border-2 border-[#111111] px-2.5 py-0.5 text-[11px] font-black uppercase">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                            <span>{weeklyJobsFeed.weekLabel}</span>
+                          </span>
+                        </div>
+                        <h2 className="text-xl sm:text-2xl font-black text-[#111111]">
+                          This Week&apos;s Curated PM &amp; AI PM Openings
+                        </h2>
+                        <p className="text-xs sm:text-sm font-bold text-slate-600 mt-1">
+                          Handpicked APM, Core PM, AI PM &amp; Senior PM roles verified this week — updated every week.
+                        </p>
+                      </div>
+                      <div className="bg-[#188ab2] text-white border-[3px] border-[#111111] px-4 py-2.5 text-center shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] shrink-0">
+                        <div className="text-2xl font-black leading-none">{weeklyJobsFeed.jobs.length}</div>
+                        <div className="text-[10px] font-black uppercase tracking-wider mt-1">Open Roles</div>
+                      </div>
+                    </div>
+
+                    {/* Role Category Filter Pills */}
+                    <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+                      {WEEKLY_JOB_CATEGORIES.map((jobCat) => {
+                        const count = jobCat === 'All Roles'
+                          ? weeklyJobsFeed.jobs.length
+                          : weeklyJobsFeed.jobs.filter((j) => j.category === jobCat).length;
+                        return (
+                          <button
+                            key={jobCat}
+                            type="button"
+                            onClick={() => setSelectedJobCategory(jobCat)}
+                            className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-[#111111] transition-all select-none cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
+                              selectedJobCategory === jobCat
+                                ? 'bg-[#188ab2] text-white shadow-[2px_2px_0px_0px_rgba(17,17,17,1)]'
+                                : 'bg-white text-[#111111] hover:bg-[#FFF3A7] shadow-[1px_1px_0px_0px_rgba(17,17,17,1)]'
+                            }`}
+                          >
+                            <span>{jobCat}</span>
+                            <span className={`text-[10px] px-1.5 py-0.2 rounded-full border border-[#111111] ${
+                              selectedJobCategory === jobCat ? 'bg-[#FFF3A7] text-[#111111]' : 'bg-slate-100 text-slate-700'
+                            }`}>
+                              {count}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Search Bar for Jobs */}
+                    <div className="relative w-full">
+                      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <Search className="h-5 w-5 text-slate-400" />
+                      </div>
+                      <input
+                        type="text"
+                        aria-label="Search weekly PM job listings"
+                        value={jobSearchQuery}
+                        onChange={(e) => setJobSearchQuery(e.target.value)}
+                        placeholder="Search by company, role, or portal (e.g. Meesho, Uber, Visa, AI PM, APM, Lever)..."
+                        className="w-full pl-12 pr-10 py-3.5 bg-white border-[3px] border-[#111111] font-bold text-sm text-[#111111] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] outline-none focus:bg-[#FFF3A7]/10 transition-all placeholder:text-slate-400"
+                      />
+                      {jobSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setJobSearchQuery('')}
+                          aria-label="Clear job search"
+                          className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-[#111111] cursor-pointer"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+
+                    {(() => {
+                      const filteredJobs = weeklyJobsFeed.jobs.filter((job) => {
+                        const matchesCat = selectedJobCategory === 'All Roles' || job.category === selectedJobCategory;
+                        if (!matchesCat) return false;
+                        if (!jobSearchQuery.trim()) return true;
+                        const q = jobSearchQuery.toLowerCase();
+                        return (
+                          job.company.toLowerCase().includes(q) ||
+                          job.role.toLowerCase().includes(q) ||
+                          job.category.toLowerCase().includes(q) ||
+                          job.source.toLowerCase().includes(q)
+                        );
+                      });
+
+                      return filteredJobs.length === 0 ? (
+                        <div className="bg-white border-[3px] border-[#111111] p-10 text-center shadow-[6px_6px_0px_0px_rgba(17,17,17,1)]">
+                          <p className="font-black text-lg text-[#111111] mb-2">No matching jobs found</p>
+                          <p className="text-sm font-bold text-slate-600 mb-4">
+                            Try clearing your search or selecting &ldquo;All Roles&rdquo;.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setJobSearchQuery('');
+                              setSelectedJobCategory('All Roles');
+                            }}
+                            className="px-4 py-2 bg-[#FFF3A7] border-2 border-[#111111] font-black text-xs uppercase shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] cursor-pointer"
+                          >
+                            Reset Filters
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex items-center justify-between text-xs font-extrabold text-slate-600">
+                            <span>Showing {filteredJobs.length} of {weeklyJobsFeed.jobs.length} roles for {weeklyJobsFeed.weekLabel}</span>
+                            <span className="font-mono uppercase text-[11px] text-[#188ab2]">Updated {weeklyJobsFeed.updatedAt}</span>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                            {filteredJobs.map((job) => (
+                              <div
+                                key={job.id}
+                                className="bg-white border-[3px] border-[#111111] p-5 shadow-[6px_6px_0px_0px_rgba(17,17,17,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] transition-all flex flex-col justify-between gap-4 text-left"
+                              >
+                                <div>
+                                  <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                                    <span className={`border-2 border-[#111111] px-2.5 py-0.5 font-extrabold text-[11px] rounded-md shadow-[1.5px_1.5px_0px_0px_rgba(17,17,17,1)] ${
+                                      job.category === 'AI PM'
+                                        ? 'bg-[#F3E8FF] text-[#6B21A8]'
+                                        : job.category === 'APM'
+                                        ? 'bg-[#DCFCE7] text-[#166534]'
+                                        : job.category === 'Senior & Lead PM'
+                                        ? 'bg-[#E0F2FE] text-[#0369A1]'
+                                        : 'bg-[#FFF3A7] text-[#111111]'
+                                    }`}>
+                                      {job.category}
+                                    </span>
+                                    <div className="flex items-center gap-1.5">
+                                      {job.featured && (
+                                        <span className="bg-[#111111] text-[#FFF3A7] px-2 py-0.5 font-black text-[10px] uppercase rounded-md">
+                                          Top Pick
+                                        </span>
+                                      )}
+                                      <span className="bg-slate-100 text-slate-700 border border-slate-300 px-2 py-0.5 font-bold text-[10px] uppercase rounded-md">
+                                        {job.source}
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  <div className="text-xs font-extrabold uppercase tracking-wider text-[#188ab2] mb-1">
+                                    {job.company}
+                                  </div>
+                                  <h3 className="text-lg font-black text-[#111111] leading-snug">
+                                    {job.role}
+                                  </h3>
+                                </div>
+
+                                <div className="pt-3 border-t-2 border-slate-100 flex items-center justify-between gap-2">
+                                  <span className="text-[11px] font-mono font-bold text-slate-500">
+                                    {weeklyJobsFeed.weekLabel}
+                                  </span>
+                                  <a
+                                    href={job.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 bg-[#188ab2] hover:bg-[#0f6786] text-white border-2 border-[#111111] px-3.5 py-1.5 text-xs font-black uppercase shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] transition-all"
+                                  >
+                                    <span>Apply</span>
+                                    <ExternalLink className="h-3.5 w-3.5" />
+                                  </a>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
                         </>
                       );
                     })()}

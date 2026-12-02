@@ -127,6 +127,12 @@ const STATIC_SEO: Record<string, Omit<SeoData, 'canonical'>> = {
       'Comprehensive Product Manager (PM) interview guides for 280+ tech companies: interview loops, product cases, team structures, salary benchmarks, and preparation strategies.',
     ogType: 'website',
   },
+  '/jobs': {
+    title: 'PM Job Listings — Weekly Curated Product Manager & AI PM Roles | StepSmart',
+    description:
+      'Weekly curated Product Management, APM, Senior PM & AI PM job openings across top companies, updated every week.',
+    ogType: 'website',
+  },
   '/gym': {
     title: 'PM Gym — Daily Product Management Interview Practice & Challenge | StepSmart',
     description:
@@ -177,6 +183,18 @@ export function getSeoForLocation(pathname: string, search: string): SeoData {
         description:
           'Browse and practice 2,200+ real Product Management interview questions asked at Flipkart, Zomato, Google, Uber, Notion & leading tech companies. Filter by metrics, strategy, design & RCA.',
         canonical: `${SITE_ORIGIN}/resources?tab=questions`,
+        ogImage: DEFAULT_OG_IMAGE,
+        ogType: 'website',
+      };
+    }
+
+    // Weekly PM Job Listings tab SEO
+    if (params.get('tab') === 'jobs') {
+      return {
+        title: 'PM Job Listings — Weekly Curated Product Manager & AI PM Roles | StepSmart',
+        description:
+          'Weekly curated Product Management, APM, Senior PM & AI PM job openings across top companies, updated every week.',
+        canonical: `${SITE_ORIGIN}/resources?tab=jobs`,
         ogImage: DEFAULT_OG_IMAGE,
         ogType: 'website',
       };
