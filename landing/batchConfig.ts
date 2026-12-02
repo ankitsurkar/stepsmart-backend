@@ -24,7 +24,7 @@ export const DEFAULT_BATCH_CONFIG: BatchConfig = {
   batchNumber: "BATCH #03",
   batchName: "PM-X ACCELERATOR",
   programTrack: "Working Professionals & Career Switchers",
-  startDate: "1st December 2026",
+  startDate: "1st January 2027",
   duration: "12 Weeks Live",
   originalPrice: "₹30,000",
   discountedPrice: "₹30,000",
@@ -70,6 +70,9 @@ export const getStoredBatchConfig = (): BatchConfig => {
       }
       if (parsed.duration === "6 Weeks Live") {
         parsed.duration = DEFAULT_BATCH_CONFIG.duration;
+      }
+      if (parsed.startDate === "1st December 2026") {
+        parsed.startDate = DEFAULT_BATCH_CONFIG.startDate;
       }
       return { ...DEFAULT_BATCH_CONFIG, ...parsed };
     }

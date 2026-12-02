@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Menu,
@@ -16,7 +16,11 @@ import {
   Download,
   Share2,
   Layers,
-  Mail
+  Mail,
+  ChevronDown,
+  BookOpen,
+  HelpCircle,
+  Newspaper
 } from 'lucide-react';
 import { getStoredBatchConfig, type BatchConfig } from './batchConfig';
 import { startBrochureDownload, saveLeadToDemoDB } from './AppBrutalism';
@@ -24,6 +28,12 @@ import { BlueStoneCaseDropCard } from './BlueStoneCaseDropCard';
 
 export function AppExecutive() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isResourcesOpen, setIsResourcesOpen] = useState(false);
+  const [isMobileResourcesOpen, setIsMobileResourcesOpen] = useState(false);
+  const resourcesContainerRef = useRef<HTMLDivElement>(null);
+  const resourcesTriggerRef = useRef<HTMLButtonElement>(null);
+  const resourcesMenuRef = useRef<HTMLUListElement>(null);
+  const isHoverPreviewRef = useRef(false);
   const [batchConfig, setBatchConfig] = useState<BatchConfig>(() => getStoredBatchConfig());
 
   // Interactive modular checkboxes: Interview Module (8 wks), Profile Enhancer (4 wks) + 1:1 mentoring
@@ -97,6 +107,74 @@ export function AppExecutive() {
     return () => window.removeEventListener('pmx_batch_updated', handleBatchUpdate);
   }, []);
 
+  useEffect(() => {
+    const menu = resourcesMenuRef.current;
+    if (!menu) return;
+
+    const handleToggle = (e: Event) => {
+      const toggleEvent = e as ToggleEvent;
+      const open = toggleEvent.newState === 'open';
+      setIsResourcesOpen(open);
+      if (!open) {
+        isHoverPreviewRef.current = false;
+      } else if (
+        typeof CSS !== 'undefined' &&
+        !CSS.supports('position-area', 'block-end') &&
+        resourcesTriggerRef.current
+      ) {
+        const triggerRect = resourcesTriggerRef.current.getBoundingClientRect();
+        const menuRect = menu.getBoundingClientRect();
+        let top = triggerRect.bottom + 8;
+        if (top + menuRect.height > window.innerHeight - 8) {
+          top = Math.max(8, triggerRect.top - menuRect.height - 8);
+        }
+        const left = Math.min(
+          Math.max(8, triggerRect.left),
+          Math.max(8, window.innerWidth - menuRect.width - 8)
+        );
+        menu.style.top = `${top}px`;
+        menu.style.left = `${left}px`;
+      }
+    };
+
+    menu.addEventListener('toggle', handleToggle);
+    return () => menu.removeEventListener('toggle', handleToggle);
+  }, []);
+
+  const openResourcesPreview = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch' || !window.matchMedia('(hover: hover)').matches) return;
+    const menu = resourcesMenuRef.current as (HTMLUListElement & { showPopover?: (opts?: { source?: HTMLElement }) => void }) | null;
+    if (!menu || !('showPopover' in menu)) return;
+    try {
+      if (!menu.matches(':popover-open')) {
+        isHoverPreviewRef.current = true;
+        try {
+          menu.showPopover?.({ source: resourcesTriggerRef.current ?? undefined });
+        } catch {
+          menu.showPopover?.();
+        }
+      }
+    } catch {
+      // Ignore if popover state cannot be queried
+    }
+  };
+
+  const closeResourcesPreview = () => {
+    if (!isHoverPreviewRef.current) return;
+    const menu = resourcesMenuRef.current as (HTMLUListElement & { hidePopover?: () => void }) | null;
+    menu?.hidePopover?.();
+  };
+
+  const closeResourcesMenu = () => {
+    isHoverPreviewRef.current = false;
+    const menu = resourcesMenuRef.current as (HTMLUListElement & { hidePopover?: () => void }) | null;
+    try {
+      menu?.hidePopover?.();
+    } catch {
+      setIsResourcesOpen(false);
+    }
+  };
+
   const scrollToSection = (id: string) => {
     setIsMenuOpen(false);
     const element = document.getElementById(id);
@@ -145,7 +223,7 @@ export function AppExecutive() {
               THE AI PM COHORT
             </span>
             <span className="text-[#141413] font-black text-xs sm:text-sm">
-              Modules ₹7,000 each · The AI PM Cohort ₹30,000 · Starts 1st Dec · Capped at 15 Seats
+              Modules ₹7,000 each · The AI PM Cohort ₹30,000 · Starts 1st Jan 2027 · Capped at 15 Seats
             </span>
           </div>
           <button
@@ -160,10 +238,10 @@ export function AppExecutive() {
 
       {/* 2. SOFT ARCHITECTURAL NEO-BRUTALIST NAVBAR (Image 5 & 6 Pill Style) */}
       <header className="w-full bg-[#FDFCF7] border-b-2 border-[#141413] relative z-40">
-        <div className="container mx-auto px-6 h-20 max-w-7xl flex items-center justify-between">
+        <div className="container mx-auto pl-3 pr-4 sm:pl-4 sm:pr-6 h-20 max-w-7xl flex items-center justify-between gap-4">
           
-          {/* Brand Wordmark (Clean logo without box, plain StepSmart text) */}
-          <Link to="/" className="flex items-center gap-3 select-none">
+          {/* Brand Wordmark (Shifted slightly left, clean logo without box) */}
+          <Link to="/" className="flex items-center gap-2.5 select-none shrink-0 -ml-1 sm:-ml-2">
             <img
               src="/stepsmart-logo.webp"
               alt="StepSmart Logo"
@@ -178,59 +256,115 @@ export function AppExecutive() {
           </Link>
 
           {/* Clean Desktop Navigation Anchors */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-extrabold text-[#141413]">
-            <Link
-              to="/portfolios"
-              className="flex items-center gap-1.5 bg-[#FEF08A] hover:bg-[#FDE047] text-[#141413] px-3 py-1 rounded-full border-2 border-[#141413] shadow-[1.5px_1.5px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all font-black text-xs uppercase"
-            >
-              <span>🎓</span>
-              <span>Portfolios</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            </Link>
-            <Link
-              to="/spinner"
-              className="flex items-center gap-1.5 bg-[#FAF5FF] hover:bg-[#F3E8FF] text-[#6B21A8] px-3 py-1 rounded-full border-2 border-[#141413] shadow-[1.5px_1.5px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all font-black text-xs uppercase"
-            >
-              <span>🎡</span>
-              <span>Which PM Are You?</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-            </Link>
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-extrabold text-[#141413] shrink-0">
             <Link
               to="/case-simulator"
-              className="flex items-center gap-1.5 bg-[#FEF08A] hover:bg-[#FDE047] text-[#141413] px-3 py-1 rounded-full border-2 border-[#141413] shadow-[1.5px_1.5px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all font-black text-xs uppercase"
+              className="flex items-center gap-1.5 bg-[#FEF08A] hover:bg-[#FDE047] text-[#141413] px-3 py-1 rounded-full border-2 border-[#141413] shadow-[1.5px_1.5px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all font-black text-xs uppercase whitespace-nowrap shrink-0"
             >
               <span>🎯</span>
               <span>Live Case Simulator</span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             </Link>
-            <button onClick={() => scrollToSection('system')} className="hover:text-[#188ab2] transition-colors cursor-pointer font-extrabold">
+            <button onClick={() => scrollToSection('system')} className="hover:text-[#188ab2] transition-colors cursor-pointer font-extrabold whitespace-nowrap">
               Cohort
             </button>
-            <button onClick={() => scrollToSection('mentors')} className="hover:text-[#188ab2] transition-colors cursor-pointer font-extrabold">
+            <button onClick={() => scrollToSection('mentors')} className="hover:text-[#188ab2] transition-colors cursor-pointer font-extrabold whitespace-nowrap">
               Mentors
             </button>
-            <button onClick={() => scrollToSection('pricing')} className="hover:text-[#188ab2] transition-colors cursor-pointer font-extrabold">
+            <button onClick={() => scrollToSection('pricing')} className="hover:text-[#188ab2] transition-colors cursor-pointer font-extrabold whitespace-nowrap">
               Pricing
             </button>
-            <Link to="/resources" className="hover:text-[#188ab2] transition-colors cursor-pointer font-extrabold">
-              Resources
-            </Link>
-            <Link to="/blog" className="hover:text-[#188ab2] transition-colors cursor-pointer font-extrabold">
-              Blog
-            </Link>
+
+            {/* Resources Dropdown (Popover + CSS Anchor Positioning with fallback) */}
+            <div
+              ref={resourcesContainerRef}
+              onPointerEnter={openResourcesPreview}
+              onPointerLeave={closeResourcesPreview}
+              onBlur={(e) => {
+                if (e.relatedTarget && !resourcesContainerRef.current?.contains(e.relatedTarget as Node)) {
+                  closeResourcesMenu();
+                }
+              }}
+              className="relative shrink-0"
+            >
+              <button
+                ref={resourcesTriggerRef}
+                type="button"
+                aria-expanded={isResourcesOpen}
+                aria-controls="resources-menu"
+                popoverTarget="resources-menu"
+                onClick={(e) => {
+                  if (isHoverPreviewRef.current) {
+                    e.preventDefault();
+                    isHoverPreviewRef.current = false;
+                  }
+                }}
+                className="inline-flex items-center gap-1 hover:text-[#188ab2] transition-colors cursor-pointer font-extrabold whitespace-nowrap py-1"
+              >
+                <span>Resources</span>
+                <ChevronDown className={`w-4 h-4 transition-transform duration-150 ${isResourcesOpen ? 'rotate-180 text-[#188ab2]' : ''}`} aria-hidden="true" />
+              </button>
+
+              <ul
+                id="resources-menu"
+                ref={resourcesMenuRef}
+                popover="auto"
+                className="resources-dropdown w-64 bg-[#FDFCF7] border-2 border-[#141413] rounded-2xl shadow-[4px_4px_0px_0px_#141413] p-2 z-50 list-none"
+              >
+                <li>
+                  <Link
+                    to="/resources?tab=guides"
+                    onClick={closeResourcesMenu}
+                    className="flex items-start gap-3 p-2.5 rounded-xl border border-transparent hover:bg-[#FEF08A] hover:border-[#141413] transition-all text-[#141413]"
+                  >
+                    <BookOpen className="w-4 h-4 mt-0.5 shrink-0 text-[#188ab2]" aria-hidden="true" />
+                    <div>
+                      <div className="font-black text-xs uppercase tracking-wide">PM Interview Guides</div>
+                      <div className="text-[11px] font-semibold text-[#141413]/70">280+ company interview teardowns</div>
+                    </div>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/resources?tab=questions"
+                    onClick={closeResourcesMenu}
+                    className="flex items-start gap-3 p-2.5 rounded-xl border border-transparent hover:bg-[#FEF08A] hover:border-[#141413] transition-all text-[#141413]"
+                  >
+                    <HelpCircle className="w-4 h-4 mt-0.5 shrink-0 text-[#188ab2]" aria-hidden="true" />
+                    <div>
+                      <div className="font-black text-xs uppercase tracking-wide">Question Bank</div>
+                      <div className="text-[11px] font-semibold text-[#141413]/70">2,200+ real PM interview questions</div>
+                    </div>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/blog"
+                    onClick={closeResourcesMenu}
+                    className="flex items-start gap-3 p-2.5 rounded-xl border border-transparent hover:bg-[#FEF08A] hover:border-[#141413] transition-all text-[#141413]"
+                  >
+                    <Newspaper className="w-4 h-4 mt-0.5 shrink-0 text-[#188ab2]" aria-hidden="true" />
+                    <div>
+                      <div className="font-black text-xs uppercase tracking-wide">Blogs</div>
+                      <div className="text-[11px] font-semibold text-[#141413]/70">PM frameworks, playbooks &amp; insights</div>
+                    </div>
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </nav>
 
           {/* Right Action Buttons: Rounded Pill Buttons (Image 5 & 6) */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-3.5 shrink-0">
             <a
               href="/learn"
-              className="px-5 py-2 rounded-full border-2 border-[#141413] bg-white text-[#141413] hover:bg-[#FEF08A] shadow-[2px_2px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all font-extrabold text-sm"
+              className="px-5 py-2 rounded-full border-2 border-[#141413] bg-white text-[#141413] hover:bg-[#FEF08A] shadow-[2px_2px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all font-extrabold text-sm whitespace-nowrap"
             >
               Login
             </a>
             <button
               onClick={() => scrollToSection('pricing')}
-              className="px-6 py-2.5 rounded-full font-black border-2 border-[#141413] bg-[#188ab2] hover:bg-[#0f6f8f] text-white shadow-[2.5px_2.5px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all text-sm uppercase cursor-pointer inline-flex items-center gap-1.5"
+              className="px-6 py-2.5 rounded-full font-black border-2 border-[#141413] bg-[#188ab2] hover:bg-[#0f6f8f] text-white shadow-[2.5px_2.5px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all text-sm uppercase cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <span>Reserve Seat</span>
               <span>➜</span>
@@ -240,7 +374,7 @@ export function AppExecutive() {
           {/* Mobile Menu Trigger */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden p-2 rounded-xl border-2 border-[#141413] bg-white shadow-[2px_2px_0px_0px_#141413]"
+            className="lg:hidden p-2 rounded-xl border-2 border-[#141413] bg-white shadow-[2px_2px_0px_0px_#141413]"
             aria-label="Toggle menu"
           >
             {isMenuOpen ? <X className="w-6 h-6 text-[#141413]" /> : <Menu className="w-6 h-6 text-[#141413]" />}
@@ -249,33 +383,7 @@ export function AppExecutive() {
 
         {/* Mobile Nav Menu */}
         {isMenuOpen && (
-          <div className="md:hidden w-full bg-[#FDFCF7] border-b-2 border-[#141413] p-6 flex flex-col gap-4 shadow-[0px_4px_0px_0px_#141413]">
-            <Link
-              to="/portfolios"
-              onClick={() => setIsMenuOpen(false)}
-              className="text-left font-black text-lg py-2.5 px-3 rounded-xl border-2 border-[#141413] bg-[#FEF08A] shadow-[2px_2px_0px_0px_#141413] flex items-center justify-between text-[#141413]"
-            >
-              <span className="flex items-center gap-2">
-                <span className="text-xl">🎓</span>
-                <span>Student Portfolios</span>
-              </span>
-              <span className="text-[10px] font-mono font-black uppercase bg-[#188ab2] text-white px-2 py-0.5 rounded-full border border-[#141413]">
-                Showcase
-              </span>
-            </Link>
-            <Link
-              to="/spinner"
-              onClick={() => setIsMenuOpen(false)}
-              className="text-left font-black text-lg py-2.5 px-3 rounded-xl border-2 border-[#141413] bg-[#FAF5FF] shadow-[2px_2px_0px_0px_#141413] flex items-center justify-between text-[#6B21A8]"
-            >
-              <span className="flex items-center gap-2">
-                <span className="text-xl">🎡</span>
-                <span>Which PM Are You?</span>
-              </span>
-              <span className="text-[10px] font-mono font-black uppercase bg-[#6B21A8] text-white px-2 py-0.5 rounded-full border border-[#141413]">
-                Teaser
-              </span>
-            </Link>
+          <div className="lg:hidden w-full bg-[#FDFCF7] border-b-2 border-[#141413] p-6 flex flex-col gap-4 shadow-[0px_4px_0px_0px_#141413]">
             <Link
               to="/case-simulator"
               onClick={() => setIsMenuOpen(false)}
@@ -286,7 +394,7 @@ export function AppExecutive() {
                 <span>Live Case Simulator</span>
               </span>
               <span className="text-[10px] font-mono font-black uppercase bg-[#141413] text-[#FEF08A] px-2 py-0.5 rounded-full border border-[#141413]">
-                5 Tabs
+                6 Cases
               </span>
             </Link>
             <button onClick={() => scrollToSection('system')} className="text-left font-black text-lg py-2 border-b-2 border-[#141413]/10">
@@ -298,20 +406,50 @@ export function AppExecutive() {
             <button onClick={() => scrollToSection('pricing')} className="text-left font-black text-lg py-2 border-b-2 border-[#141413]/10">
               Pricing
             </button>
-            <Link
-              to="/resources"
-              onClick={() => setIsMenuOpen(false)}
-              className="text-left font-black text-lg py-2 border-b-2 border-[#141413]/10 hover:text-[#188ab2] transition-colors"
-            >
-              Resources
-            </Link>
-            <Link
-              to="/blog"
-              onClick={() => setIsMenuOpen(false)}
-              className="text-left font-black text-lg py-2 border-b-2 border-[#141413]/10 hover:text-[#188ab2] transition-colors"
-            >
-              Blog
-            </Link>
+            <div className="border-b-2 border-[#141413]/10 pb-2">
+              <button
+                type="button"
+                aria-expanded={isMobileResourcesOpen}
+                aria-controls="mobile-resources-menu"
+                onClick={() => setIsMobileResourcesOpen((prev) => !prev)}
+                className="w-full flex items-center justify-between text-left font-black text-lg py-2 hover:text-[#188ab2] transition-colors cursor-pointer"
+              >
+                <span>Resources</span>
+                <ChevronDown className={`w-5 h-5 transition-transform duration-150 ${isMobileResourcesOpen ? 'rotate-180 text-[#188ab2]' : ''}`} aria-hidden="true" />
+              </button>
+              <ul id="mobile-resources-menu" hidden={!isMobileResourcesOpen} className="mt-1 pl-3 space-y-2 list-none">
+                <li>
+                  <Link
+                    to="/resources?tab=guides"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center gap-2 py-1.5 text-sm font-extrabold text-[#141413] hover:text-[#188ab2]"
+                  >
+                    <BookOpen className="w-4 h-4 text-[#188ab2]" aria-hidden="true" />
+                    <span>PM Interview Guides</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/resources?tab=questions"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center gap-2 py-1.5 text-sm font-extrabold text-[#141413] hover:text-[#188ab2]"
+                  >
+                    <HelpCircle className="w-4 h-4 text-[#188ab2]" aria-hidden="true" />
+                    <span>Question Bank</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/blog"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center gap-2 py-1.5 text-sm font-extrabold text-[#141413] hover:text-[#188ab2]"
+                  >
+                    <Newspaper className="w-4 h-4 text-[#188ab2]" aria-hidden="true" />
+                    <span>Blogs</span>
+                  </Link>
+                </li>
+              </ul>
+            </div>
             <div className="flex flex-col gap-3 pt-3">
               <button
                 onClick={() => scrollToSection('pricing')}
@@ -368,7 +506,7 @@ export function AppExecutive() {
             <div className="inline-block mb-8">
               <span className="bg-white rounded-full border-2 border-[#141413] px-4 sm:px-5 py-1.5 font-mono font-bold text-xs uppercase shadow-[2px_2px_0px_0px_#141413] inline-flex items-center gap-2 tracking-wider select-none">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                ★ THE AI PM COHORT · 12 WEEKS · ONE REAL AI PRODUCT · STARTS 1ST DEC · CAPPED AT 15 SEATS
+                ★ THE AI PM COHORT · 12 WEEKS · ONE REAL AI PRODUCT · STARTS 1ST JAN 2027 · CAPPED AT 15 SEATS
               </span>
             </div>
 
@@ -406,7 +544,7 @@ export function AppExecutive() {
                 onClick={() => scrollToSection('system')}
                 className="w-full sm:w-auto px-7 py-3.5 rounded-full font-black border-2 border-[#141413] bg-[#188ab2] hover:bg-[#0f6f8f] text-white shadow-[4px_4px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[5px_5px_0px_0px_#141413] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_0px_#141413] transition-all text-xs sm:text-sm uppercase cursor-pointer inline-flex items-center justify-center gap-2"
               >
-                <span>Apply for 1st Dec Cohort</span>
+                <span>Apply for 1st Jan 2027 Cohort</span>
                 <span>➜</span>
               </button>
               <button
@@ -436,7 +574,7 @@ export function AppExecutive() {
               </div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#141413] text-xs font-mono font-bold text-[#141413] shadow-[1.5px_1.5px_0px_0px_#141413]">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Cohort Starts 1st Dec · Strictly capped at 15 seats · Joining by conversation</span>
+                <span>Cohort Starts 1st Jan 2027 · Strictly capped at 15 seats · Joining by conversation</span>
               </div>
             </div>
 
@@ -814,7 +952,7 @@ export function AppExecutive() {
             <div className="bg-[#e6f1fb] rounded-2xl border-2 border-[#141413] p-5 shadow-[0px_4px_0px_0px_#141413] grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-black uppercase text-[#141413]">
               <div>
                 <span className="text-[#141413] opacity-75 block text-[10px] font-black">NEXT COHORT</span>
-                <span className="text-[#141413] font-black">STARTS 1ST DEC</span>
+                <span className="text-[#141413] font-black">STARTS 1ST JAN 2027</span>
               </div>
               <div>
                 <span className="text-[#141413] opacity-75 block text-[10px] font-black">DURATION</span>
@@ -1057,7 +1195,7 @@ export function AppExecutive() {
                       FLAGSHIP MODULE · 12 WEEKS LIVE
                     </span>
                     <span className="bg-[#FEF08A] text-[#141413] rounded-full border-2 border-[#141413] px-3 py-1 font-mono font-black text-xs uppercase shadow-[0px_1.5px_0px_0px_#141413]">
-                      STARTS 1ST DEC
+                      STARTS 1ST JAN 2027
                     </span>
                     <span className="bg-[#A7F3D0] text-emerald-950 rounded-full border-2 border-[#141413] px-3 py-1 font-mono font-black text-xs uppercase shadow-[0px_1.5px_0px_0px_#141413]">
                       CAPPED AT 15 SEATS
@@ -1305,7 +1443,7 @@ export function AppExecutive() {
               
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <span className="bg-[#FEF08A] rounded-full border-2 border-[#141413] px-3.5 py-1 font-mono font-black text-xs uppercase shadow-[2px_2px_0px_0px_#141413] rotate-[-1deg] inline-block select-none">
-                  COHORT TIMELINE · STARTS 1ST DEC
+                  COHORT TIMELINE · STARTS 1ST JAN 2027
                 </span>
                 <span className="font-mono font-black text-xs uppercase text-[#188ab2] bg-[#e0f2fe] rounded-full border-2 border-[#141413] px-3 py-1 shadow-[0px_1.5px_0px_0px_#141413]">
                   12 Weeks · The AI PM Track + Parallel Modules
@@ -1467,7 +1605,7 @@ export function AppExecutive() {
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span className="text-xs sm:text-sm font-extrabold text-[#141413]">
-                    Cohort Starts <span className="bg-[#FEF08A] rounded-md px-2 py-0.5 border border-[#141413] font-mono font-black">1st December 2026</span> · Strictly capped to 15 seats · Joining by conversation
+                    Cohort Starts <span className="bg-[#FEF08A] rounded-md px-2 py-0.5 border border-[#141413] font-mono font-black">1st January 2027</span> · Strictly capped to 15 seats · Joining by conversation
                   </span>
                 </div>
                 <div className="flex items-center gap-2.5 flex-wrap">
@@ -2082,7 +2220,7 @@ export function AppExecutive() {
                 <span className="underline decoration-[#188ab2] decoration-[4px]">Build the proof with us.</span>
               </h2>
               <p className="text-sm sm:text-base font-black text-[#141413] mb-8 font-mono">
-                Module ₹7,000 each · AI PM ₹30,000 · Starts 1st Dec
+                Module ₹7,000 each · AI PM ₹30,000 · Starts 1st Jan 2027
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
@@ -2174,7 +2312,7 @@ export function AppExecutive() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/spinner" className="hover:text-[#6B21A8] transition-colors">
+                  <Link to="/case-simulator?tab=which-pm" className="hover:text-[#6B21A8] transition-colors">
                     Which PM Are You? 🎡
                   </Link>
                 </li>

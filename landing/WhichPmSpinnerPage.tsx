@@ -81,7 +81,7 @@ const NUM_SLICES = WHEEL_ITEMS.length;
 const SLICE_ANGLE = 360 / NUM_SLICES; // 45 deg
 const NUM_BULBS = 24;
 
-export function WhichPmSpinnerPage() {
+export function WhichPmSpinnerPage({ isEmbedded = false }: { isEmbedded?: boolean }) {
   const [searchParams] = useSearchParams();
   const customDate = searchParams.get('date') || 'Sunday';
   const customTime = searchParams.get('time') || '3:00 PM IST';
@@ -349,7 +349,9 @@ export function WhichPmSpinnerPage() {
 
   return (
     <div
-      className={`min-h-screen min-h-[100dvh] flex flex-col justify-between items-center px-4 py-4 md:py-6 relative transition-colors duration-300 select-none overflow-x-hidden ${
+      className={`${
+        isEmbedded ? 'min-h-[calc(100dvh-67px)]' : 'min-h-screen min-h-[100dvh]'
+      } flex flex-col justify-between items-center px-4 py-4 md:py-6 relative transition-colors duration-300 select-none overflow-x-hidden ${
         theme === 'dark'
           ? 'bg-[#140626] text-[#FDFCF7]'
           : 'bg-[#EFE8FA] text-[#1D0E33]'
@@ -362,18 +364,20 @@ export function WhichPmSpinnerPage() {
       }}
     >
       {/* Top Header Bar */}
-      <header className="w-full max-w-lg flex items-center justify-between z-10 px-2 py-1">
-        <Link
-          to="/"
-          className={`flex items-center gap-1.5 text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-full border transition-all ${
-            theme === 'dark'
-              ? 'border-amber-500/50 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
-              : 'border-violet-600/40 bg-white text-violet-900 hover:bg-violet-50'
-          }`}
-        >
-          <span>←</span>
-          <span>StepSmart</span>
-        </Link>
+      <header className={`w-full max-w-lg flex items-center ${isEmbedded ? 'justify-end' : 'justify-between'} z-10 px-2 py-1`}>
+        {!isEmbedded && (
+          <Link
+            to="/"
+            className={`flex items-center gap-1.5 text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-full border transition-all ${
+              theme === 'dark'
+                ? 'border-amber-500/50 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                : 'border-violet-600/40 bg-white text-violet-900 hover:bg-violet-50'
+            }`}
+          >
+            <span>←</span>
+            <span>StepSmart</span>
+          </Link>
+        )}
 
         <div className="flex items-center gap-2">
           <div className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full border border-amber-500/30 text-amber-400 bg-amber-500/10">

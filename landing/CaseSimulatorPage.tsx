@@ -22,8 +22,9 @@ import {
 } from 'lucide-react';
 import { RamayanaChroniclePage } from './RamayanaChroniclePage';
 import { BlueStoneRcaComponent } from './BlueStoneRcaPage';
+import { WhichPmSpinnerPage } from './WhichPmSpinnerPage';
 
-export type SimulatorTab = 'ramayana-1' | 'ramayana-2' | 'ramayana-3' | 'causeway' | 'bluestone-rca';
+export type SimulatorTab = 'ramayana-1' | 'ramayana-2' | 'ramayana-3' | 'causeway' | 'bluestone-rca' | 'which-pm';
 
 interface RubricDimension {
   id: string;
@@ -677,20 +678,33 @@ function LeaderboardSection({ variant, finalEstimate, userCalculation, correctCo
 export function CaseSimulatorPage({ defaultTab }: { defaultTab?: SimulatorTab }) {
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const resolveTabFromParam = (t: string | null): SimulatorTab | null => {
+    if (t === 'ramayana-1' || t === 'drop-1' || t === '1') return 'ramayana-1';
+    if (t === 'ramayana-2' || t === 'drop-2' || t === '2') return 'ramayana-2';
+    if (t === 'ramayana-3' || t === 'drop-3' || t === '3') return 'ramayana-3';
+    if (t === 'causeway' || t === 'bridge' || t === 'ramsetu' || t === 'guesstimate') return 'causeway';
+    if (t === 'bluestone-rca' || t === 'bluestone' || t === 'rca') return 'bluestone-rca';
+    if (t === 'which-pm' || t === 'spinner' || t === 'whichpm') return 'which-pm';
+    return null;
+  };
+
   const [activeTab, setActiveTab] = useState<SimulatorTab>(() => {
     try {
-      const t = searchParams.get('tab') || searchParams.get('case');
-      if (t === 'ramayana-1' || t === 'drop-1' || t === '1') return 'ramayana-1';
-      if (t === 'ramayana-2' || t === 'drop-2' || t === '2') return 'ramayana-2';
-      if (t === 'ramayana-3' || t === 'drop-3' || t === '3') return 'ramayana-3';
-      if (t === 'causeway' || t === 'bridge' || t === 'ramsetu' || t === 'guesstimate') return 'causeway';
-      if (t === 'bluestone-rca' || t === 'bluestone' || t === 'rca') return 'bluestone-rca';
+      const resolved = resolveTabFromParam(searchParams.get('tab') || searchParams.get('case'));
+      if (resolved) return resolved;
       if (defaultTab) return defaultTab;
       return 'causeway';
     } catch {
       return defaultTab || 'causeway';
     }
   });
+
+  useEffect(() => {
+    const resolved = resolveTabFromParam(searchParams.get('tab') || searchParams.get('case'));
+    if (resolved && resolved !== activeTab) {
+      setActiveTab(resolved);
+    }
+  }, [searchParams]);
 
   const handleTabChange = (newTab: SimulatorTab) => {
     setActiveTab(newTab);
@@ -722,6 +736,7 @@ export function CaseSimulatorPage({ defaultTab }: { defaultTab?: SimulatorTab })
     { id: 'ramayana-1' as SimulatorTab, title: 'Ramayana Chronicle: Drop 1', subtitle: 'The Royal Dilemma at Dawn', icon: '🏹', badge: 'Drop 1' },
     { id: 'ramayana-2' as SimulatorTab, title: 'Ramayana Chronicle: Drop 2', subtitle: 'The Forest Path & Interviews', icon: '🏹', badge: 'Drop 2' },
     { id: 'ramayana-3' as SimulatorTab, title: 'Ramayana Chronicle: Drop 3', subtitle: 'Strategic Synthesis & Framework', icon: '🏹', badge: 'Drop 3' },
+    { id: 'which-pm' as SimulatorTab, title: 'Which PM Are You?', subtitle: 'Spin the wheel & find your PM tag', icon: '🎡', badge: 'Interactive' },
   ];
 
   const selectedCaseInfo = CASES_LIST.find(c => c.id === activeTab) || CASES_LIST[0];
@@ -804,7 +819,7 @@ export function CaseSimulatorPage({ defaultTab }: { defaultTab?: SimulatorTab })
   }, [partsB]);
 
   return (
-    <div className="min-h-screen bg-[#FDFCF7] text-[#141413] font-sans pb-24 selection:bg-[#FFF3A7]">
+    <div className={`min-h-screen bg-[#FDFCF7] text-[#141413] font-sans ${activeTab === 'which-pm' ? 'pb-0' : 'pb-24'} selection:bg-[#FFF3A7]`}>
       {/* ── Top Header / Navbar with Left-hand Top Case Selector Dropdown ── */}
       <header className="w-full bg-white border-b-[3px] border-[#141413] sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -838,7 +853,7 @@ export function CaseSimulatorPage({ defaultTab }: { defaultTab?: SimulatorTab })
                 <div className="absolute left-0 top-full mt-2 w-72 sm:w-80 bg-white border-2 sm:border-[2.5px] border-[#141413] rounded-2xl shadow-[4px_4px_0px_0px_#141413] p-2 z-50 animate-in fade-in duration-150">
                   <div className="px-3 py-1.5 text-[10px] font-mono font-black uppercase text-slate-400 border-b border-[#141413]/10 mb-1 flex items-center justify-between">
                     <span>Select Live Case</span>
-                    <span>5 Cases</span>
+                    <span>{CASES_LIST.length} Cases</span>
                   </div>
                   {CASES_LIST.map((c) => {
                     const isSelected = activeTab === c.id;
@@ -893,6 +908,10 @@ export function CaseSimulatorPage({ defaultTab }: { defaultTab?: SimulatorTab })
       </header>
 
       {/* ── Active Case Views ───────────────────────────────────────────── */}
+      {activeTab === 'which-pm' && (
+        <WhichPmSpinnerPage isEmbedded={true} />
+      )}
+
       {activeTab === 'bluestone-rca' && (
         <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
           <BlueStoneRcaComponent isEmbedded={true} />

@@ -31,3 +31,42 @@ body {
   color: #111111;
   overflow-x: clip;
 }
+
+/* Navbar Resources dropdown popover positioning (modern-web-guidance) */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+.resources-dropdown[popover] {
+  overflow: visible;
+}
+
+.resources-dropdown[popover]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  block-size: 0.5rem;
+}
+
+@supports (position-area: block-end) {
+  .resources-dropdown[popover] {
+    position: fixed;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    inset: auto;
+    height: auto;
+    margin: 0;
+    margin-block-start: 0.5rem;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .resources-dropdown[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
+}
