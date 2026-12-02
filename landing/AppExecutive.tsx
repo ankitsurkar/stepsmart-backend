@@ -217,23 +217,25 @@ export function AppExecutive() {
     <div className="min-h-screen bg-[#FDFCF7] text-[#141413] font-sans selection:bg-[#FFF3A7] selection:text-[#141413] font-medium">
       
       {/* 1. TOP ANNOUNCEMENT TICKER (Soft Neo-Brutalist Banner) */}
-      <aside aria-label="Announcement Banner" className="sticky top-0 z-50 w-full bg-[#FEF08A] border-b-2 border-[#141413] text-xs py-2 px-4 font-black">
-        <div className="container mx-auto max-w-7xl flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2 flex-wrap">
+      <aside aria-label="Announcement Banner" className="sticky top-0 z-50 w-full bg-[#FEF08A] border-b-2 border-[#141413] text-xs py-2.5 px-4 font-black">
+        <div className="container mx-auto max-w-7xl flex items-center justify-between flex-wrap lg:flex-nowrap gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <span className="bg-[#188ab2] text-white rounded-full border-2 border-[#141413] px-2.5 py-0.5 text-[10px] uppercase shadow-[1.5px_1.5px_0px_0px_#141413] inline-flex items-center gap-1.5 font-black shrink-0">
-              THE AI PM COHORT
+              EARLY ACCESS
             </span>
-            <span className="text-[#141413] font-black text-xs sm:text-sm">
-              Modules ₹7,000 each · The AI PM Cohort ₹30,000 · Starts 1st Jan 2027 · Capped at 15 Seats
+            <span className="text-[#141413] font-extrabold text-xs sm:text-sm leading-snug">
+              We&apos;re redesigning Stepsmart into a more personalised programme for professionals moving into product. Pricing and curriculum on this page are from our previous format.
             </span>
           </div>
-          <button
-            onClick={() => scrollToSection('pricing')}
-            className="bg-[#188ab2] hover:bg-[#0f6f8f] text-white rounded-full border-2 border-[#141413] px-4 py-1 text-xs uppercase font-black shadow-[2px_2px_0px_0px_#141413] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_#141413] active:translate-x-[2px] active:translate-y-[2px] transition-all cursor-pointer inline-flex items-center gap-1 shrink-0"
+          <a
+            href="https://docs.google.com/forms/d/e/1FAIpQLSeuZ_N4NaSQ8b_UisM3vr6BlJmn895_-GlLUalr35A5TzMeKg/viewform?usp=publish-editor"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-[#188ab2] hover:bg-[#0f6f8f] text-white rounded-full border-2 border-[#141413] px-4 py-1.5 text-xs uppercase font-black shadow-[2px_2px_0px_0px_#141413] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_#141413] active:translate-x-[2px] active:translate-y-[2px] transition-all cursor-pointer inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
           >
-            <span>See pricing</span>
+            <span>Request early access</span>
             <span>→</span>
-          </button>
+          </a>
         </div>
       </aside>
 
@@ -563,9 +565,14 @@ export function AppExecutive() {
             </div>
 
             {/* Subheading */}
-            <p className="text-base sm:text-lg md:text-xl text-[#141413]/85 mb-8 max-w-3xl mx-auto leading-relaxed font-medium">
-              You are an experienced professional who works around AI and wants to build with it. Your mandate for 12 weeks: <strong className="font-black text-[#141413]">pick one real problem from your own work</strong> and <strong className="font-black text-[#141413]">ship an AI product that solves it</strong>.
-            </p>
+            <div className="max-w-3xl mx-auto mb-8 space-y-2">
+              <p className="text-base sm:text-lg md:text-xl text-[#141413]/90 leading-relaxed font-semibold">
+                A personalized way of learning from mentors who have walked through the path.
+              </p>
+              <p className="text-xs sm:text-sm text-[#141413]/75 font-mono font-bold">
+                Pricing and curriculum on this page are from our previous format.
+              </p>
+            </div>
 
             {/* 3. High-Converting CTA Action Bar & Micro-Trust Badge */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-4">
