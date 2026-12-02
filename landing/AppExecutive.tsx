@@ -27,6 +27,9 @@ import { getStoredBatchConfig, type BatchConfig } from './batchConfig';
 import { startBrochureDownload, saveLeadToDemoDB } from './AppBrutalism';
 import { BlueStoneCaseDropCard } from './BlueStoneCaseDropCard';
 
+const EARLY_ACCESS_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSeuZ_N4NaSQ8b_UisM3vr6BlJmn895_-GlLUalr35A5TzMeKg/viewform?usp=publish-editor';
+
 export function AppExecutive() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
@@ -219,16 +222,11 @@ export function AppExecutive() {
       {/* 1. TOP ANNOUNCEMENT TICKER (Soft Neo-Brutalist Banner) */}
       <aside aria-label="Announcement Banner" className="sticky top-0 z-50 w-full bg-[#FEF08A] border-b-2 border-[#141413] text-xs py-2.5 px-4 font-black">
         <div className="container mx-auto max-w-7xl flex items-center justify-between flex-wrap lg:flex-nowrap gap-3">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="bg-[#188ab2] text-white rounded-full border-2 border-[#141413] px-2.5 py-0.5 text-[10px] uppercase shadow-[1.5px_1.5px_0px_0px_#141413] inline-flex items-center gap-1.5 font-black shrink-0">
-              EARLY ACCESS
-            </span>
-            <span className="text-[#141413] font-extrabold text-xs sm:text-sm leading-snug">
-              We&apos;re redesigning Stepsmart into a more personalised programme for professionals moving into product. Pricing and curriculum on this page are from our previous format.
-            </span>
-          </div>
+          <span className="text-[#141413] font-extrabold text-xs sm:text-sm leading-snug">
+            We&apos;re redesigning Stepsmart into a more personalised programme for professionals moving into product. Pricing and curriculum on this page are from our previous format.
+          </span>
           <a
-            href="https://docs.google.com/forms/d/e/1FAIpQLSeuZ_N4NaSQ8b_UisM3vr6BlJmn895_-GlLUalr35A5TzMeKg/viewform?usp=publish-editor"
+            href={EARLY_ACCESS_FORM_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="bg-[#188ab2] hover:bg-[#0f6f8f] text-white rounded-full border-2 border-[#141413] px-4 py-1.5 text-xs uppercase font-black shadow-[2px_2px_0px_0px_#141413] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_#141413] active:translate-x-[2px] active:translate-y-[2px] transition-all cursor-pointer inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
@@ -383,13 +381,15 @@ export function AppExecutive() {
             >
               Login
             </a>
-            <button
-              onClick={() => scrollToSection('pricing')}
+            <a
+              href={EARLY_ACCESS_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="px-6 py-2.5 rounded-full font-black border-2 border-[#141413] bg-[#188ab2] hover:bg-[#0f6f8f] text-white shadow-[2.5px_2.5px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all text-sm uppercase cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
             >
-              <span>Reserve Seat</span>
+              <span>Early access</span>
               <span>➜</span>
-            </button>
+            </a>
           </div>
 
           {/* Mobile Menu Trigger */}
@@ -482,12 +482,15 @@ export function AppExecutive() {
               </ul>
             </div>
             <div className="flex flex-col gap-3 pt-3">
-              <button
-                onClick={() => scrollToSection('pricing')}
-                className="w-full py-3.5 rounded-full border-2 border-[#141413] bg-[#188ab2] text-white font-black text-sm uppercase shadow-[3px_3px_0px_0px_#141413]"
+              <a
+                href={EARLY_ACCESS_FORM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsMenuOpen(false)}
+                className="w-full py-3.5 rounded-full border-2 border-[#141413] bg-[#188ab2] text-white text-center font-black text-sm uppercase shadow-[3px_3px_0px_0px_#141413] block"
               >
-                Reserve Seat ➜
-              </button>
+                Early access ➜
+              </a>
               <a
                 href="/learn"
                 onClick={() => setIsMenuOpen(false)}
@@ -576,23 +579,21 @@ export function AppExecutive() {
 
             {/* 3. High-Converting CTA Action Bar & Micro-Trust Badge */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-4">
-              <button
-                onClick={() => scrollToSection('system')}
+              <span
+                aria-disabled="true"
+                className="w-full sm:w-auto px-7 py-3.5 rounded-full font-black border-2 border-[#141413]/40 bg-slate-200 text-[#141413]/70 text-xs sm:text-sm uppercase cursor-not-allowed select-none inline-flex items-center justify-center gap-2"
+              >
+                <span>December cohort filled</span>
+              </span>
+              <a
+                href={EARLY_ACCESS_FORM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-full sm:w-auto px-7 py-3.5 rounded-full font-black border-2 border-[#141413] bg-[#188ab2] hover:bg-[#0f6f8f] text-white shadow-[4px_4px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[5px_5px_0px_0px_#141413] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_0px_#141413] transition-all text-xs sm:text-sm uppercase cursor-pointer inline-flex items-center justify-center gap-2"
               >
-                <span>Apply for 1st Jan 2027 Cohort</span>
+                <span>Request early access for next cohort</span>
                 <span>➜</span>
-              </button>
-              <button
-                onClick={() => {
-                  setBrochureFormStatus('idle');
-                  setIsBrochureModalOpen(true);
-                }}
-                className="w-full sm:w-auto px-6 py-3.5 rounded-full font-black border-2 border-[#141413] bg-white hover:bg-slate-50 text-[#141413] shadow-[3px_3px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all text-xs sm:text-sm uppercase cursor-pointer inline-flex items-center justify-center gap-2"
-              >
-                <Download className="w-4 h-4 text-[#141413]" />
-                <span>Download Brochure (PDF)</span>
-              </button>
+              </a>
             </div>
 
             {/* Micro-Trust Badge */}
@@ -609,8 +610,8 @@ export function AppExecutive() {
                 </div>
               </div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#141413] text-xs font-mono font-bold text-[#141413] shadow-[1.5px_1.5px_0px_0px_#141413]">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Cohort Starts 1st Jan 2027 · Strictly capped at 15 seats · Joining by conversation</span>
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                <span>December cohort filled · Strictly capped at 15 seats · Joining by conversation</span>
               </div>
             </div>
 
