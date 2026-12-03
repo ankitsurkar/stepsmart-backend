@@ -21,7 +21,8 @@ import {
   BookOpen,
   HelpCircle,
   Newspaper,
-  Briefcase
+  Briefcase,
+  ClipboardCheck
 } from 'lucide-react';
 import { getStoredBatchConfig, type BatchConfig } from './batchConfig';
 import { startBrochureDownload, saveLeadToDemoDB } from './AppBrutalism';
@@ -340,6 +341,24 @@ export function AppExecutive() {
                 </li>
                 <li>
                   <Link
+                    to="/resources?tab=case-studies"
+                    onClick={closeResourcesMenu}
+                    className="flex items-start gap-3 p-2.5 rounded-xl border border-transparent hover:bg-[#FEF08A] hover:border-[#141413] transition-all text-[#141413]"
+                  >
+                    <ClipboardCheck className="w-4 h-4 mt-0.5 shrink-0 text-[#188ab2]" aria-hidden="true" />
+                    <div>
+                      <div className="font-black text-xs uppercase tracking-wide flex items-center gap-1.5">
+                        <span>Solved Case Studies</span>
+                        <span className="bg-[#D1FAE5] text-[#065F46] text-[9px] font-black px-1.5 py-0.2 rounded-full border border-[#141413]">
+                          New
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-semibold text-[#141413]/70">Step-by-step RCA &amp; PM cases</div>
+                    </div>
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     to="/resources?tab=jobs"
                     onClick={closeResourcesMenu}
                     className="flex items-start gap-3 p-2.5 rounded-xl border border-transparent hover:bg-[#FEF08A] hover:border-[#141413] transition-all text-[#141413]"
@@ -457,6 +476,16 @@ export function AppExecutive() {
                   >
                     <HelpCircle className="w-4 h-4 text-[#188ab2]" aria-hidden="true" />
                     <span>Question Bank</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/resources?tab=case-studies"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center gap-2 py-1.5 text-sm font-extrabold text-[#141413] hover:text-[#188ab2]"
+                  >
+                    <ClipboardCheck className="w-4 h-4 text-[#188ab2]" aria-hidden="true" />
+                    <span>Solved Case Studies</span>
                   </Link>
                 </li>
                 <li>
@@ -2348,6 +2377,11 @@ export function AppExecutive() {
                 <li>
                   <Link to="/resources" className="hover:text-[#188ab2] transition-colors">
                     Resources &amp; Interview Guides
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/resources?tab=case-studies" className="hover:text-[#188ab2] transition-colors">
+                    Solved Case Studies 📋
                   </Link>
                 </li>
                 <li>

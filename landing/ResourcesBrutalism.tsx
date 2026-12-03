@@ -35,7 +35,8 @@ import {
   ChevronUp,
   SlidersHorizontal,
   Briefcase,
-  Calendar
+  Calendar,
+  ClipboardCheck
 } from 'lucide-react';
 import { Logo, Button, NavLink, AnnouncementBanner, saveLeadToDemoDB } from './AppBrutalism';
 import {
@@ -44,6 +45,12 @@ import {
   type WeeklyJobsFeed,
   type WeeklyJobCategory,
 } from './weeklyJobsData';
+import {
+  SOLVED_CASE_STUDIES,
+  SOLVED_CASE_CATEGORIES,
+  type SolvedCaseCategory,
+} from './solvedCaseStudiesData';
+import { SolvedCaseStudyView } from './SolvedCaseStudyView';
 
 export const WHATSAPP_COMMUNITY_URL = "https://chat.whatsapp.com/BwmKS1htgjW8Tkt9v4fMwD";
 
@@ -1289,20 +1296,33 @@ The process typically involves 4 structured rounds:
   }
 ];
 
-export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'questions' | 'jobs' } = {}) {
+export type ResourceTab = 'guides' | 'questions' | 'jobs' | 'case-studies';
+
+export function ResourcesBrutalism({ defaultTab }: { defaultTab?: ResourceTab } = {}) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { resourceId } = useParams();
   // Prefer the clean /resources/:id path; fall back to legacy /resources?id=<id> links.
-  const activeResourceId = resourceId || searchParams.get('id');
+  const rawResourceId = resourceId || searchParams.get('id');
+  const activeCaseId =
+    searchParams.get('case') ||
+    (rawResourceId && SOLVED_CASE_STUDIES.some((c) => c.id === rawResourceId) ? rawResourceId : null);
+  const activeCaseStudy = activeCaseId
+    ? SOLVED_CASE_STUDIES.find((c) => c.id === activeCaseId)
+    : undefined;
+  const activeResourceId = activeCaseStudy ? null : rawResourceId;
 
   const tabParam = searchParams.get('tab');
-  const initialTab: 'guides' | 'questions' | 'jobs' =
+  const initialTab: ResourceTab =
     defaultTab ||
-    (tabParam === 'questions'
+    (activeCaseStudy
+      ? 'case-studies'
+      : tabParam === 'questions'
       ? 'questions'
       : tabParam === 'jobs'
       ? 'jobs'
+      : tabParam === 'case-studies'
+      ? 'case-studies'
       : 'guides');
 
   const [resources, setResources] = useState<ResourceItem[]>(DEMO_RESOURCES);
@@ -1310,30 +1330,42 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
   const [weeklyJobsFeed, setWeeklyJobsFeed] = useState<WeeklyJobsFeed>(WEEKLY_JOBS_FALLBACK);
   const [selectedJobCategory, setSelectedJobCategory] = useState<'All Roles' | WeeklyJobCategory>('All Roles');
   const [jobSearchQuery, setJobSearchQuery] = useState<string>('');
+  const [selectedCaseCategory, setSelectedCaseCategory] = useState<'All Cases' | SolvedCaseCategory>('All Cases');
+  const [caseSearchQuery, setCaseSearchQuery] = useState<string>('');
   const [visibleQuestionCount, setVisibleQuestionCount] = useState<number>(60);
   const [selectedQuestionCategory, setSelectedQuestionCategory] = useState<string>('All Question Types');
-  const [activeResourceTab, setActiveResourceTab] = useState<'guides' | 'questions' | 'jobs'>(initialTab);
+  const [activeResourceTab, setActiveResourceTab] = useState<ResourceTab>(initialTab);
 
   useEffect(() => {
-    if (defaultTab) {
+    if (activeCaseStudy) {
+      setActiveResourceTab('case-studies');
+    } else if (defaultTab) {
       setActiveResourceTab(defaultTab);
     } else if (tabParam === 'questions') {
       setActiveResourceTab('questions');
     } else if (tabParam === 'jobs') {
       setActiveResourceTab('jobs');
+    } else if (tabParam === 'case-studies') {
+      setActiveResourceTab('case-studies');
     } else if (tabParam === 'guides') {
       setActiveResourceTab('guides');
     }
-  }, [defaultTab, tabParam]);
+  }, [defaultTab, tabParam, activeCaseStudy]);
 
-  const handleSelectResourceTab = (nextTab: 'guides' | 'questions' | 'jobs') => {
+  const handleSelectResourceTab = (nextTab: ResourceTab) => {
     setActiveResourceTab(nextTab);
     if (nextTab === 'guides') {
       setSelectedQuestionCategory('All Question Types');
     }
+    if (resourceId) {
+      navigate(`/resources?tab=${nextTab}`);
+      return;
+    }
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.set('tab', nextTab);
+      next.delete('case');
+      next.delete('id');
       return next;
     }, { replace: true });
   };
@@ -1577,8 +1609,54 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
       link.setAttribute('href', href);
     };
 
-    if (activeResource) {
-      // 1. Viewing an individual Guide
+    if (activeCaseStudy) {
+      // 1a. Viewing an individual Solved Case Study
+      const caseTitle = `${activeCaseStudy.title} — Solved Case Study | StepSmart`;
+      const caseDesc = activeCaseStudy.summary;
+      const caseUrl = `https://www.stepsmart.net/resources?tab=case-studies&case=${activeCaseStudy.id}`;
+
+      document.title = caseTitle;
+      setMeta('description', caseDesc);
+      setMeta('og:title', caseTitle);
+      setMeta('og:description', caseDesc);
+      setMeta('og:url', caseUrl);
+      setMeta('og:type', 'article');
+      setMeta('twitter:title', caseTitle);
+      setMeta('twitter:description', caseDesc);
+      setMeta('twitter:url', caseUrl);
+      setCanonical(caseUrl);
+
+      const schemaData = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Article',
+            '@id': `${caseUrl}#article`,
+            'headline': activeCaseStudy.title,
+            'description': caseDesc,
+            'url': caseUrl,
+            'articleSection': activeCaseStudy.category,
+          },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${caseUrl}#breadcrumb`,
+            'itemListElement': [
+              { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://www.stepsmart.net' },
+              { '@type': 'ListItem', 'position': 2, 'name': 'Resources', 'item': 'https://www.stepsmart.net/resources' },
+              { '@type': 'ListItem', 'position': 3, 'name': 'Solved Case Studies', 'item': 'https://www.stepsmart.net/resources?tab=case-studies' },
+              { '@type': 'ListItem', 'position': 4, 'name': activeCaseStudy.title, 'item': caseUrl },
+            ],
+          },
+        ],
+      };
+
+      const script = document.createElement('script');
+      script.id = 'stepsmart-dynamic-schema';
+      script.type = 'application/ld+json';
+      script.text = JSON.stringify(schemaData);
+      document.head.appendChild(script);
+    } else if (activeResource) {
+      // 1b. Viewing an individual Guide
       const guideTitle = activeResource.title.includes('StepSmart') 
         ? activeResource.title 
         : `${activeResource.title} | StepSmart PM Guide`;
@@ -1732,6 +1810,50 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
       script.type = 'application/ld+json';
       script.text = JSON.stringify(schemaData);
       document.head.appendChild(script);
+    } else if (activeResourceTab === 'case-studies') {
+      // 3b. Viewing Solved Case Studies
+      const cTitle = 'Solved PM Case Studies — Product RCA, Strategy & Metrics Walkthroughs | StepSmart';
+      const cDesc = 'Step-by-step solved Product Management case studies with interviewer-candidate dialogues, metric trees, experiments, and reusable frameworks.';
+      const cUrl = 'https://www.stepsmart.net/resources?tab=case-studies';
+
+      document.title = cTitle;
+      setMeta('description', cDesc);
+      setMeta('og:title', cTitle);
+      setMeta('og:description', cDesc);
+      setMeta('og:url', cUrl);
+      setMeta('og:type', 'website');
+      setMeta('twitter:title', cTitle);
+      setMeta('twitter:description', cDesc);
+      setMeta('twitter:url', cUrl);
+      setCanonical(cUrl);
+
+      const schemaData = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            '@id': `${cUrl}#collection`,
+            'name': 'Solved PM Case Studies',
+            'description': cDesc,
+            'url': cUrl,
+          },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${cUrl}#breadcrumb`,
+            'itemListElement': [
+              { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://www.stepsmart.net' },
+              { '@type': 'ListItem', 'position': 2, 'name': 'Resources', 'item': 'https://www.stepsmart.net/resources' },
+              { '@type': 'ListItem', 'position': 3, 'name': 'Solved Case Studies', 'item': cUrl },
+            ],
+          },
+        ],
+      };
+
+      const script = document.createElement('script');
+      script.id = 'stepsmart-dynamic-schema';
+      script.type = 'application/ld+json';
+      script.text = JSON.stringify(schemaData);
+      document.head.appendChild(script);
     } else if (activeResourceTab === 'jobs') {
       // 3. Viewing the Weekly PM Job Listings
       const jTitle = 'PM Job Listings — Weekly Curated Product Manager & AI PM Roles | StepSmart';
@@ -1861,7 +1983,7 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
       const existing = document.getElementById('stepsmart-dynamic-schema');
       if (existing) existing.remove();
     };
-  }, [activeResource, activeResourceTab, questions, resources]);
+  }, [activeResource, activeCaseStudy, activeResourceTab, questions, resources]);
 
   const handleOpenResource = (id: string) => {
     navigate(`/resources/${id}`);
@@ -1870,6 +1992,21 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
 
   const handleCloseResource = () => {
     navigate('/resources');
+  };
+
+  const handleOpenCaseStudy = (id: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('tab', 'case-studies');
+      next.set('case', id);
+      return next;
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCloseCaseStudy = () => {
+    navigate('/resources?tab=case-studies');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleUploadSubmit = (e: React.FormEvent) => {
@@ -2270,8 +2407,18 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
         )}
       </div>
 
-      {/* Resource Detail View */}
-      {activeResource ? (
+      {/* Solved Case Study Detail View */}
+      {activeCaseStudy ? (
+        <SolvedCaseStudyView
+          caseStudy={activeCaseStudy}
+          onBack={handleCloseCaseStudy}
+          onApplyClick={() => {
+            setApplyStatus('idle');
+            setApplyValidationError('');
+            setShowApplyModal(true);
+          }}
+        />
+      ) : activeResource ? (
         <article className="pt-28 sm:pt-36 pb-12 sm:pb-20 bg-[#FFFFFF]" itemScope itemType="https://schema.org/TechArticle">
           <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
             {/* Breadcrumb */}
@@ -2422,6 +2569,11 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
                   <span>{weeklyJobsFeed.updateCadence} · {weeklyJobsFeed.weekLabel}</span>
                 </div>
               )}
+              {activeResourceTab === 'case-studies' && (
+                <div className="inline-block bg-[#FFF3A7] border-[3px] border-[#111111] px-4 sm:px-6 py-1.5 sm:py-2 font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] select-none mb-4 sm:mb-6 rotate-[-1deg]">
+                  PM-X Solved Case Library
+                </div>
+              )}
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-4 sm:mb-6 text-[#111111] leading-tight">
                 {activeResourceTab === 'questions' ? (
                   <span className="inline-block bg-[#FFF3A7] border-[3px] border-[#111111] px-3 sm:px-4 py-0.5 rotate-[1.5deg] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
@@ -2432,6 +2584,13 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
                     PM Job{' '}
                     <span className="inline-block bg-[#FFF3A7] border-[3px] border-[#111111] px-3 sm:px-4 py-0.5 rotate-[1.5deg] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
                       Listings
+                    </span>
+                  </>
+                ) : activeResourceTab === 'case-studies' ? (
+                  <>
+                    Solved{' '}
+                    <span className="inline-block bg-[#FFF3A7] border-[3px] border-[#111111] px-3 sm:px-4 py-0.5 rotate-[1.5deg] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
+                      Case Studies
                     </span>
                   </>
                 ) : (
@@ -2448,6 +2607,8 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
                   ? 'Real interview questions asked at Flipkart, Zomato, Google, Uber, Notion & leading tech companies.'
                   : activeResourceTab === 'jobs'
                   ? 'Weekly curated Product Management, APM, Core PM, AI PM & Senior PM openings across top companies — refreshed every week.'
+                  : activeResourceTab === 'case-studies'
+                  ? 'End-to-end solved PM interview case studies — complete with interviewer prompts, candidate reasoning, metric trees, experiments, and reusable frameworks.'
                   : 'Company-by-company Product Manager (PM) and Associate Product Manager (APM) interview guides covering interview loops, core competencies, case studies, and preparation strategies.'}
               </p>
 
@@ -2468,12 +2629,13 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
             <div className="container mx-auto px-4 sm:px-6 max-w-7xl">
               <div className="w-full space-y-6 text-left">
 
-                {/* View Switcher Tabs: Guides vs Questions vs Job Listings */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 border-b-2 border-[#111111]/10 pb-4">
+                {/* View Switcher Tabs: Guides vs Questions vs Solved Case Studies vs Job Listings */}
+                <nav aria-label="Resources sections" className="flex items-center gap-3 overflow-x-auto border-b-2 border-[#111111]/10 pb-4">
                   <button
                     type="button"
+                    aria-pressed={activeResourceTab === 'guides'}
                     onClick={() => handleSelectResourceTab('guides')}
-                    className={`w-full sm:w-auto flex-1 justify-center px-4 sm:px-6 py-3 font-black text-xs md:text-sm uppercase border-[3px] border-[#111111] transition-all flex items-center gap-2 select-none cursor-pointer ${
+                    className={`resources-tab-btn flex-none lg:flex-1 justify-center px-4 sm:px-5 py-3 font-black text-xs md:text-sm uppercase border-[3px] border-[#111111] transition-all flex items-center gap-2 select-none cursor-pointer whitespace-nowrap ${
                       activeResourceTab === 'guides' 
                         ? 'bg-[#188ab2] text-white shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]' 
                         : 'bg-white text-[#111111] hover:bg-[#FFF3A7] shadow-[2px_2px_0px_0px_rgba(17,17,17,1)]'
@@ -2490,8 +2652,9 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
 
                   <button
                     type="button"
+                    aria-pressed={activeResourceTab === 'questions'}
                     onClick={() => handleSelectResourceTab('questions')}
-                    className={`w-full sm:w-auto flex-1 justify-center px-4 sm:px-6 py-3 font-black text-xs md:text-sm uppercase border-[3px] border-[#111111] transition-all flex items-center gap-2 select-none cursor-pointer ${
+                    className={`resources-tab-btn flex-none lg:flex-1 justify-center px-4 sm:px-5 py-3 font-black text-xs md:text-sm uppercase border-[3px] border-[#111111] transition-all flex items-center gap-2 select-none cursor-pointer whitespace-nowrap ${
                       activeResourceTab === 'questions' 
                         ? 'bg-[#188ab2] text-white shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]' 
                         : 'bg-white text-[#111111] hover:bg-[#FFF3A7] shadow-[2px_2px_0px_0px_rgba(17,17,17,1)]'
@@ -2508,8 +2671,28 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
 
                   <button
                     type="button"
+                    aria-pressed={activeResourceTab === 'case-studies'}
+                    onClick={() => handleSelectResourceTab('case-studies')}
+                    className={`resources-tab-btn flex-none lg:flex-1 justify-center px-4 sm:px-5 py-3 font-black text-xs md:text-sm uppercase border-[3px] border-[#111111] transition-all flex items-center gap-2 select-none cursor-pointer whitespace-nowrap ${
+                      activeResourceTab === 'case-studies' 
+                        ? 'bg-[#188ab2] text-white shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]' 
+                        : 'bg-white text-[#111111] hover:bg-[#FFF3A7] shadow-[2px_2px_0px_0px_rgba(17,17,17,1)]'
+                    }`}
+                  >
+                    <ClipboardCheck className="h-4 w-4 shrink-0" />
+                    <span>Solved Case Studies</span>
+                    <span className={`text-[10px] px-2 py-0.5 font-extrabold rounded-full border border-[#111111] ${
+                      activeResourceTab === 'case-studies' ? 'bg-[#FFF3A7] text-[#111111]' : 'bg-[#D1FAE5] text-[#065F46]'
+                    }`}>
+                      {SOLVED_CASE_STUDIES.length} Solved
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed={activeResourceTab === 'jobs'}
                     onClick={() => handleSelectResourceTab('jobs')}
-                    className={`w-full sm:w-auto flex-1 justify-center px-4 sm:px-6 py-3 font-black text-xs md:text-sm uppercase border-[3px] border-[#111111] transition-all flex items-center gap-2 select-none cursor-pointer ${
+                    className={`resources-tab-btn flex-none lg:flex-1 justify-center px-4 sm:px-5 py-3 font-black text-xs md:text-sm uppercase border-[3px] border-[#111111] transition-all flex items-center gap-2 select-none cursor-pointer whitespace-nowrap ${
                       activeResourceTab === 'jobs' 
                         ? 'bg-[#188ab2] text-white shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]' 
                         : 'bg-white text-[#111111] hover:bg-[#FFF3A7] shadow-[2px_2px_0px_0px_rgba(17,17,17,1)]'
@@ -2523,7 +2706,7 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
                       {weeklyJobsFeed.jobs.length} Weekly
                     </span>
                   </button>
-                </div>
+                </nav>
 
                 {activeResourceTab === 'questions' ? (
                   /* QUESTION BANK VIEW */
@@ -2692,6 +2875,197 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: 'guides' | 'qu
                             </div>
                           )}
                         </>
+                      );
+                    })()}
+                  </div>
+                ) : activeResourceTab === 'case-studies' ? (
+                  /* SOLVED CASE STUDIES VIEW */
+                  <div className="space-y-6">
+                    {/* Intro Banner */}
+                    <div className="bg-[#FFFDF5] border-[3px] border-[#111111] p-5 sm:p-6 shadow-[6px_6px_0px_0px_rgba(17,17,17,1)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                          <span className="inline-flex items-center gap-1.5 bg-[#FFF3A7] text-[#111111] border-2 border-[#111111] px-2.5 py-0.5 text-[11px] font-black uppercase shadow-[1.5px_1.5px_0px_0px_rgba(17,17,17,1)]">
+                            <ClipboardCheck className="h-3.5 w-3.5" />
+                            <span>PM-X Solved Case Studies</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 bg-[#D1FAE5] text-[#065F46] border-2 border-[#111111] px-2.5 py-0.5 text-[11px] font-black uppercase">
+                            <span>Interview-Ready Walkthroughs</span>
+                          </span>
+                        </div>
+                        <h2 className="text-xl sm:text-2xl font-black text-[#111111]">
+                          Step-by-Step Solved PM Interview Cases
+                        </h2>
+                        <p className="text-xs sm:text-sm font-bold text-slate-600 mt-1">
+                          Study complete interviewer-candidate dialogues, metric decompositions, experiment designs, and executive pitches.
+                        </p>
+                      </div>
+                      <div className="bg-[#0f6f8f] text-white border-[3px] border-[#111111] px-4 py-2.5 text-center shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] shrink-0">
+                        <div className="text-2xl font-black leading-none">{SOLVED_CASE_STUDIES.length}</div>
+                        <div className="text-[10px] font-black uppercase tracking-wider mt-1">Solved Cases</div>
+                      </div>
+                    </div>
+
+                    {/* Category Filter Pills */}
+                    <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+                      {SOLVED_CASE_CATEGORIES.map((caseCat) => {
+                        const count =
+                          caseCat === 'All Cases'
+                            ? SOLVED_CASE_STUDIES.length
+                            : SOLVED_CASE_STUDIES.filter((c) => c.category === caseCat).length;
+                        return (
+                          <button
+                            key={caseCat}
+                            type="button"
+                            onClick={() => setSelectedCaseCategory(caseCat)}
+                            className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-[#111111] transition-all select-none cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
+                              selectedCaseCategory === caseCat
+                                ? 'bg-[#188ab2] text-white shadow-[2px_2px_0px_0px_rgba(17,17,17,1)]'
+                                : 'bg-white text-[#111111] hover:bg-[#FFF3A7] shadow-[1px_1px_0px_0px_rgba(17,17,17,1)]'
+                            }`}
+                          >
+                            <span>{caseCat}</span>
+                            <span
+                              className={`text-[10px] px-1.5 py-0.2 rounded-full border border-[#111111] ${
+                                selectedCaseCategory === caseCat
+                                  ? 'bg-[#FFF3A7] text-[#111111]'
+                                  : 'bg-slate-100 text-slate-700'
+                              }`}
+                            >
+                              {count}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Search Bar for Solved Case Studies */}
+                    <div className="relative w-full">
+                      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <Search className="h-5 w-5 text-slate-400" />
+                      </div>
+                      <input
+                        type="text"
+                        aria-label="Search solved case studies"
+                        value={caseSearchQuery}
+                        onChange={(e) => setCaseSearchQuery(e.target.value)}
+                        placeholder="Search solved case studies by company, framework, or topic (e.g. BlueStone, Product RCA, Gross Profit)..."
+                        className="w-full pl-12 pr-10 py-3.5 bg-white border-[3px] border-[#111111] font-bold text-sm text-[#111111] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] outline-none focus:bg-[#FFF3A7]/10 transition-all placeholder:text-slate-400"
+                      />
+                      {caseSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setCaseSearchQuery('')}
+                          aria-label="Clear solved case search"
+                          className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-[#111111] cursor-pointer"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+
+                    {(() => {
+                      const filteredCases = SOLVED_CASE_STUDIES.filter((cs) => {
+                        const matchesCat =
+                          selectedCaseCategory === 'All Cases' || cs.category === selectedCaseCategory;
+                        if (!matchesCat) return false;
+                        if (!caseSearchQuery.trim()) return true;
+                        const q = caseSearchQuery.toLowerCase();
+                        return (
+                          cs.title.toLowerCase().includes(q) ||
+                          cs.company.toLowerCase().includes(q) ||
+                          cs.industry.toLowerCase().includes(q) ||
+                          cs.category.toLowerCase().includes(q) ||
+                          cs.subtitle.toLowerCase().includes(q) ||
+                          cs.summary.toLowerCase().includes(q)
+                        );
+                      });
+
+                      return filteredCases.length === 0 ? (
+                        <div className="bg-white border-[3px] border-[#111111] p-10 text-center shadow-[6px_6px_0px_0px_rgba(17,17,17,1)]">
+                          <p className="font-black text-lg text-[#111111] mb-2">No matching solved case studies found</p>
+                          <p className="text-sm font-bold text-slate-600 mb-4">
+                            Try clearing your search or selecting &ldquo;All Cases&rdquo;.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCaseSearchQuery('');
+                              setSelectedCaseCategory('All Cases');
+                            }}
+                            className="px-4 py-2 bg-[#FFF3A7] border-2 border-[#111111] font-black text-xs uppercase shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] cursor-pointer"
+                          >
+                            Reset Filters
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                          {filteredCases.map((cs) => (
+                            <div
+                              key={cs.id}
+                              onClick={() => handleOpenCaseStudy(cs.id)}
+                              className="bg-white border-[3px] border-[#111111] p-6 shadow-[6px_6px_0px_0px_rgba(17,17,17,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_0px_rgba(17,17,17,1)] transition-all flex flex-col justify-between cursor-pointer select-none group min-h-[290px]"
+                            >
+                              <div>
+                                <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                                  <span className="bg-[#D1FAE5] text-[#065F46] border-2 border-[#111111] px-2.5 py-0.5 font-extrabold text-[11px] uppercase shadow-[1.5px_1.5px_0px_0px_rgba(17,17,17,1)]">
+                                    {cs.category}
+                                  </span>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="bg-[#FFF3A7] text-[#111111] border border-[#111111] px-2 py-0.5 font-black text-[10px] uppercase">
+                                      {cs.stagesCount} Stages
+                                    </span>
+                                    <span className="bg-slate-100 text-slate-700 border border-slate-300 px-2 py-0.5 font-extrabold text-[10px]">
+                                      {cs.readTime}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div className="text-xs font-extrabold uppercase tracking-wider text-[#0f6f8f] mb-1">
+                                  {cs.company} · {cs.industry}
+                                </div>
+
+                                <h3 className="text-lg font-black text-[#111111] mb-2 leading-snug group-hover:text-[#0f6f8f] transition-colors">
+                                  {cs.title}
+                                </h3>
+
+                                <p className="text-xs font-extrabold text-[#111111] bg-[#FFF3A7]/40 border-l-4 border-[#111111] pl-2.5 py-1.5 mb-3">
+                                  {cs.subtitle}
+                                </p>
+
+                                <p className="text-xs font-semibold text-slate-600 leading-relaxed mb-4">
+                                  {cs.summary}
+                                </p>
+
+                                <div className="space-y-1.5 mb-4 pt-2 border-t border-slate-100">
+                                  {cs.highlights.map((item, idx) => (
+                                    <div key={idx} className="flex items-start gap-1.5 text-[11px] font-bold text-slate-600">
+                                      <span className="text-[#0f6f8f] font-black">›</span>
+                                      <span>{item}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between gap-2 pt-3 border-t-2 border-slate-100 mt-auto">
+                                <span className="bg-[#E0F2FE] text-[#0369A1] border border-[#111111] px-2 py-0.5 font-extrabold text-[10px] uppercase">
+                                  Solved Case
+                                </span>
+
+                                <button
+                                  type="button"
+                                  onClick={(e: React.MouseEvent) => {
+                                    e.stopPropagation();
+                                    handleOpenCaseStudy(cs.id);
+                                  }}
+                                  className="bg-[#0f6f8f] hover:bg-[#188ab2] text-white border-2 border-[#111111] px-3.5 py-1.5 text-xs font-black uppercase shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] transition-all cursor-pointer"
+                                >
+                                  Read Solved Case ➜
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       );
                     })()}
                   </div>

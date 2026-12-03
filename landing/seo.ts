@@ -133,6 +133,18 @@ const STATIC_SEO: Record<string, Omit<SeoData, 'canonical'>> = {
       'Weekly curated Product Management, APM, Senior PM & AI PM job openings across top companies, updated every week.',
     ogType: 'website',
   },
+  '/case-studies': {
+    title: 'Solved PM Case Studies — Product RCA & Strategy Walkthroughs | StepSmart',
+    description:
+      'End-to-end solved Product Management case studies with interviewer-candidate dialogues, metric trees, experiments, and reusable frameworks.',
+    ogType: 'website',
+  },
+  '/solved-case-studies': {
+    title: 'Solved PM Case Studies — Product RCA & Strategy Walkthroughs | StepSmart',
+    description:
+      'End-to-end solved Product Management case studies with interviewer-candidate dialogues, metric trees, experiments, and reusable frameworks.',
+    ogType: 'website',
+  },
   '/gym': {
     title: 'PM Gym — Daily Product Management Interview Practice & Challenge | StepSmart',
     description:
@@ -183,6 +195,29 @@ export function getSeoForLocation(pathname: string, search: string): SeoData {
         description:
           'Browse and practice 2,200+ real Product Management interview questions asked at Flipkart, Zomato, Google, Uber, Notion & leading tech companies. Filter by metrics, strategy, design & RCA.',
         canonical: `${SITE_ORIGIN}/resources?tab=questions`,
+        ogImage: DEFAULT_OG_IMAGE,
+        ogType: 'website',
+      };
+    }
+
+    // Solved Case Studies tab & detail SEO
+    if (params.get('tab') === 'case-studies' || guideId === 'bluestone-product-rca') {
+      const caseId = params.get('case') || (guideId === 'bluestone-product-rca' ? guideId : '');
+      if (caseId === 'bluestone-product-rca') {
+        return {
+          title: 'BlueStone: Product RCA — Solved PM Case Study | StepSmart',
+          description:
+            'BlueStone revenue grew 5% while gross profit fell 15%. Walk through all 11 PM interview stages: metric tree, funnel analysis, product mix, experiments, and 5-minute leadership pitch.',
+          canonical: `${SITE_ORIGIN}/resources?tab=case-studies&case=bluestone-product-rca`,
+          ogImage: DEFAULT_OG_IMAGE,
+          ogType: 'article',
+        };
+      }
+      return {
+        title: 'Solved PM Case Studies — Product RCA & Strategy Walkthroughs | StepSmart',
+        description:
+          'End-to-end solved Product Management case studies with interviewer-candidate dialogues, metric trees, experiments, and reusable frameworks.',
+        canonical: `${SITE_ORIGIN}/resources?tab=case-studies`,
         ogImage: DEFAULT_OG_IMAGE,
         ogType: 'website',
       };
