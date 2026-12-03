@@ -541,7 +541,7 @@ export function getTodayGymDay() {
     const startDate = new Date(Date.UTC(2026, 10, 25)); // Nov 25, 2026 (Month is 0-indexed: 10 = Nov)
     const diffDays = Math.floor((currentDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
     if (diffDays < 1) return 1;
-    if (diffDays > 10) return 10;
+    if (diffDays > 12) return 12;
     return diffDays;
   } catch (err) {
     return 2;
@@ -768,29 +768,29 @@ export const INITIAL_GYM_CHALLENGES = [
     date: '2026-12-03',
     weekday: 'Thursday',
     weekdayHi: 'गुरुवार',
-    caseStudyTitle: "Q2 · Text answer · Tokens & Numbers",
-    caseStudyTitleHi: "Q2 · Text answer · Tokens और नंबर",
-    challenge: "क्या पास-पास Token IDs (101, 102) का मतलब है कि शब्द एक जैसे हैं? Model रिश्ते कैसे पकड़ता है?",
-    challengeHi: "क्या पास-पास Token IDs (101, 102) का मतलब है कि शब्द एक जैसे हैं? Model रिश्ते कैसे पकड़ता है?",
-    questionPrompt: "Suppose a tokenizer gives these example IDs:\n\nApple = 101 · Banana = 102 · Car = 245\n\nYour friend says: \"101 and 102 are next to each other, so the model will understand that Apple and Banana are similar.\"\n\nIs your friend right? Write your reason in 2–3 lines, and explain how the model captures relationships.",
-    questionPromptHi: "मान लीजिए किसी tokenizer ने ये उदाहरण IDs दिए:\n\nApple = 101 · Banana = 102 · Car = 245\n\nआपके दोस्त ने कहा: \"101 और 102 पास-पास हैं, इसलिए model समझ जाएगा कि Apple और Banana एक जैसे हैं।\"\n\nक्या वह सही है? 2–3 line में अपना कारण लिखिए। साथ में बताइए कि model रिश्ते कैसे पकड़ता है।",
-    newExperience: "AI Systems · Reasoning",
-    newExperienceHi: "AI सिस्टम · तर्क समझना",
-    category: "Tokens & Embeddings",
-    categoryHi: "Tokens और नंबर",
+    caseStudyTitle: "Module 2 · Day 1 — Plan something useful: Create a 7-day balcony gardening plan",
+    caseStudyTitleHi: "मॉड्यूल 2 · दिन 1 — उपयोगी योजना: 7-दिन का बालकनी गार्डनिंग प्लान बनाएँ",
+    challenge: "Write a prompt asking AI to create a 7-day beginner-friendly balcony gardening plan, then try it in ChatGPT.",
+    challengeHi: "AI से शुरुआती स्तर का 7-दिन का बालकनी गार्डनिंग प्लान बनवाने के लिए एक स्पष्ट प्रॉम्प्ट लिखें और ChatGPT में आज़माएँ।",
+    questionPrompt: "Imagine you want to start a small garden on your balcony, but you don't know where to begin.\nYou want AI to help you create a practical plan.\n\nYour task:\nWrite a prompt asking AI to create a 7-day beginner-friendly gardening plan.\n\nThink about:\n• How much space you have.\n• How much time you can spend daily.\n• Whether you have access to sunlight.\n• What basic materials you already have.\n• How you want the plan to be presented.\n\nYou don't need to include every detail. Decide what information AI actually needs.\n\nTry it in ChatGPT, then paste your prompt (and what you noticed) below!",
+    questionPromptHi: "मान लीजिए आप अपनी बालकनी में एक छोटा-सा बगीचा (garden) शुरू करना चाहते हैं, लेकिन समझ नहीं आ रहा कहाँ से शुरुआत करें।\nआप चाहते हैं कि AI आपको एक प्रैक्टिकल प्लान बनाने में मदद करे।\n\nआपका काम (Your task):\nAI से 7-दिन का beginner-friendly गार्डनिंग प्लान बनाने के लिए एक प्रॉम्प्ट लिखें।\n\nइन बातों पर सोचें:\n• आपके पास कितनी जगह (space) है।\n• आप रोज़ाना कितना समय दे सकते हैं।\n• क्या बालकनी में धूप आती है।\n• आपके पास पहले से कौन-सी बेसिक चीज़ें हैं।\n• आप प्लान किस रूप (format) में देखना चाहते हैं।\n\nहर छोटी बात डालना ज़रूरी नहीं — तय करें कि AI को असल में कौन-सी जानकारी चाहिए।\n\nइसे ChatGPT में आज़माएँ, और अपना लिखा प्रॉम्प्ट (तथा अनुभव) नीचे सबमिट करें!",
+    newExperience: "Module 2 · Planning",
+    newExperienceHi: "मॉड्यूल 2 · योजना बनाना",
+    category: "Daily Prompting Practice",
+    categoryHi: "दैनिक प्रॉम्प्टिंग अभ्यास",
     type: 'text',
     rubricPoints: [
-      "Your friend is not right. Token ID is just a label / identifier.",
-      "Nearby IDs carry no semantic meaning.",
-      "The model captures relationships through embeddings (learned number patterns) formed during training."
+      "Is the plan practical for your situation?",
+      "Did AI consider your limitations (space, daily time, sunlight, materials)?",
+      "Is the plan easy to follow in your requested format?"
     ],
     rubricPointsHi: [
-      "दोस्त सही नहीं है। Token ID सिर्फ़ एक पहचान या नाम-पट्टी है।",
-      "ID के पास-पास होने का कोई मतलब नहीं होता।",
-      "Model रिश्ते embeddings (सीखे हुए नंबरों के रूप) से पकड़ता है, जो training के दौरान बनते हैं।"
+      "क्या यह प्लान आपकी परिस्थिति के हिसाब से प्रैक्टिकल है?",
+      "क्या AI ने आपकी सीमाओं (जगह, समय, धूप, सामग्री) का ध्यान रखा?",
+      "क्या प्लान को समझना और फॉलो करना आसान है?"
     ],
-    feedback: "ID tells 'which token this is'. Embedding tells 'how it relates to other tokens'. They are not the same thing.",
-    feedbackHi: "Feedback: ID बताता है \"यह कौन-सा token है\"। Embedding बताता है \"यह दूसरे tokens के साथ कैसे जुड़ा है\"। दोनों एक चीज़ नहीं हैं।",
+    feedback: "Great planning prompts don't dump every detail — they give AI the real constraints (space, sunlight, daily time, format) so the 7-day plan fits your life.",
+    feedbackHi: "अच्छे प्लानिंग प्रॉम्प्ट में हर छोटी बात भरने की ज़रूरत नहीं होती — AI को सही सीमाएँ (जगह, धूप, रोज़ का समय और फॉर्मेट) देने से 7-दिन का प्लान बिल्कुल आपके काम का बनता है।",
     completed: false
   },
   {
@@ -798,29 +798,93 @@ export const INITIAL_GYM_CHALLENGES = [
     date: '2026-12-04',
     weekday: 'Friday',
     weekdayHi: 'शुक्रवार',
-    caseStudyTitle: "Q3 · Text answer · Context window",
-    caseStudyTitleHi: "Q3 · Text answer · Context window",
-    challenge: "8,000 tokens की demo window में 7,200 tokens हो चुके हैं और 1,500 tokens की report चाहिए — क्या दिक्कत आएगी और 2 समाधान लिखें।",
-    challengeHi: "8,000 tokens की demo window में 7,200 tokens हो चुके हैं और 1,500 tokens की report चाहिए — क्या दिक्कत आएगी और 2 समाधान लिखें।",
-    questionPrompt: "In this demo, a model's context window is 8,000 tokens. Your chat so far plus your new prompt total 7,200 tokens, and you want it to write a detailed 1,500-token report.\n\n(a) What problem will occur? Show your math.\n(b) Write 2 ways to solve this.",
-    questionPromptHi: "एक demo model की window 8,000 tokens की है। अब तक की chat और आपका नया prompt मिलाकर 7,200 tokens हो चुके हैं। आप उससे 1,500 tokens की विस्तृत report लिखवाना चाहते हैं।\n\n(क) क्या दिक्कत आएगी? हिसाब के साथ बताइए।\n(ख) इसे सुलझाने के 2 तरीके लिखिए।",
-    newExperience: "AI Systems · Problem Solving",
-    newExperienceHi: "AI सिस्टम · समस्या सुलझाना",
-    category: "Context Window",
-    categoryHi: "Context window",
+    caseStudyTitle: "Module 2 · Day 2 — Explain something to someone: Why the moon changes its shape",
+    caseStudyTitleHi: "मॉड्यूल 2 · दिन 2 — सरल समझ: बच्चे को समझाएँ कि चाँद का आकार क्यों बदलता है",
+    challenge: "Write a prompt asking AI to explain why the moon looks different every night to a child, then try it in ChatGPT.",
+    challengeHi: "बच्चे को यह समझाने के लिए AI को प्रॉम्प्ट लिखें कि चाँद हर रात अलग क्यों दिखता है, और ChatGPT में आज़माएँ।",
+    questionPrompt: "Imagine a child in your family asks you:\n\"Why does the moon look different every night?\"\n\nYou want AI to help you explain this in a way the child can understand.\n\nYour task:\nWrite a prompt asking AI to explain why the moon appears to change shape.\n\nThink about:\n• Who will listen to the explanation?\n• What age or knowledge level should AI assume?\n• Should it use simple language?\n• Would an everyday example or analogy help?\n• Should the explanation include a small activity or demonstration?\n\nTry it in ChatGPT, then paste your prompt (and your check) below!",
+    questionPromptHi: "मान लीजिए आपके परिवार का कोई बच्चा आपसे पूछता है:\n\"चाँद हर रात अलग-अलग आकार का क्यों दिखता है?\"\n\nआप चाहते हैं कि AI इसे ऐसे तरीके से समझाए जो बच्चे को आसानी से समझ आ जाए।\n\nआपका काम (Your task):\nAI से यह समझाने के लिए प्रॉम्प्ट लिखें कि चाँद का आकार बदलता हुआ क्यों दिखता है।\n\nइन बातों पर सोचें:\n• यह जवाब कौन सुनेगा?\n• AI को किस उम्र या स्तर को ध्यान में रखना चाहिए?\n• क्या भाषा बिल्कुल सरल होनी चाहिए?\n• क्या कोई रोज़मर्रा का उदाहरण (analogy) मदद करेगा?\n• क्या इसमें कोई छोटा-सा प्रयोग या गतिविधि (activity) शामिल करनी चाहिए?\n\nइसे ChatGPT में आज़माएँ, और अपना लिखा प्रॉम्प्ट (तथा अनुभव) नीचे लिखें!",
+    newExperience: "Module 2 · Explaining",
+    newExperienceHi: "मॉड्यूल 2 · आसान व्याख्या",
+    category: "Daily Prompting Practice",
+    categoryHi: "दैनिक प्रॉम्प्टिंग अभ्यास",
     type: 'text',
     rubricPoints: [
-      "Math: 7,200 + 1,500 = 8,700 tokens (~700 tokens over 8,000).",
-      "Result: Response may be cut off early, or earlier context gets dropped.",
-      "Solutions (any 2): start a fresh chat with a summary, remove extra background, request the report in smaller parts, or reduce output length."
+      "Would the child understand the explanation?",
+      "Did AI use language suitable for the audience?",
+      "Is the example or demonstration helpful and easy to remember?"
     ],
     rubricPointsHi: [
-      "हिसाब: 7,200 + 1,500 = 8,700, जो 8,000 से लगभग 700 tokens ज़्यादा है।",
-      "नतीजा: जवाब अधूरा कट सकता है, या पुरानी बातें बाहर हो सकती हैं।",
-      "तरीके (कोई भी 2): summary के साथ नई chat शुरू करना, फ़ालतू background हटाना, report को छोटे हिस्सों में माँगना, जवाब की लंबाई घटाना।"
+      "क्या बच्चा इस व्याख्या को आसानी से समझ पाएगा?",
+      "क्या AI ने सुनने वाले की उम्र के हिसाब से सरल भाषा चुनी?",
+      "क्या उदाहरण या छोटी गतिविधि याद रखने में मददगार है?"
     ],
-    feedback: "Both input and output occupy window space. It isn't enough to check how large your prompt is — you must also plan how much space remains for the reply.",
-    feedbackHi: "Feedback: Input और output, दोनों window की जगह लेते हैं। इसलिए सिर्फ़ यह देखना काफ़ी नहीं कि prompt कितना बड़ा है, यह भी सोचना पड़ता है कि जवाब के लिए कितनी जगह बची है।",
+    feedback: "When explaining to others, specifying the audience (age/level), tone, and asking for an everyday analogy or quick home activity transforms AI's output.",
+    feedbackHi: "किसी को समझाने वाले प्रॉम्प्ट में श्रोता (बच्चे की उम्र/स्तर), सरल भाषा और रोज़मर्रा के उदाहरण या छोटी एक्टिविटी बताना AI के जवाब को बहुत असरदार बना देता है।",
+    completed: false
+  },
+  {
+    day: 11,
+    date: '2026-12-05',
+    weekday: 'Saturday',
+    weekdayHi: 'शनिवार',
+    caseStudyTitle: "Module 2 · Day 3 — Create something from an idea: Design a fun treasure hunt at home",
+    caseStudyTitleHi: "मॉड्यूल 2 · दिन 3 — क्रिएटिव आइडिया: घर पर मज़ेदार ट्रेज़र हंट डिज़ाइन करें",
+    challenge: "Write a prompt asking AI to design a complete home treasure hunt with clues and sequence, then try it in ChatGPT.",
+    challengeHi: "परिवार के मिलन के लिए घर पर पूरा ट्रेज़र हंट (clues और क्रम सहित) बनाने के लिए AI को प्रॉम्प्ट लिखें और आज़माएँ।",
+    questionPrompt: "Imagine you want to organise a treasure hunt at home for a family get-together.\nYou want AI to help you create the clues and the sequence of the game.\n\nYour task:\nWrite a prompt asking AI to design a complete treasure hunt.\n\nYour instructions should help AI understand:\n• Where the game will take place.\n• How many clues you need.\n• What kind of objects or locations can be used.\n• How difficult or easy the clues should be.\n• What the final output should look like.\n\nThink creatively. You can add your own rules and ideas.\n\nTry it in ChatGPT, then paste your prompt (and your check) below!",
+    questionPromptHi: "मान लीजिए आप परिवार के एक मिलन (family get-together) के लिए घर पर एक मज़ेदार ट्रेज़र हंट (treasure hunt) आयोजित करना चाहते हैं।\nआप चाहते हैं कि AI गेम के सुराग (clues) और उनका क्रम तैयार करने में आपकी मदद करे।\n\nआपका काम (Your task):\nAI से पूरा ट्रेज़र हंट डिज़ाइन करने के लिए एक प्रॉम्प्ट लिखें।\n\nआपके निर्देशों से AI को यह समझ आना चाहिए:\n• खेल कहाँ होगा (घर के कौन-से कमरे/हिस्से)।\n• आपको कुल कितने clues चाहिए।\n• किस तरह की चीज़ों या जगहों का इस्तेमाल किया जा सकता है।\n• clues कितने आसान या मुश्किल होने चाहिए।\n• अंतिम आउटपुट किस फॉर्मेट में दिखना चाहिए।\n\nरचनात्मक बनें — आप अपने खुद के नियम और आइडिया भी जोड़ सकते हैं।\n\nइसे ChatGPT में आज़माएँ, और अपना प्रॉम्प्ट (तथा अनुभव) नीचे सबमिट करें!",
+    newExperience: "Module 2 · Creating",
+    newExperienceHi: "मॉड्यूल 2 · नया बनाना",
+    category: "Daily Prompting Practice",
+    categoryHi: "दैनिक प्रॉम्प्टिंग अभ्यास",
+    type: 'text',
+    rubricPoints: [
+      "Are the clues understandable?",
+      "Can the game actually be played in your home?",
+      "Is the difficulty appropriate for the participants?",
+      "Did AI follow your instructions and output structure?"
+    ],
+    rubricPointsHi: [
+      "क्या सभी clues साफ और समझने लायक हैं?",
+      "क्या यह गेम सच में आपके घर के अंदर खेला जा सकता है?",
+      "क्या कठिनाई का स्तर प्रतिभागियों के लिए सही है?",
+      "क्या AI ने आपके सभी नियमों और फॉर्मेट का पालन किया?"
+    ],
+    feedback: "For creative tasks, giving AI clear boundaries (rooms/locations, clue count, difficulty, output format) turns vague ideas into a ready-to-play family game.",
+    feedbackHi: "क्रिएटिव कामों में AI को सही दायरा (घर की जगहें, clues की संख्या, कठिनाई और आउटपुट फॉर्मेट) बताने से एक सामान्य विचार तुरंत खेलने लायक गेम बन जाता है।",
+    completed: false
+  },
+  {
+    day: 12,
+    date: '2026-12-06',
+    weekday: 'Sunday',
+    weekdayHi: 'रविवार',
+    caseStudyTitle: "Module 2 · Day 4 — Reflection: Daily Prompting Practice Takeaways",
+    caseStudyTitleHi: "मॉड्यूल 2 · दिन 4 — चिंतन (Reflection): 3 दिनों के प्रॉम्प्टिंग अनुभव",
+    challenge: "Answer the 4 reflection questions covering your 3 real-life prompting challenges.",
+    challengeHi: "पिछले 3 दिनों के प्रॉम्प्टिंग अभ्यास पर आधारित इन 4 चिंतन प्रश्नों के उत्तर दें।",
+    questionPrompt: "Reflect on the 3 prompting challenges you practised (Balcony Gardening Plan, Moon Shape Explanation, Home Treasure Hunt) and answer all 4 questions below:\n\n1. Which of your previous three prompts required the most background information?\n2. In which activity was it important to specify the audience?\n3. Did you need to use all five building blocks in every prompt?\n4. What did you change when AI's first response wasn't useful?",
+    questionPromptHi: "पिछले 3 प्रॉम्प्टिंग चैलेंज (बालकनी गार्डनिंग प्लान, चाँद का आकार समझना, घर का ट्रेज़र हंट) के अनुभव के आधार पर इन 4 सवालों के जवाब लिखें:\n\n1. आपके पिछले तीन प्रॉम्प्ट्स में से किसमें सबसे ज़्यादा background जानकारी देने की ज़रूरत पड़ी?\n2. किस गतिविधि में यह बताना ज़रूरी था कि सुनने वाला/दर्शक (audience) कौन है?\n3. क्या आपको हर प्रॉम्प्ट में सभी पाँच building blocks का इस्तेमाल करना पड़ा?\n4. जब AI का पहला जवाब उपयोगी नहीं लगा, तब आपने क्या बदलाव किया?",
+    newExperience: "Module 2 · Reflection",
+    newExperienceHi: "मॉड्यूल 2 · आत्मचिंतन",
+    category: "Prompting Reflection",
+    categoryHi: "प्रॉम्प्टिंग समीक्षा",
+    type: 'text',
+    rubricPoints: [
+      "Background info mattered most where real-life constraints shaped feasibility (Gardening / Home Treasure Hunt locations).",
+      "Specifying audience was essential when explaining Moon shapes to a child (age, simple words, analogy).",
+      "You don't need every building block in every prompt — choose only what helps AI give a better result.",
+      "Iteration works: clarify missing constraints, adjust tone/format, or ask follow-ups when the first reply misses."
+    ],
+    rubricPointsHi: [
+      "जहाँ असल परिस्थितियाँ मायने रखती थीं (गार्डनिंग की जगह/धूप या घर के ट्रेज़र हंट के कमरे), वहाँ सबसे ज़्यादा background जानकारी लगी।",
+      "चाँद का आकार बच्चे को समझाने वाली गतिविधि में audience (उम्र और सरल स्तर) बताना सबसे ज़रूरी था।",
+      "हर प्रॉम्प्ट में सभी पाँच building blocks डालना ज़रूरी नहीं होता — केवल वही जानकारी दें जो काम की हो।",
+      "पहला जवाब अधूरा लगने पर स्पष्ट शर्तें जोड़ना, फॉर्मेट बदलना या follow-up पूछना परिणाम को बेहतर बनाता है।"
+    ],
+    feedback: "Notice the pattern: effective prompting isn't a rigid checklist of all 5 blocks — it's choosing the right context, audience, and constraints for the task, then iterating based on the output.",
+    feedbackHi: "मुख्य सीख: असरदार प्रॉम्प्टिंग कोई रटी-रटाई चेकलिस्ट नहीं है — यह सही काम के लिए सही संदर्भ, दर्शक (audience) और शर्तें चुनने, और ज़रूरत पड़ने पर सुधार (iteration) करने का कौशल है।",
     completed: false
   }
 ];
