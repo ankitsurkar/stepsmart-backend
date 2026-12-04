@@ -1980,6 +1980,512 @@ export const MODULE_1_DRAWER_ITEMS = [
   { id: 'm1-item-26', index: 26, label: '27. Your 1% Improvement', labelHi: '27. आज से एक छोटा सुधार', title: '27. Your 1% Improvement', duration: '3 min' }
 ];
 
+export const MODULE_2_SLIDES = [
+  {
+    id: 'm2-slide-1',
+    slideNumber: 1,
+    categoryTag: 'Module 2 · AI ki Duniya',
+    hindi: {
+      heading: 'AI ki Duniya (The World of AI)',
+      subheading: 'Itne saare AI tools hain. Ye hain kya, ek-dusre se alag kaise hain, aur kaun sa tool kab use karein?',
+      cards: [
+        { title: '1. AI kya hai', desc: 'Aap AI pehle se use kar rahe hain — Generative AI aur LLM iska kaunsa hissa hain?', icon: '🌍' },
+        { title: '2. Model vs App', desc: 'Trained brain (Engine) aur chat interface (Gaadi) mein asli farak samjhein.', icon: '🚗' },
+        { title: '3. Major AI Tools', desc: 'GPT, Gemini, Claude, Perplexity, Copilot, Llama aur DeepSeek ko pehchanein.', icon: '🧰' },
+        { title: '4. Sahi tool chuno', desc: 'Brand dekhkar nahi — 5-question framework se kaam dekhkar sahi tool chunein.', icon: '🎯' }
+      ],
+      discussion: 'Har AI jaanna zaroori nahi. Sahi tool chunna aana chahiye.'
+    },
+    english: {
+      heading: 'The World of AI (AI ki Duniya)',
+      subheading: 'There are so many AI tools out there. What are they, how do they differ, and which tool should you use when?',
+      cards: [
+        { title: '1. What is AI', desc: 'Everyday AI you already use — and where ML, GenAI, and LLMs fit in.', icon: '🌍' },
+        { title: '2. Model vs App', desc: 'Understanding the engine (trained model) vs the vehicle (app you type into).', icon: '🚗' },
+        { title: '3. Major AI Tools', desc: 'Recognizing major model families & everyday products like ChatGPT, Gemini, Claude, Perplexity.', icon: '🧰' },
+        { title: '4. Choose the Right Tool', desc: 'Pick tools based on your task, not hype — using a simple 5-question framework.', icon: '🎯' }
+      ],
+      discussion: 'You do not need to know every AI tool — you just need to know how to pick the right one.'
+    },
+    durationMin: 3,
+    timeRange: '0–3 min',
+    xpReward: 10,
+    instructorGuide: {
+      purpose: 'Orient learners to the landscape of AI models vs apps and how to pick tools intentionally.',
+      time: '3 min',
+      sayScript: '"Swagat. Module 0 mein aapne AI use karke dekha. Aaj dekhenge ki AI ki duniya mein kya-kya hai aur sahi tool kaise chunna hai."',
+      teachingTip: 'Reassure beginners that tool names change every few months — frameworks stay useful.',
+      questionsToAsk: ['Kya har naye AI tool ko seekhna zaroori hai?'],
+      expectedResponses: ['Nahi, sahi tool chunna seekhna kaafi hai']
+    }
+  },
+  {
+    id: 'm2-slide-2',
+    slideNumber: 2,
+    categoryTag: '⚡ Opening Question',
+    hindi: {
+      heading: 'Shuruaat ka Sawaal: Pehle ek chhota sa test',
+      subheading: 'Socho zara aur 1 minute mein jitne AI tools ke naam yaad aayein, apni copy mein likh do:',
+      promptBox: {
+        label: 'सोचने का सवाल (Prompt to Reflect):',
+        text: '“AI ka naam sunte hi sabse pehle kaunsa tool yaad aata hai? Aur uske alawa kaun-kaun se?”'
+      },
+      bullets: [
+        '1 minute mein jitne tools ke naam yaad aayein, apni notebook mein likho.',
+        'Kya ye sabhi tools ek jaise kaam karte hain?',
+        'Apna jawab copy mein likh lo — session ke end mein hum is par wapas aayenge!'
+      ]
+    },
+    english: {
+      heading: 'Opening Question: A Quick Warm-Up Test',
+      subheading: 'Think for 1 minute and write down every AI tool name that comes to mind:',
+      promptBox: {
+        label: 'Warm-Up Prompt:',
+        text: '“When you hear the word AI, which tool comes to mind first? And which others beyond that?”'
+      },
+      bullets: [
+        'Write down as many tool names as you remember in 1 minute.',
+        'Do all of these tools work the exact same way?',
+        'Keep your notes handy — we will revisit your list at the end of the session!'
+      ]
+    },
+    durationMin: 3,
+    timeRange: '3–6 min',
+    xpReward: 10,
+    instructorGuide: {
+      purpose: 'Activate prior awareness and surface the assumption that all AI tools are identical chatbots.',
+      time: '3 min',
+      sayScript: '"AI ka naam sunte hi pehla naam kya aata hai? Sab apne-apne naam batao — main board par likhta hoon."',
+      teachingTip: 'Sabke jawab board par likho. Kisi ko correct mat karo. Bas curiosity banao: kya sab tools same hain? Abhi reveal nahi karna.',
+      questionsToAsk: ['ChatGPT ke alawa aur kaunse tools ka naam suna hai?'],
+      expectedResponses: ['Gemini, Copilot, Meta AI, Canva, Perplexity, Midjourney']
+    }
+  },
+  {
+    id: 'm2-slide-3',
+    slideNumber: 3,
+    categoryTag: 'Section 1 — AI kya hai',
+    hindi: {
+      heading: 'Aap AI ko pehle se use kar rahe ho',
+      subheading: 'To kya AI sirf ChatGPT hai? Nahi! AI bahut purana aur bada hai.',
+      cards: [
+        { title: 'Google Maps', desc: 'Traffic dekhkar sabse tez route batata hai.', icon: '🗺️' },
+        { title: 'YouTube', desc: 'Aapko agla video suggest karta hai.', icon: '📺' },
+        { title: 'Face Unlock', desc: 'Phone aapka chehra pehchanta hai.', icon: '📱' },
+        { title: 'Spam Email', desc: 'Fraud mails ko apne aap alag kar deta hai.', icon: '📧' },
+        { title: 'Shopping Apps', desc: 'Aapki pasand ki cheezein dikhata hai.', icon: '🛒' }
+      ],
+      discussion: 'Generative AI ne AI ko visible banaya, par AI usse kaafi pehle se aapke phone aur rozmarra ke apps mein maujood hai.'
+    },
+    english: {
+      heading: 'You Are Already Using AI Every Day',
+      subheading: 'Is AI only ChatGPT? No! AI is much older and much broader.',
+      cards: [
+        { title: 'Google Maps', desc: 'Reads live traffic patterns to suggest the fastest route.', icon: '🗺️' },
+        { title: 'YouTube', desc: 'Learns your viewing habits to suggest the next video.', icon: '📺' },
+        { title: 'Face Unlock', desc: 'Recognizes your facial features securely on your phone.', icon: '📱' },
+        { title: 'Spam Email', desc: 'Automatically filters out suspicious and fraud emails.', icon: '📧' },
+        { title: 'Shopping Apps', desc: 'Recommends products matching your taste and needs.', icon: '🛒' }
+      ],
+      discussion: 'Generative AI made AI visible in chat boxes, but AI has quietly powered everyday apps for years.'
+    },
+    durationMin: 4,
+    timeRange: '6–10 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Broaden learners’ definition of AI beyond chatbots.',
+      time: '4 min',
+      sayScript: '"Kya AI sirf ChatGPT se shuru hua? Nahi! Google Maps, YouTube feed, Face Unlock, Spam Filter — ye sab bhi AI hain."',
+      teachingTip: 'Ek-ek example reveal karo aur poochho: isme AI kahan hai? Takeaway: Generative AI ne AI ko visible banaya, par AI usse kaafi bada hai.',
+      questionsToAsk: ['In 5 apps mein se kaunsa aapne aaj subah use kiya?'],
+      expectedResponses: ['YouTube, Maps, Face Unlock, WhatsApp']
+    }
+  },
+  {
+    id: 'm2-slide-4',
+    slideNumber: 4,
+    categoryTag: 'Section 1 — AI ki Family',
+    hindi: {
+      heading: 'AI, ML, Generative AI aur LLM',
+      subheading: 'AI ki Family: bade dayre se lekar language model tak',
+      cards: [
+        { title: '1. AI (Artificial Intelligence)', desc: 'Machines se aise kaam karwana jo insaan ki soch maangte hain.', icon: '🌐' },
+        { title: '2. ML (Machine Learning)', desc: 'Data se patterns seekhna — jaise spam email pehchanna.', icon: '📊' },
+        { title: '3. Generative AI', desc: 'Naya content banana: text, image, video, code.', icon: '✨' },
+        { title: '4. LLM (Language wala model)', desc: 'Bhasha samajhne aur likhne wala model — ChatGPT jaise tools mein hota hai.', icon: '💬' }
+      ],
+      discussion: 'Udaharan: AI se email likhwana = Generative AI (LLM). Yaad rakhein: har Generative AI LLM nahi hota (image models LLM nahi hote).'
+    },
+    english: {
+      heading: 'AI, ML, Generative AI, and LLMs',
+      subheading: 'The AI Family: from broad intelligence down to language models',
+      cards: [
+        { title: '1. AI (Artificial Intelligence)', desc: 'Making machines perform tasks that normally require human thinking.', icon: '🌐' },
+        { title: '2. ML (Machine Learning)', desc: 'Learning patterns directly from data — like spotting spam emails.', icon: '📊' },
+        { title: '3. Generative AI', desc: 'Creating brand-new content: text, images, video, and code.', icon: '✨' },
+        { title: '4. LLM (Large Language Model)', desc: 'Models focused on reading and writing language — powering ChatGPT, Claude, Gemini.', icon: '💬' }
+      ],
+      discussion: 'Example: Writing an email with AI = Generative AI (LLM). Not every GenAI tool is an LLM (image/music models are not LLMs).'
+    },
+    durationMin: 4,
+    timeRange: '10–14 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Clarify nested terminology without technical jargon.',
+      time: '4 min',
+      sayScript: '"AI sabse bada parivar hai. Uske andar ML hai, uske andar Generative AI (jo naya banata hai), aur uske andar bhasha wala LLM hai."',
+      teachingTip: 'Nested boxes dikhao: LLM, Generative AI ka ek type hai. Dhyan rakho: har AI Generative AI nahi hota, aur har Generative AI LLM nahi hota (image models LLM nahi hote).',
+      questionsToAsk: ['AI se photo banwana Generative AI hai ya LLM?'],
+      expectedResponses: ['Generative AI hai, par LLM (language model) nahi']
+    }
+  },
+  {
+    id: 'm2-slide-5',
+    slideNumber: 5,
+    categoryTag: 'Section 2 — Model vs App',
+    hindi: {
+      heading: 'Model aur Application: engine aur gaadi',
+      subheading: 'Model = Engine (andar ka trained dimaag) · Application = Gaadi (jisse aap baat karte ho)',
+      cards: [
+        { title: 'Model = Engine', desc: 'Andar ka trained dimaag — input leta hai aur output banata hai.', icon: '⚙️' },
+        { title: 'Application = Gaadi', desc: 'Jahan aap type karte ho, wahi app hai — isme search, file aur voice tools bhi jude hote hain.', icon: '🚘' },
+        { title: 'Models → Apps', desc: 'GPT → ChatGPT · Gemini → Gemini app · Claude → Claude app.', icon: '🔗' },
+        { title: 'Ek App, Kai Features', desc: 'Ek app mein kai models aur extra tools (web search, PDF upload, image gen) ho sakte hain.', icon: '🛠️' }
+      ],
+      discussion: 'Jab aap ChatGPT kholte ho toh aap seedha raw model se nahi, balki ek poori application ke through baat karte ho!'
+    },
+    english: {
+      heading: 'Model vs Application: Engine vs Car',
+      subheading: 'Model = Engine (trained brain inside) · Application = Car (the app you talk to)',
+      cards: [
+        { title: 'Model = Engine', desc: 'The trained intelligence under the hood — takes input and predicts output.', icon: '⚙️' },
+        { title: 'Application = Car', desc: 'The interface where you type — adding file uploads, web search, memory, and voice.', icon: '🚘' },
+        { title: 'Models Power Apps', desc: 'GPT → ChatGPT · Gemini → Gemini app · Claude → Claude app.', icon: '🔗' },
+        { title: 'Apps Bundle Extra Tools', desc: 'One app can switch between multiple models and run web search or image tools automatically.', icon: '🛠️' }
+      ],
+      discussion: 'When you open ChatGPT, you are sitting inside the car (application), which wraps the engine (GPT model) with extra features.'
+    },
+    durationMin: 4,
+    timeRange: '14–18 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Help learners separate underlying AI models from consumer apps that wrap them.',
+      time: '4 min',
+      sayScript: '"Model engine hai, app gaadi hai. Aap gaadi chalate ho — steering, screen, AC sab app hai, aur andar ka dimaag model hai."',
+      teachingTip: 'Poochho: ChatGPT kholne par kya hum seedha model ke andar jaate hain? Jawab: Nahi, app ke through. App search, file aur voice jaise tools bhi add karta hai.',
+      questionsToAsk: ['Perplexity ya ChatGPT mein jab web search chalta hai, toh kya woh sirf model kar raha hai ya app?'],
+      expectedResponses: ['App ka extra search tool model ki madad kar raha hai']
+    }
+  },
+  {
+    id: 'm2-slide-6',
+    slideNumber: 6,
+    categoryTag: 'Section 3 — AI Models',
+    hindi: {
+      heading: 'Badhe AI model families',
+      subheading: 'Company alag, model alag. Naam pehchano, version numbers yaad mat karo.',
+      cards: [
+        { title: 'OpenAI → GPT', desc: 'Use karo: ChatGPT', icon: '⚡' },
+        { title: 'Google → Gemini', desc: 'Use karo: Gemini app', icon: '💎' },
+        { title: 'Anthropic → Claude', desc: 'Use karo: Claude app', icon: '🧠' },
+        { title: 'DeepSeek → DeepSeek', desc: 'Use karo: DeepSeek app', icon: '🌊' },
+        { title: 'xAI → Grok', desc: 'Use karo: Grok', icon: '🚀' },
+        { title: 'Meta → Llama (Open-weight)', desc: 'Use karo: Meta AI, WhatsApp', icon: '🦙' },
+        { title: 'Alibaba → Qwen (Open-weight)', desc: 'Use karo: Qwen chat', icon: '🌐' },
+        { title: 'Mistral AI → Mistral (Open-weight)', desc: 'Use karo: Le Chat', icon: '🌪️' }
+      ],
+      discussion: 'Ye list tezi se badalti hai. Kuch models open-weight hain (Llama, Qwen, Mistral), jahan creators weights share karte hain.'
+    },
+    english: {
+      heading: 'Major AI Model Families',
+      subheading: 'Different companies build different models. Know the names — do not memorize version numbers.',
+      cards: [
+        { title: 'OpenAI → GPT', desc: 'Use via: ChatGPT', icon: '⚡' },
+        { title: 'Google → Gemini', desc: 'Use via: Gemini app', icon: '💎' },
+        { title: 'Anthropic → Claude', desc: 'Use via: Claude app', icon: '🧠' },
+        { title: 'DeepSeek → DeepSeek', desc: 'Use via: DeepSeek app', icon: '🌊' },
+        { title: 'xAI → Grok', desc: 'Use via: Grok', icon: '🚀' },
+        { title: 'Meta → Llama (Open-weight)', desc: 'Use via: Meta AI, WhatsApp', icon: '🦙' },
+        { title: 'Alibaba → Qwen (Open-weight)', desc: 'Use via: Qwen chat', icon: '🌐' },
+        { title: 'Mistral AI → Mistral (Open-weight)', desc: 'Use via: Le Chat', icon: '🌪️' }
+      ],
+      discussion: 'This list evolves fast! Several families (Llama, Qwen, Mistral) are open-weight models.'
+    },
+    durationMin: 4,
+    timeRange: '18–22 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Give a clean map of major AI model families and their consumer apps.',
+      time: '4 min',
+      sayScript: '"Version numbers jaise 4o, 3.5, 2.5 yaad rakhne ki zaroorat nahi — bas company aur model family ka rishta samjho."',
+      teachingTip: 'Har model ka technical detail mat batao. Cohort se pehle ye list refresh kar lo kyunki naye models aate rehte hain.',
+      questionsToAsk: ['Inmein se kaunse 3 models open-weight hain?'],
+      expectedResponses: ['Llama, Qwen, Mistral']
+    }
+  },
+  {
+    id: 'm2-slide-7',
+    slideNumber: 7,
+    categoryTag: 'Section 3 — AI Tools',
+    hindi: {
+      heading: 'Ye AI tools aap aaj use kar sakte ho',
+      subheading: 'Har tool ki apni taakat hai — free aur paid plan mein features aur limits alag hote hain',
+      cards: [
+        { title: 'ChatGPT', desc: 'Sawaal poochho, likho, plan banao — everyday all-rounder.', icon: '💬' },
+        { title: 'Gemini', desc: 'Google (Gmail, Docs, Drive, YouTube) ke saath juda assistant.', icon: '✨' },
+        { title: 'Claude', desc: 'Saaf writing, coding aur lambe documents samajhne ke liye.', icon: '📝' },
+        { title: 'Copilot', desc: 'Word, Excel, PowerPoint jaise Microsoft tools ke saath.', icon: '📊' },
+        { title: 'Perplexity', desc: 'Live internet search, har daave ke saath verified sources.', icon: '🔎' },
+        { title: 'Meta AI', desc: 'Seedha WhatsApp aur Instagram mein mil sakta hai.', icon: '📱' }
+      ],
+      discussion: 'Perplexity aur Copilot sirf model nahi, poore AI products hain jo search aur office tools ko model ke saath jodte hain.'
+    },
+    english: {
+      heading: 'AI Tools You Can Use Today',
+      subheading: 'Each product has distinct strengths — features and limits vary between free and paid tiers',
+      cards: [
+        { title: 'ChatGPT', desc: 'Ask questions, draft content, brainstorm, and build plans.', icon: '💬' },
+        { title: 'Gemini', desc: 'Deeply connected across Google Workspace & Search.', icon: '✨' },
+        { title: 'Claude', desc: 'Strong for natural writing quality and analyzing long documents.', icon: '📝' },
+        { title: 'Copilot', desc: 'Integrated directly inside Microsoft Word, Excel, and Office.', icon: '📊' },
+        { title: 'Perplexity', desc: 'Built for live internet research with clickable source citations.', icon: '🔎' },
+        { title: 'Meta AI', desc: 'Built right inside WhatsApp and Meta apps for quick access.', icon: '📱' }
+      ],
+      discussion: 'Notice that tools like Perplexity and Copilot combine AI models with web search or Office workflows.'
+    },
+    durationMin: 4,
+    timeRange: '22–26 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Show learners practical everyday entry points they already have access to.',
+      time: '4 min',
+      sayScript: '"Aapko sab tools kharidne ki zaroorat nahi — WhatsApp mein Meta AI aur web par ChatGPT/Gemini/Perplexity sab free shuru ho sakte hain."',
+      teachingTip: 'Teen-char tools live kholkar dikhao. Perplexity aur Copilot sirf model nahi, poore AI products hain jo search aur dusre tools use karte hain.',
+      questionsToAsk: ['Research aur verified links ke saath jawab chahiye toh kaunsa tool best rahega?'],
+      expectedResponses: ['Perplexity (sources ke saath search)']
+    }
+  },
+  {
+    id: 'm2-slide-8',
+    slideNumber: 8,
+    categoryTag: '🔴 Live Demo',
+    hindi: {
+      heading: 'Ek sawaal. Alag-alag jawab.',
+      subheading: 'Live Demo: ek hi prompt 2–3 tools mein daalkar dekhein — jawab ki lambaai nahi, kaam ki baat dekho!',
+      promptBox: {
+        label: 'Ye prompt sabhi tools mein daalo:',
+        text: '“Mere paas 30 din hain. Main Excel mein bilkul beginner hoon aur roz 45 minute de sakta hoon. Ek practical plan banao jisme weekly goals, daily activity aur end mein ek chhota project ho.”'
+      },
+      bullets: [
+        'Kaun sa jawab best hai? In 4 baaton par compare karo:',
+        '1. Kya plan realistic hai?',
+        '2. Steps follow karna aasaan hai?',
+        '3. Practice kaam (hands-on exercises) diye hain?',
+        '4. Kya aap ise sach mein use karoge?'
+      ],
+      discussion: 'Tip: Jawab ki lambaai nahi, upyogita (practical usefulness) dekho!'
+    },
+    english: {
+      heading: 'One Question. Different Answers.',
+      subheading: 'Live Comparison Demo: judge outputs on usefulness, not length!',
+      promptBox: {
+        label: 'Test This Exact Prompt Across 2–3 Tools:',
+        text: '“Mere paas 30 din hain. Main Excel mein bilkul beginner hoon aur roz 45 minute de sakta hoon. Ek practical plan banao jisme weekly goals, daily activity aur end mein ek chhota project ho.”'
+      },
+      bullets: [
+        'Which output wins? Evaluate on 4 practical checks:',
+        '1. Is the 30-day plan realistic for 45 mins/day?',
+        '2. Are the daily steps clear and easy to follow?',
+        '3. Did it include concrete hands-on practice tasks?',
+        '4. Would you actually stick to and use this plan?'
+      ],
+      discussion: 'Rule: Never confuse a longer answer with a better answer.'
+    },
+    durationMin: 6,
+    timeRange: '26–32 min',
+    xpReward: 20,
+    instructorGuide: {
+      purpose: 'Teach learners how to compare AI outputs objectively on quality instead of brand loyalty.',
+      time: '6 min',
+      sayScript: '"Ek hi prompt ko ChatGPT, Gemini aur Claude mein chala kar dekhte hain — aur aap vote karenge kisne sabse practical Excel plan banaya."',
+      teachingTip: 'Sabse zaroori demo. Wahi prompt 2-3 models mein chalao. Kisi ek ko winner mat banao. Maksad hai compare karna sikhana, kisi tool ka prachar karna nahi. Internet fail ho to backup screenshot dikhao.',
+      questionsToAsk: ['Kis model ka plan sabse zyada actionable aur beginner-friendly laga?'],
+      expectedResponses: ['Learners compare structure, practice tasks, and realism']
+    }
+  },
+  {
+    id: 'm2-slide-9',
+    slideNumber: 9,
+    categoryTag: 'Section 4 — Sahi Choice',
+    hindi: {
+      heading: 'Har kaam ke liye ek hi model sahi nahi',
+      subheading: 'Brand dekhkar nahi, kaam dekhkar tool chuno.',
+      cards: [
+        { title: 'Kaam ki difficulty', desc: 'Aasaan quick task hai ya mushkil multi-step kaam?', icon: '⚖️' },
+        { title: 'Sochne ki zaroorat', desc: 'Gehri reasoning chahiye ya seedha jawab?', icon: '🧠' },
+        { title: 'Writing quality', desc: 'Kaisi bhasha, tone aur clarity chahiye?', icon: '✍️' },
+        { title: 'Document handling', desc: 'Lambi PDF, notes ya spreadsheet files hain?', icon: '📄' },
+        { title: 'Image aur Voice', desc: 'Sirf text chahiye ya photo/voice bhi?', icon: '🎙️' },
+        { title: 'Speed, cost, limit', desc: 'Free limit, budget aur kitni jaldi jawab chahiye?', icon: '⚡' }
+      ]
+    },
+    english: {
+      heading: 'One Model Is Not Right for Every Task',
+      subheading: 'Choose based on the job to be done, not brand hype.',
+      cards: [
+        { title: 'Task Difficulty', desc: 'Simple quick question vs complex multi-step workflow?', icon: '⚖️' },
+        { title: 'Reasoning Depth', desc: 'Does the task need deep analysis or a fast reply?', icon: '🧠' },
+        { title: 'Writing Quality', desc: 'What tone, nuance, or language fluency is required?', icon: '✍️' },
+        { title: 'Document Handling', desc: 'Do you need to upload long PDFs, notes, or sheets?', icon: '📄' },
+        { title: 'Image & Voice', desc: 'Text only, or multimodal photos and voice?', icon: '🎙️' },
+        { title: 'Speed, Cost & Limits', desc: 'How fast do you need it and within which free/paid plan?', icon: '⚡' }
+      ]
+    },
+    durationMin: 4,
+    timeRange: '32–36 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Show the 6 practical axes for matching tasks to AI models.',
+      time: '4 min',
+      sayScript: '"Jaise har kaam ke liye sabse badi truck nahi le jaate, waise har simple email ke liye sabse bhaari model zaroori nahi."',
+      teachingTip: 'Poochho: ek simple email ke liye kya sabse mehnga aur powerful model chahiye? Nahi. Simple kaam ke liye fast model kaafi hai.',
+      questionsToAsk: ['Kaunse kaam mein sabse zyada document handling zaroori hogi?'],
+      expectedResponses: ['10 PDF reports summarize karna']
+    }
+  },
+  {
+    id: 'm2-slide-10',
+    slideNumber: 10,
+    categoryTag: 'Section 4 — Framework',
+    hindi: {
+      heading: 'Tool chunne se pehle 5 sawaal poochho',
+      subheading: 'Sahi AI Tool Chunne ka 5-Step Decision Framework',
+      cards: [
+        { title: '1 · Mujhe karna kya hai?', desc: 'Likhaai, planning, research, ya analysis — kaam saaf karein.', icon: '1️⃣' },
+        { title: '2 · Kya internet ki latest jaankari chahiye?', desc: 'Aaj ke rates, news ya verified links chahiye toh web-search AI (Perplexity / Search) lein.', icon: '2️⃣' },
+        { title: '3 · Kya document, photo ya data dekhna hai?', desc: 'PDFs, screenshots ya Excel upload karna hai toh multimodal/long-context tool chunein.', icon: '3️⃣' },
+        { title: '4 · Gehri soch chahiye ya jaldi jawab?', desc: 'Complex decision ke liye reasoning model; quick draft ke liye fast assistant.', icon: '4️⃣' },
+        { title: '5 · Meri limits kya hain: cost, time, privacy?', desc: 'Budget, usage caps aur sabse zaroori — data privacy!', icon: '5️⃣' }
+      ],
+      discussion: 'Privacy Golden Rule: Apni personal (bank, OTP, Aadhaar) ya company ki secret jaankari public AI mein mat daalo.'
+    },
+    english: {
+      heading: 'Ask 5 Questions Before Choosing a Tool',
+      subheading: 'A practical 5-step checklist before opening any AI app',
+      cards: [
+        { title: '1 · What do I need to do?', desc: 'Clarify whether you are drafting, planning, researching, or analyzing.', icon: '1️⃣' },
+        { title: '2 · Do I need latest web info?', desc: 'For live facts or citations, pick search-grounded AI (Perplexity / web search).', icon: '2️⃣' },
+        { title: '3 · Do I need to analyze files/images?', desc: 'For PDFs, photos, or spreadsheets, pick a multimodal/long-context tool.', icon: '3️⃣' },
+        { title: '4 · Deep reasoning or quick answer?', desc: 'Match heavy thinking vs fast lightweight speed to the task.', icon: '4️⃣' },
+        { title: '5 · What are my limits: cost, time, privacy?', desc: 'Check plan limits, urgency, and data confidentiality.', icon: '5️⃣' }
+      ],
+      discussion: 'Privacy Warning: Never paste sensitive personal details or confidential company secrets into public AI tools.'
+    },
+    durationMin: 4,
+    timeRange: '36–40 min',
+    xpReward: 15,
+    instructorGuide: {
+      purpose: 'Give learners a memorable 5-question habit plus a strict privacy boundary.',
+      time: '4 min',
+      sayScript: '"Koi bhi kaam shuru karne se pehle ye 5 sawaal khud se poochho — aur yaad rakho, apni ya company ki secret info kabhi paste mat karna."',
+      teachingTip: 'Ye 5 sawaal poster ki tarah yaad karwao. Aage ke modules mein prompting, grounding aur Projects seekhenge.',
+      questionsToAsk: ['Kaunsi cheez AI mein kabhi paste nahi karni chahiye?'],
+      expectedResponses: ['Passwords, bank details, company confidential data, private customer records']
+    }
+  },
+  {
+    id: 'm2-slide-11',
+    slideNumber: 11,
+    categoryTag: '⚡ Aapki Baari',
+    hindi: {
+      heading: 'Apna AI chuno aur wajah batao',
+      subheading: 'Akele ya pair mein socho. Har case ke liye tool + wajah apni copy mein likho:',
+      cards: [
+        { title: '1 · Ek professional email jaldi likhna hai', desc: 'Tool + wajah → Fast general assistant (ChatGPT / Gemini / Claude) kyunki drafting aasaan aur fast task hai.', icon: '✉️' },
+        { title: '2 · 10 PDF files hain. Sabka saar samajhna hai', desc: 'Tool + wajah → Long-context / PDF tool (Claude / NotebookLM) jo badi files ek saath padh sake.', icon: '📚' },
+        { title: '3 · Electric vehicles ki latest jaankari, sources ke saath', desc: 'Tool + wajah → Search-grounded AI (Perplexity / Web Search) jo taaza web links aur citations de.', icon: '🔋' }
+      ],
+      discussion: 'Pair mein charcha: Kya ek hi tool teeno kaam kar sakta hai? Haan general assistant kar sakta hai, par specialized tools kuch kaamon mein kaafi better hote hain!'
+    },
+    english: {
+      heading: 'Choose Your AI and Explain Why',
+      subheading: 'Work solo or in pairs. Write down Tool + Reason for each scenario:',
+      cards: [
+        { title: '1 · Need to quickly draft a professional email', desc: 'Tool + reason → Fast general assistant (ChatGPT / Gemini / Claude) for quick, clean writing.', icon: '✉️' },
+        { title: '2 · Have 10 PDF files and need the core summary', desc: 'Tool + reason → Long-context / document-focused tool (Claude / NotebookLM) for multi-PDF synthesis.', icon: '📚' },
+        { title: '3 · Need the latest Electric Vehicles info with sources', desc: 'Tool + reason → Search-grounded AI (Perplexity / Search-enabled LLM) for fresh verified citations.', icon: '🔋' }
+      ],
+      discussion: 'Pair discussion: Can one general assistant handle all three? Often yes, though specialized tools excel on specific jobs (e.g. NotebookLM for PDFs, Deep Research for web research).'
+    },
+    durationMin: 5,
+    timeRange: '40–45 min',
+    xpReward: 20,
+    instructorGuide: {
+      purpose: 'Let learners apply the 5-question framework to 3 realistic scenarios.',
+      time: '5 min',
+      sayScript: '"Ab aapki baari! 3 situations hain — har ek ke liye batao kaun sa AI tool chunoge aur kyun?"',
+      teachingTip: 'Expected: general assistant teeno kar sakta hai, par kuch kaamon ke liye specialized tool better ho sakta hai. Jaise PDFs ke liye NotebookLM, research ke liye Deep Research. Inka detail Module 6 mein.',
+      questionsToAsk: ['Case 3 mein Perplexity ya web search kyun zaroori hai?'],
+      expectedResponses: ['Latest information aur verified source links chahiye']
+    }
+  },
+  {
+    id: 'm2-slide-12',
+    slideNumber: 12,
+    categoryTag: 'Module 2 — Quick Check',
+    hindi: {
+      heading: 'Quick Check: Bina slide dekhe jawab do',
+      subheading: 'Session wrap-up — apni samajh jaanchein aur Module 2 ki shuruati list se milayein',
+      bullets: [
+        '1. Kya har AI application ek LLM hai? (Nahi — Maps, Spam filter aur image AI LLM nahi hain)',
+        '2. Model aur application mein kya farak hai? (Model = andar ka trained engine; App = gaadi/interface)',
+        '3. 3 badhe AI model families ke naam batao. (GPT, Gemini, Claude, DeepSeek, Llama, Qwen, Mistral)',
+        '4. Kya sabse powerful model hamesha best hota hai? (Nahi — kaam, speed aur cost par depend karta hai)',
+        '5. Tool chunne se pehle kya dekhna chahiye? (Task, latest web info, files, reasoning depth, cost-time-privacy)'
+      ],
+      discussion: 'Agla Kadam → Har model jaanna zaroori nahi, sahi tool chunna aur unke saath kaam karna aana chahiye! Module 1 (How AI Works) mein dekhein Enter dabane par andar kya hota hai.'
+    },
+    english: {
+      heading: 'Quick Check: Answer Without Looking at Slides',
+      subheading: 'End-of-session check — compare against the tool list you wrote on Slide 2',
+      bullets: [
+        '1. Is every AI application an LLM? (No — Maps, Spam filters, and image generators are not LLMs)',
+        '2. What is the difference between a model and an application? (Model = trained engine; App = car/interface)',
+        '3. Name 3 major AI model families. (GPT, Gemini, Claude, DeepSeek, Llama, Qwen, Mistral)',
+        '4. Is the most powerful model always the best choice? (No — it depends on task difficulty, speed, and cost)',
+        '5. What should you check before picking a tool? (Task, latest info, files/images, reasoning depth, cost-time-privacy)'
+      ],
+      discussion: 'Key Takeaway → You do not need to master every model — learn how to choose and collaborate effectively with the right one.'
+    },
+    durationMin: 5,
+    timeRange: '45–50 min',
+    xpReward: 20,
+    instructorGuide: {
+      purpose: 'Verify mastery of the 5 core concepts and close the loop back to Slide 2.',
+      time: '5 min',
+      sayScript: '"Bina pichli slides dekhe in 5 sawaalon ka jawab do — aur Slide 2 wali apni list par ek baar phir nazar daalo!"',
+      teachingTip: 'Expected: 1) Nahi. 2) Model andar ka trained system, application interface. 3) GPT, Gemini, Claude etc. 4) Nahi, kaam par depend karta hai. 5) Task, latest info, files, reasoning, cost-time-privacy. End: Har model jaanna zaroori nahi, unke saath kaam karna aana chahiye.',
+      questionsToAsk: ['Aaj ke baad aap kaunsa naya AI tool try karenge?'],
+      expectedResponses: ['Perplexity for research', 'Claude for long PDFs', 'ChatGPT/Gemini comparison']
+    }
+  }
+];
+
+export const MODULE_2_DRAWER_ITEMS = [
+  { id: 'm2-item-0', index: 0, label: '1. The World of AI', labelHi: '1. AI ki Duniya', title: '1. The World of AI', duration: '3 min' },
+  { id: 'm2-item-1', index: 1, label: '2. Opening Question', labelHi: '2. Shuruaat ka Sawaal', title: '2. Opening Question', duration: '3 min' },
+  { id: 'm2-item-2', index: 2, label: '3. Everyday AI You Use', labelHi: '3. Aap AI pehle se use kar rahe ho', title: '3. Everyday AI You Use', duration: '4 min' },
+  { id: 'm2-item-3', index: 3, label: '4. AI, ML, GenAI & LLM', labelHi: '4. AI, ML, Generative AI aur LLM', title: '4. AI, ML, GenAI & LLM', duration: '4 min' },
+  { id: 'm2-item-4', index: 4, label: '5. Model vs Application', labelHi: '5. Model vs Application', title: '5. Model vs Application', duration: '4 min' },
+  { id: 'm2-item-5', index: 5, label: '6. Major AI Model Families', labelHi: '6. Badhe AI model families', title: '6. Major AI Model Families', duration: '4 min' },
+  { id: 'm2-item-6', index: 6, label: '7. AI Tools Today', labelHi: '7. Ye AI tools aap use kar sakte ho', title: '7. AI Tools Today', duration: '4 min' },
+  { id: 'm2-item-7', index: 7, label: '8. Live Demo: Compare Tools', labelHi: '8. Live Demo: Ek sawaal, alag jawab', title: '8. Live Demo: Compare Tools', duration: '6 min' },
+  { id: 'm2-item-8', index: 8, label: '9. Choosing Beyond Brand', labelHi: '9. Har kaam ke liye ek model nahi', title: '9. Choosing Beyond Brand', duration: '4 min' },
+  { id: 'm2-item-9', index: 9, label: '10. 5-Question Framework', labelHi: '10. Tool chunne ke 5 sawaal', title: '10. 5-Question Framework', duration: '4 min' },
+  { id: 'm2-item-10', index: 10, label: '11. Your Turn: Pick Your AI', labelHi: '11. Aapki Baari: Apna AI chuno', title: '11. Your Turn: Pick Your AI', duration: '5 min' },
+  { id: 'm2-item-11', index: 11, label: '12. Module 2 Quick Check', labelHi: '12. Module 2 Quick Check', title: '12. Module 2 Quick Check', duration: '5 min' }
+];
+
 export const AI_MODULES = [
   {
     id: 'module-0',
@@ -1998,6 +2504,15 @@ export const AI_MODULES = [
     titleHi: 'मॉड्यूल 1 · AI कैसे काम करता है?',
     slides: MODULE_1_SLIDES,
     drawerItems: MODULE_1_DRAWER_ITEMS
+  },
+  {
+    id: 'module-2',
+    shortLabel: 'Module 2 · AI ki Duniya',
+    shortLabelHi: 'मॉड्यूल 2 · AI की दुनिया',
+    title: 'Module 2 · The World of AI & Tools',
+    titleHi: 'मॉड्यूल 2 · AI की दुनिया और टूल्स',
+    slides: MODULE_2_SLIDES,
+    drawerItems: MODULE_2_DRAWER_ITEMS
   }
 ];
 

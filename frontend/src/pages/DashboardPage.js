@@ -2561,7 +2561,7 @@ export default function DashboardPage() {
     localStorage.setItem('stepsmart_ai_lang', lang);
   };
 
-  const [aiModuleId, setAiModuleId] = useState('module-1');
+  const [aiModuleId, setAiModuleId] = useState('module-2');
   const [aiSlideIndex, setAiSlideIndex] = useState(0);
   const [aiMode, setAiMode] = useState('learner');
   const handleSelectAiModule = (moduleId, slideIdx = 0) => {
@@ -5279,8 +5279,8 @@ export default function DashboardPage() {
                 <div style={s.continueTitle}>
                   {isAiCohort
                     ? (aiLang === 'hindi'
-                      ? 'Module 1 • AI कैसे काम करता है? (How AI Works)'
-                      : 'Module 1 • How Does AI Work? (27 Slides)')
+                      ? 'Module 2 • AI की दुनिया और सही टूल चुनना (12 Slides)'
+                      : 'Module 2 • The World of AI & Choosing the Right Tool (12 Slides)')
                     : (continueLesson
                       ? `${continueLesson.displayWeekNumber} • ${continueLesson.title}`
                       : 'No lesson available yet')
@@ -5290,7 +5290,7 @@ export default function DashboardPage() {
                 <div style={s.segmentedTrack}>
                   {Array.from({ length: 5 }, (_, index) => {
                     const segmentPercent = isAiCohort
-                      ? (index < 2 ? 100 : 0)
+                      ? (index < 3 ? 100 : 0)
                       : Math.max(0, Math.min(100, (continueLessonPercent - (index * 20)) * 5));
                     return (
                       <div key={index} style={s.segmentedBar}>
@@ -5304,7 +5304,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      handleSelectAiModule('module-1', 0);
+                      handleSelectAiModule('module-2', 0);
                       setActiveView('courses');
                     }}
                     style={{ ...s.resumeButton, cursor: 'pointer', border: 'none' }}
@@ -5330,8 +5330,8 @@ export default function DashboardPage() {
                 <div style={s.upNext}>
                   {isAiCohort
                     ? (aiLang === 'hindi'
-                      ? 'आगे: मॉड्यूल 2 • AI को सही instruction कैसे दें (Prompting)'
-                      : 'Up next: Module 2 • How to Give AI the Right Instructions')
+                      ? 'अभ्यास: AI Gym में मॉड्यूल 2 (गुरुवार–रविवार) के चैलेंज पूरे करें'
+                      : 'Practice: Complete Module 2 Daily Prompting Challenges in AI Gym')
                     : `Up next: ${upcomingLesson
                       ? `${upcomingLesson.displayWeekNumber} • ${upcomingLesson.title}`
                       : continueLesson
