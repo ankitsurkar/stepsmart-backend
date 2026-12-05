@@ -11,6 +11,261 @@ export interface BlogPost {
 
 export const DEFAULT_BLOGS: BlogPost[] = [
   {
+    id: 'why-waiting-for-an-apm-role-in-india-is-a-losing-bet',
+    title: 'Why Waiting for an “APM” Role in India Is a Losing Bet — What 2,148 PM Openings Reveal',
+    date: '5 Dec 2026 · @Sanket',
+    author: '@Sanket',
+    description: 'We tracked 4,003 PM job listings across India over 50 days and analysed 2,148 unique roles from our combined job database. Here\'s what the Indian Product Management market actually looks like, and where you should be looking.',
+    imageUrl: '/blog-apm-india-cover.png',
+    createdAt: '2026-12-05T12:00:00.000Z',
+    content: `Every week, I share fresh Product Management openings with my community.
+
+Recently, I stopped just posting links and decided to understand what these jobs were actually telling us about the Indian PM market.
+
+Over 50 days, between October 13 and December 1, we shared 4,003 PM job listings across India. Nearly 68% of them were repeats. After combining this with our historical job database and removing duplicates, we landed on 2,148 unique Product Management roles.
+
+Two numbers stood out:
+
+| 11.8% | 4.7× |
+| :--- | :--- |
+| Of openings are entry-level PM roles. Roughly 1 in 9. | Higher share of entry-level hiring at early and growth-stage startups than at large enterprises. |
+
+The Indian PM market hasn't disappeared. But if you're trying to break into Product Management, you might be targeting the wrong roles at the wrong companies.
+
+Here's what the data tells us.
+
+## 1. Most aspiring PMs are competing for a small pool of opportunities
+
+One of the most common things I hear from aspiring PMs is:
+
+*“I don't have Product Management experience, so I am only applying for Associate Product Manager roles.”*
+
+It sounds logical. But look at where the market is actually hiring.
+
+![Where are the PM opportunities? Distribution of 2,148 unique PM openings](/blog-apm-seniority-distribution.png)
+
+Core and senior PM roles together make up 74.4% of openings. Only around 12% are explicitly entry-level.
+
+The experience requirements tell a similar story. Among the 778 roles where experience was explicitly stated:
+
+| Experience asked | Share of roles |
+| :--- | :--- |
+| **5–8 years** | 37.4% |
+| **8–12 years** | 24.8% |
+| **2–5 years** | 23.0% |
+| **0–2 years** | Less than 5% |
+
+*Selected experience bands.*
+
+Now, a fresher should not start applying for Senior PM roles. And if you have three years of experience, you're not walking into an eight-year role either.
+
+But look at the 2–5 year band. At 23% of roles with stated requirements, it is considerably bigger than the 0–2 year band.
+
+If you have spent three years as a software engineer, business analyst, designer or operations professional, why are you automatically treating yourself as someone with zero relevant experience?
+
+Your experience won't qualify you for every PM opening. Some companies explicitly require prior Product Management experience. But others may value your technical, business or domain expertise.
+
+There is a difference between having no PM experience and having no experience relevant to Product Management.
+
+An engineer who understands payment systems, an analyst who understands customer behaviour, or an operations professional who understands supply chains already brings something valuable to a product team.
+
+So your strategy should depend on where you are coming from:
+
+• **Freshers:** Prioritize APM roles and product internships, but target the right companies.
+• **Working professionals:** Explore PM roles where your existing experience is relevant. Don't ignore adjacent opportunities like Product Owner and Technical PM roles.
+
+**Your first Product Management role doesn't have to be an APM role.**
+
+## 2. Not all companies are equally open to hiring aspiring PMs
+
+If you are targeting Amazon, Microsoft or large banks for your first PM opportunity, the data suggests you should widen your search.
+
+Among companies we could classify, startups and large enterprises accounted for roughly equal shares of hiring in our 50-day feed.
+
+But the kind of PMs they hired was completely different.
+
+![Where should aspiring PMs look? Entry-level hiring share by company segment](/blog-apm-startup-vs-enterprise.png)
+
+That's nearly five times the share.
+
+Early and growth-stage startups allocated another 52.5% of their hiring to core PM roles. Unicorns and late-stage tech companies leaned towards experienced PMs, with 43.7% of their openings at Senior PM level.
+
+The point isn't that startups are easier to crack or that you shouldn't apply to large companies. These numbers represent the proportion of openings, not your probability of getting hired.
+
+The point is that **the type of company you target matters as much as the role you target.**
+
+If I were trying to break into Product Management today, I would spend considerably more time discovering early and growth-stage startups than waiting for an APM opening at a recognizable brand.
+
+## 3. Your existing domain experience might be your biggest advantage
+
+Two sectors stood out among industries hiring Product Managers:
+
+| Industry | Approx. share of all openings |
+| :--- | :--- |
+| **FinTech, Banking & Insurance** | ~17% |
+| **B2B SaaS, AI, Cloud & Enterprise Tech** | 13–14% |
+| **Healthcare, Pharma & HealthTech** | 8–9% |
+
+FinTech, Banking and Insurance was the largest, driven by companies like IDFC FIRST Bank, PayU, JPMorganChase and Wells Fargo.
+
+B2B SaaS, AI and Enterprise Tech came next, with companies like InMobi, Cvent and Nutanix.
+
+Together, these two sectors accounted for about 45% of classified direct-employer roles.
+
+This matters if you're transitioning.
+
+Most aspiring PMs try to build a generic profile: learn frameworks, do a Swiggy teardown, redesign a Spotify feature and start applying everywhere.
+
+That's fine for learning. But imagine two candidates applying for a FinTech PM role.
+
+| Candidate A | Candidate B |
+| :--- | :--- |
+| Three years of engineering experience | Three years of engineering experience in payments |
+| Completed a PM course | Understands payment failures and authentication |
+| Built a food delivery app teardown | Built a case study on checkout conversion drop-offs |
+| Understands PM frameworks | Can discuss relevant business, technical and customer trade-offs |
+
+*Illustrative comparison, not an observed hiring outcome.*
+
+Which one would you be more interested in interviewing if you were hiring for a payments product?
+
+Candidate B hasn't necessarily spent more time learning Product Management. But they have built a more relevant profile for that opportunity.
+
+**Don't throw away your professional experience to become a PM. Build your PM skills on top of it.**
+
+### How do you identify which PM roles to target?
+
+Start by mapping your existing experience to the kind of product problems you already understand.
+
+| Your current background | Roles worth exploring |
+| :--- | :--- |
+| **Software engineering** | Technical PM, Platform PM |
+| **Data and analytics** | Data PM, Analytics PM |
+| **Business analyst** | B2B PM, Product Owner |
+| **Operations** | Operations-focused PM, Supply Chain PM |
+| **Marketing** | Growth PM, Consumer PM |
+| **UX / Design** | Consumer PM, Core PM |
+| **Fresher** | APM, Product Intern |
+
+These aren't fixed career paths or findings from our dataset. They are starting points to help you identify opportunities where your existing experience could give you an advantage.
+
+Read the actual JD, understand the product and ask yourself: *What problems can I already understand better than a candidate coming from a completely different background?*
+
+That's where I would start.
+
+One caution from the data: a substantial portion of healthcare PM openings were traditional pharma brand management roles, not digital product roles.
+
+Before applying, understand what the company actually means by “Product Manager.”
+
+## 4. When and where to spend your job search time
+
+Two smaller findings, both about spending your time better.
+
+**Fresh openings show up predominantly on weekdays.**
+
+Even after removing repeats, daily net-new listings increased by roughly 40% towards late November in our feed.
+
+But there was a significant difference between weekdays and weekends.
+
+| Day type | Average new listings per day |
+| :--- | :--- |
+| **Weekdays** | 33.9 |
+| **Weekends** | 4.8 |
+
+Roughly 57 listings appeared on each weekend day, but fewer than five were genuinely new to the feed.
+
+If you're spending Sunday afternoons refreshing job boards, you're mostly looking at Tuesday's leftovers.
+
+I would rather use that time to build a case study, prepare for interviews or research target companies, and prioritize checking fresh openings during the week.
+
+**Geography can narrow your pool even further.**
+
+| Location | Approx. share of openings |
+| :--- | :--- |
+| **Bengaluru** | 31–33% |
+| **Delhi NCR** | 14–17% |
+| **Mumbai** | 13–17% |
+| **Explicitly remote** | Less than 1% |
+
+Bengaluru alone accounts for nearly one-third of the roles we analysed.
+
+Relocation is a personal decision, and not everyone has the flexibility to move. But if location isn't a hard constraint, keeping your options open could expand your opportunities, especially for your first PM role.
+
+## 5. Getting into Product Management is itself a product problem
+
+You have a target customer: the hiring manager.
+
+You have a value proposition: your existing experience and your product capabilities.
+
+You have distribution channels: job boards, referrals and networking.
+
+And you have a conversion funnel: applications, shortlists, interviews and offers.
+
+So why not apply the same product thinking to your own career that you are trying to demonstrate in an interview?
+
+If you're applying to 100 companies and not getting shortlisted, applying to another 100 might not solve the problem. Your targeting, resume or positioning might be the actual bottleneck.
+
+If you're getting shortlisted but not clearing interviews, your preparation might need more attention than your resume.
+
+Find where your funnel is breaking instead of simply increasing the number of applications.
+
+![Treat your PM transition like a product problem](/blog-apm-product-funnel.png)
+
+### What I would do this week
+
+1. **Build a target list of 20 companies.** Focus on early and growth-stage startups in domains you already understand.
+2. **Re-read your resume for relevance.** Where does your existing experience map to a product problem? Make that visible.
+3. **Build one domain-specific case study.** Pick a real problem in your target industry, understand the users, validate the problem, propose a solution and define how you'd measure success.
+4. **Check fresh openings during weekdays.** Use weekends for preparation, company research and networking.
+5. **Track your conversion funnel.** Applications, shortlists, interviews and offers. Identify which stage needs improvement.
+
+Don't treat your PM transition as an endless preparation exercise. Treat it as a problem you can continuously measure, experiment with and improve.
+
+## But finding the right opportunities is only half the problem
+
+While analysing these openings, we noticed something else.
+
+Among the 312 roles where we had complete job descriptions:
+
+![The AI shift isn't in the title. It's in the JD.](/blog-apm-ai-shift-part2.png)
+
+More than half of the analysed JDs mentioned AI, ML, GenAI, LLMs or agents, even though very few had AI in their job title.
+
+Not every mention represents a mandatory skill. But it raises a bigger question.
+
+**Are we preparing aspiring PMs for what companies expect today, or for what Product Management looked like three years ago?**
+
+What level of technical understanding do companies expect? What AI capabilities are actually required? And beyond AI, which skills should aspiring PMs prioritize?
+
+That's what I want to explore in Part 2 of this analysis.
+
+**Part 1:** Where are the PM opportunities?
+
+**Part 2:** What do companies actually expect from Product Managers?
+
+Before I close, I'd love to understand something from those of you currently trying to transition into Product Management.
+
+**What's your biggest challenge right now — finding relevant opportunities, getting shortlisted or clearing PM interviews?**
+
+Tell me in the comments. I'd love to understand where the transition is actually breaking down for people.
+
+*As part of our PM-X / StepSmart community, we track Product Management openings and help aspiring PMs understand the market, build their capabilities and prepare for the transition. If you're on that journey, you're welcome to join us.*
+
+## A note on the data
+
+This analysis is based on our own job listing database, collected across LinkedIn, Naukri, Indeed, Instahyre and direct hiring posts.
+
+• 4,003 listings collected over 50 days, from October 13 to December 1, 2026.
+• 1,284 unique roles identified within the 50-day feed.
+• 18,590 raw listings in the combined historical database, resulting in 2,148 unique roles after deduplication.
+• Company-type classification was available for approximately 60% of the corpus.
+• Experience requirements were available for 778 roles and complete job descriptions for 312 roles.
+
+Duplicate URLs and identified cross-platform duplicates were removed. Differences in platform coverage, search filters, missing information and company classification may introduce sampling bias.
+
+The findings represent observed job listings, not the entire Indian PM hiring market or actual hiring outcomes. Each statistic should be interpreted within its respective sample.`
+  },
+  {
     id: 'pm-interview-prep-toolkit',
     title: 'PM Interview Prep Toolkit: Strict AI Coach, 5 Mock Flows & Scoring Anchors',
     date: '23 Nov 2026 · @Sanket',
