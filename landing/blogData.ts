@@ -12,7 +12,7 @@ export interface BlogPost {
 export const DEFAULT_BLOGS: BlogPost[] = [
   {
     id: 'why-waiting-for-an-apm-role-in-india-is-a-losing-bet',
-    title: 'Why Waiting for an “APM” Role in India Is a Losing Bet — What 2,148 PM Openings Reveal',
+    title: 'Why Waiting for an “APM” Role in India Is a Losing Bet',
     date: '5 Dec 2026 · @Sanket',
     author: '@Sanket',
     description: 'We tracked 4,003 PM job listings across India over 50 days and analysed 2,148 unique roles from our combined job database. Here\'s what the Indian Product Management market actually looks like, and where you should be looking.',
