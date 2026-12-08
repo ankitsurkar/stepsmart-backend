@@ -613,6 +613,7 @@ async function buildLeaderboard(courseId, currentUserId, event) {
     if (!idOrEmail) return null;
     return userProfiles.get(idOrEmail) || profilesByLookup.get(String(idOrEmail).toLowerCase()) || null;
   };
+  const canonicalCurrentUserId = getProfile(currentUserId)?.sub || currentUserId;
 
   function hasSupplementalStudentContent(week) {
     return (week.assignments?.length || 0) > 0
@@ -649,6 +650,7 @@ async function buildLeaderboard(courseId, currentUserId, event) {
   );
 
   const leaderboardEntries = new Map();
+  const gymBestByUserDate = new Map();
 
   for (const item of (progressResult.Items || [])) {
     const rawItemUserId = item.userId || (item.pk ? item.pk.replace('USER#', '') : null);
@@ -665,15 +667,19 @@ async function buildLeaderboard(courseId, currentUserId, event) {
       (matchedProfile?.username && enrolledUserIds.has(matchedProfile.username));
     if (!isEnrolled) continue;
 
-    // PM Gym & AI Gym question completion gives score points
+    // PM Gym & AI Gym question completion gives score points (deduplicated per canonical user + date)
     if (item.sk && item.sk.startsWith('GYM#')) {
-      const entry = getOrCreateEntry(leaderboardEntries, itemUserId, profilesByLookup, currentUserId, item);
+      const entry = getOrCreateEntry(leaderboardEntries, itemUserId, profilesByLookup, canonicalCurrentUserId, item);
       let points = typeof item.score === 'number' ? item.score : (isAiCourse ? 20 : 1);
       if ((isAiCourse || item.type === 'ai-gym-response') && points === 1) {
         points = 20;
       }
-      entry.score += points;
-      entry.totalPoints += points;
+      const gymDateKey = item.date || String(item.sk).split('#').pop() || item.sk;
+      const dedupKey = `${itemUserId}#${gymDateKey}`;
+      const prev = gymBestByUserDate.get(dedupKey);
+      if (!prev || points > prev.points) {
+        gymBestByUserDate.set(dedupKey, { userId: itemUserId, points });
+      }
       entry.lastActivity = laterDate(entry.lastActivity, toIso(item.submittedAt));
       continue;
     }
@@ -684,7 +690,7 @@ async function buildLeaderboard(courseId, currentUserId, event) {
     const weekCategory = weekCategoryMap.get(itemWeekId) || (String(itemWeekId).startsWith('rec') ? 'live' : 'module');
     const isLiveSession = weekCategory === 'live';
 
-    const entry = getOrCreateEntry(leaderboardEntries, itemUserId, profilesByLookup, currentUserId);
+    const entry = getOrCreateEntry(leaderboardEntries, itemUserId, profilesByLookup, canonicalCurrentUserId);
     
     // A lecture is considered complete when the video is complete.
     const isComplete = !!item.videoComplete;
@@ -702,6 +708,14 @@ async function buildLeaderboard(courseId, currentUserId, event) {
     entry.lastActivity = laterDate(entry.lastActivity, toIso(item.videoCompletedAt || item.lastSeen));
   }
 
+  for (const { userId: gUserId, points } of gymBestByUserDate.values()) {
+    const entry = leaderboardEntries.get(gUserId);
+    if (entry) {
+      entry.score += points;
+      entry.totalPoints += points;
+    }
+  }
+
   const awardedAssignments = new Set();
   for (const item of assignmentItems) {
     const rawItemUserId = item.userId || (item.sk ? item.sk.split('#')[1] : null);
@@ -716,7 +730,7 @@ async function buildLeaderboard(courseId, currentUserId, event) {
     if (awardedAssignments.has(assignmentKey)) continue;
     awardedAssignments.add(assignmentKey);
 
-    const entry = getOrCreateEntry(leaderboardEntries, itemUserId, profilesByLookup, currentUserId);
+    const entry = getOrCreateEntry(leaderboardEntries, itemUserId, profilesByLookup, canonicalCurrentUserId);
     entry.assignmentPoints += 10;
     entry.assignmentsSubmitted += 1;
     entry.score += 10;
@@ -733,7 +747,7 @@ async function buildLeaderboard(courseId, currentUserId, event) {
     if (!leaderboardEntries.has(canonicalId)) {
       leaderboardEntries.set(
         canonicalId,
-        makeLeaderboardEntry(canonicalId, profile, currentUserId, {
+        makeLeaderboardEntry(canonicalId, profile, canonicalCurrentUserId, {
           studentName: enrollItem.name,
           studentEmail: enrollItem.email,
         }),
@@ -741,10 +755,10 @@ async function buildLeaderboard(courseId, currentUserId, event) {
     }
   }
 
-  if (currentUserId && enrolledUserIds.has(currentUserId) && !leaderboardEntries.has(currentUserId)) {
+  if (canonicalCurrentUserId && enrolledUserIds.has(canonicalCurrentUserId) && !leaderboardEntries.has(canonicalCurrentUserId)) {
     leaderboardEntries.set(
-      currentUserId,
-      makeLeaderboardEntry(currentUserId, getProfile(currentUserId), currentUserId),
+      canonicalCurrentUserId,
+      makeLeaderboardEntry(canonicalCurrentUserId, getProfile(canonicalCurrentUserId), canonicalCurrentUserId),
     );
   }
 

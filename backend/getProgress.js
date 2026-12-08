@@ -96,6 +96,8 @@ async function listUsersBySub(userPoolId) {
       for (const attr of (user.Attributes || [])) attrs[attr.Name] = attr.Value;
       if (!attrs.sub) continue;
       usersBySub.set(attrs.sub, {
+        sub: attrs.sub,
+        username: user.Username || '',
         name: attrs.name || '',
         email: attrs.email || '',
       });
@@ -178,41 +180,75 @@ async function buildLeaderboard(courseId, currentUserId, event) {
     (w) => w.visible === true || hasSupplementalStudentContent(w)
   );
 
-  const weekQuizMap = new Map(
-    validWeeks.map((week) => [week.weekId, (week.quiz?.questions || []).length > 0]),
+  const profilesByLookup = new Map();
+  for (const [sub, prof] of userProfiles.entries()) {
+    profilesByLookup.set(sub, prof);
+    if (prof.email) profilesByLookup.set(prof.email.toLowerCase(), prof);
+    if (prof.username) profilesByLookup.set(prof.username.toLowerCase(), prof);
+  }
+  const getProfile = (idOrEmail) => {
+    if (!idOrEmail) return null;
+    return userProfiles.get(idOrEmail) || profilesByLookup.get(String(idOrEmail).toLowerCase()) || null;
+  };
+  const canonicalCurrentUserId = getProfile(currentUserId)?.sub || currentUserId;
+
+  const weekCategoryMap = new Map(
+    validWeeks.map((week) => [
+      week.weekId,
+      week.category || (String(week.weekId || '').startsWith('rec') ? 'live' : 'module'),
+    ]),
   );
 
   const leaderboardEntries = new Map();
+  const gymBestByUserDate = new Map();
 
   for (const item of (progressResult.Items || [])) {
-    const itemUserId = item.userId || (item.pk ? item.pk.replace('USER#', '') : null);
-    if (!itemUserId) continue;
-    if (enrolledUserIds.size > 0 && !enrolledUserIds.has(itemUserId) && !enrolledUserIds.has(item.userId)) continue;
+    const rawItemUserId = item.userId || (item.pk ? item.pk.replace('USER#', '') : null);
+    if (!rawItemUserId) continue;
+    if (item.courseId && item.courseId !== courseId) continue;
+    const matchedProfile = getProfile(rawItemUserId) || getProfile(item.studentEmail);
+    const itemUserId = matchedProfile?.sub || rawItemUserId;
 
-    // PM Gym / AI Gym question completion gives score points
+    const isEnrolled = enrolledUserIds.has(itemUserId) ||
+      enrolledUserIds.has(rawItemUserId) ||
+      enrolledUserIds.has(item.userId) ||
+      (matchedProfile?.email && enrolledUserIds.has(matchedProfile.email)) ||
+      (matchedProfile?.username && enrolledUserIds.has(matchedProfile.username));
+    if (enrolledUserIds.size > 0 && !isEnrolled) continue;
+
+    // PM Gym / AI Gym question completion gives score points (deduplicated per canonical user + date)
     if (item.sk && item.sk.startsWith('GYM#')) {
-      const entry = getOrCreateEntry(leaderboardEntries, itemUserId, userProfiles, currentUserId);
+      const entry = getOrCreateEntry(leaderboardEntries, itemUserId, profilesByLookup, canonicalCurrentUserId);
+      if (item.studentName && entry.displayName.startsWith('Student ')) {
+        entry.displayName = item.studentName;
+      }
       let points = typeof item.score === 'number' ? item.score : (isAiCourse ? 20 : 2);
       if ((isAiCourse || item.type === 'ai-gym-response') && points === 1) points = 20;
-      entry.score += points;
-      entry.totalPoints += points;
+      const gymDateKey = item.date || String(item.sk).split('#').pop() || item.sk;
+      const dedupKey = `${itemUserId}#${gymDateKey}`;
+      const prev = gymBestByUserDate.get(dedupKey);
+      if (!prev || points > prev.points) {
+        gymBestByUserDate.set(dedupKey, { userId: itemUserId, points });
+      }
       entry.lastActivity = laterDate(entry.lastActivity, toIso(item.submittedAt));
       continue;
     }
 
     const itemWeekId = item.weekId || (item.sk ? item.sk.split('#')[2] : null);
     if (!itemWeekId) continue;
-    if (!weekQuizMap.has(itemWeekId)) continue;
-    const hasQuiz = weekQuizMap.get(itemWeekId);
+    const weekCategory = weekCategoryMap.get(itemWeekId) || (String(itemWeekId).startsWith('rec') ? 'live' : 'module');
+    const isLiveSession = weekCategory === 'live';
 
-    const entry = getOrCreateEntry(leaderboardEntries, itemUserId, userProfiles, currentUserId);
-    
+    const entry = getOrCreateEntry(leaderboardEntries, itemUserId, profilesByLookup, canonicalCurrentUserId);
+
     // A lecture is considered complete when the video is complete.
     const isComplete = !!item.videoComplete;
     if (isComplete) {
       entry.completedLectures += 1;
-      entry.score += 2;
-      entry.totalPoints += 2;
+      if (!isLiveSession) {
+        entry.score += 2;
+        entry.totalPoints += 2;
+      }
     }
     if (item.quizPassed) {
       entry.completedQuizzes += 1;
@@ -220,19 +256,29 @@ async function buildLeaderboard(courseId, currentUserId, event) {
     entry.lastActivity = laterDate(entry.lastActivity, toIso(item.videoCompletedAt || item.lastSeen));
   }
 
+  for (const { userId: gUserId, points } of gymBestByUserDate.values()) {
+    const entry = leaderboardEntries.get(gUserId);
+    if (entry) {
+      entry.score += points;
+      entry.totalPoints += points;
+    }
+  }
+
   const awardedAssignments = new Set();
   for (const item of (assignmentsResult.Items || [])) {
-    const itemUserId = item.userId || (item.sk ? item.sk.split('#')[1] : null);
+    const rawItemUserId = item.userId || (item.sk ? item.sk.split('#')[1] : null);
     const itemWeekId = item.weekId || (item.pk ? item.pk.split('#')[3] : null);
-    if (!itemUserId || !itemWeekId) continue;
-    if (!enrolledUserIds.has(itemUserId)) continue;
+    if (!rawItemUserId || !itemWeekId) continue;
+    const matchedProfile = getProfile(rawItemUserId);
+    const itemUserId = matchedProfile?.sub || rawItemUserId;
+    if (enrolledUserIds.size > 0 && !enrolledUserIds.has(itemUserId) && !enrolledUserIds.has(rawItemUserId)) continue;
 
     const uniqueAssignmentId = item.assignmentId || itemWeekId;
     const assignmentKey = `${itemUserId}#${uniqueAssignmentId}`;
     if (awardedAssignments.has(assignmentKey)) continue;
     awardedAssignments.add(assignmentKey);
 
-    const entry = getOrCreateEntry(leaderboardEntries, itemUserId, userProfiles, currentUserId);
+    const entry = getOrCreateEntry(leaderboardEntries, itemUserId, profilesByLookup, canonicalCurrentUserId);
     entry.assignmentPoints += 10;
     entry.assignmentsSubmitted += 1;
     entry.score += 10;
@@ -243,18 +289,20 @@ async function buildLeaderboard(courseId, currentUserId, event) {
   for (const enrollItem of (enrollmentsResult.Items || [])) {
     const rawId = enrollItem.userId || enrollItem.enrollmentId;
     if (!rawId) continue;
-    if (!leaderboardEntries.has(rawId)) {
-      leaderboardEntries.set(
-        rawId,
-        makeLeaderboardEntry(rawId, userProfiles.get(rawId), currentUserId),
-      );
+    const profile = getProfile(rawId) || getProfile(enrollItem.email);
+    const canonicalId = profile?.sub || rawId;
+    if (!leaderboardEntries.has(canonicalId)) {
+      const created = makeLeaderboardEntry(canonicalId, profile, canonicalCurrentUserId);
+      if (enrollItem.name && created.displayName.startsWith('Student ')) created.displayName = enrollItem.name;
+      if (enrollItem.email && !created.email) created.email = enrollItem.email;
+      leaderboardEntries.set(canonicalId, created);
     }
   }
 
-  if (currentUserId && !leaderboardEntries.has(currentUserId)) {
+  if (canonicalCurrentUserId && (enrolledUserIds.size === 0 || enrolledUserIds.has(canonicalCurrentUserId)) && !leaderboardEntries.has(canonicalCurrentUserId)) {
     leaderboardEntries.set(
-      currentUserId,
-      makeLeaderboardEntry(currentUserId, userProfiles.get(currentUserId), currentUserId),
+      canonicalCurrentUserId,
+      makeLeaderboardEntry(canonicalCurrentUserId, getProfile(canonicalCurrentUserId), canonicalCurrentUserId),
     );
   }
 

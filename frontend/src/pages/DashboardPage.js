@@ -2570,6 +2570,12 @@ export default function DashboardPage() {
   };
   const [aiGymChallenges, setAiGymChallenges] = useState(() => {
     try {
+      const savedOwner = localStorage.getItem('stepsmart_ai_gym_owner');
+      if (savedOwner && user?.username && savedOwner !== user.username) {
+        localStorage.removeItem('stepsmart_ai_gym_challenges_v3');
+        localStorage.removeItem('stepsmart_j_submitted');
+        return INITIAL_GYM_CHALLENGES;
+      }
       const saved = localStorage.getItem('stepsmart_ai_gym_challenges_v3');
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -2690,32 +2696,32 @@ export default function DashboardPage() {
         }
       }
 
-      // Tally gym XP by user strictly for this cohort's submissions
+      // Tally gym XP by user strictly for this cohort's submissions (dedup taking max score per user+date)
       const gymXpByUser = new Map();
       const lectureXpByUser = new Map();
-      const seenGym = new Set();
+      const gymBestByUserDate = new Map();
       const filteredAiSubs = [];
 
       for (const g of gymList) {
         if (!g?.userId) continue;
         if (g.courseId && g.courseId !== targetCourseId) continue;
-        const matchedStudent = studentLookup[g.userId];
+        const matchedStudent = studentLookup[g.userId] || studentLookup[g.studentEmail];
         const canonicalId = matchedStudent?.sub || g.userId;
         if (enrolledIds.size > 0 && !enrolledIds.has(canonicalId) && !enrolledIds.has(g.userId)) continue;
-
-        const gKey = `${canonicalId}#${g.date}`;
-        if (seenGym.has(gKey)) continue;
-        seenGym.add(gKey);
 
         const rawAns = g.answer;
         const cleanAns = extractAiAnswerText(rawAns);
         const resolvedDay = g.day || (typeof rawAns === 'object' && rawAns !== null ? rawAns.day : null) || INITIAL_GYM_CHALLENGES.find(c => c.date === g.date)?.day || null;
         const isAiSub = isTargetAi || g.type === 'ai-gym-response' || resolvedDay != null;
-
         const pts = (isAiSub && g.score === 1) ? 20 : (typeof g.score === 'number' ? g.score : (isTargetAi ? 20 : 1));
-        gymXpByUser.set(canonicalId, (gymXpByUser.get(canonicalId) || 0) + pts);
 
-        if (isAiSub) {
+        const gKey = `${canonicalId}#${g.date}`;
+        const prevBest = gymBestByUserDate.get(gKey);
+        if (!prevBest || pts > prevBest.pts) {
+          gymBestByUserDate.set(gKey, { canonicalId, pts });
+        }
+
+        if (isAiSub && !prevBest) {
           filteredAiSubs.push({
             ...g,
             userId: canonicalId,
@@ -2726,6 +2732,10 @@ export default function DashboardPage() {
             studentEmail: g.studentEmail || matchedStudent?.email || '',
           });
         }
+      }
+
+      for (const { canonicalId, pts } of gymBestByUserDate.values()) {
+        gymXpByUser.set(canonicalId, (gymXpByUser.get(canonicalId) || 0) + pts);
       }
 
       for (const p of progList) {
@@ -2741,7 +2751,8 @@ export default function DashboardPage() {
         const lXp = lectureXpByUser.get(uid) || 0;
         const existing = entryMap.get(uid);
         if (existing) {
-          const computedTotal = gXp + lXp;
+          const aXp = existing.assignmentPoints || 0;
+          const computedTotal = gXp + lXp + aXp;
           existing.totalPoints = Math.max(existing.totalPoints || 0, computedTotal);
           existing.score = existing.totalPoints;
         }
@@ -2769,8 +2780,9 @@ export default function DashboardPage() {
   const [journalReusable, setJournalReusable] = useState(() => localStorage.getItem('stepsmart_j_reuse') || '');
   const [journalSubmitted, setJournalSubmitted] = useState(() => localStorage.getItem('stepsmart_j_submitted') === 'true');
 
-  const handleSaveJournal = (e) => {
+  const handleSaveJournal = async (e) => {
     e.preventDefault();
+    if (user?.username) localStorage.setItem('stepsmart_ai_gym_owner', user.username);
     localStorage.setItem('stepsmart_j_task', journalTask);
     localStorage.setItem('stepsmart_j_help', journalHelp);
     localStorage.setItem('stepsmart_j_before', journalTimeBefore);
@@ -2778,6 +2790,28 @@ export default function DashboardPage() {
     localStorage.setItem('stepsmart_j_reuse', journalReusable);
     localStorage.setItem('stepsmart_j_submitted', 'true');
     setJournalSubmitted(true);
+
+    if (activeCourse?.courseId) {
+      try {
+        const summaryText = `Task: ${journalTask} | How AI helped: ${journalHelp} | Time before: ${journalTimeBefore} -> with AI: ${journalTimeWith} | Reusable: ${journalReusable}`;
+        await submitGymAnswer(activeCourse.courseId, 'journal-m0', {
+          text: summaryText,
+          answer: summaryText,
+          day: 0,
+          challengeTitle: 'Module 0 Activity Journal',
+          score: 25,
+          type: 'ai-gym-response',
+        });
+        const progRes = await getProgress(activeCourse.courseId, { includeLeaderboard: true });
+        if (progRes?.data?.leaderboard) {
+          setLeaderboard(progRes.data.leaderboard);
+          enrichAdminLeaderboardAndSubmissions(activeCourse.courseId, progRes.data.leaderboard, isAiCohort, courses);
+        }
+        if (progRes?.data?.gymProgress) setGymProgress(progRes.data.gymProgress);
+      } catch (err) {
+        console.warn('Journal backend sync error:', err);
+      }
+    }
     toast.success('Activity journal saved! +25 XP awarded.');
   };
 
@@ -2864,6 +2898,7 @@ export default function DashboardPage() {
         : c
     );
     setAiGymChallenges(updated);
+    if (user?.username) localStorage.setItem('stepsmart_ai_gym_owner', user.username);
     localStorage.setItem('stepsmart_ai_gym_challenges_v3', JSON.stringify(updated));
 
     if (isToday) {
@@ -3203,7 +3238,10 @@ export default function DashboardPage() {
       setGymStreak(nextGymStreak);
 
       if (nextGymProgress.length > 0) {
-        setAiGymChallenges(prev => prev.map(c => {
+        if (nextGymProgress.some(p => p.date === 'journal-m0')) {
+          setJournalSubmitted(true);
+        }
+        setAiGymChallenges(INITIAL_GYM_CHALLENGES.map(c => {
           const match = nextGymProgress.find(p => p.date === c.date || p.day === c.day || (p.date && p.date.endsWith(`-${c.day}`)));
           if (match) {
             const normalizedAns = extractAiAnswerText(match.answer);
@@ -3378,7 +3416,10 @@ export default function DashboardPage() {
       setGymStreak(nextGymStreak);
 
       if (nextGymProgress.length > 0) {
-        setAiGymChallenges(prev => prev.map(c => {
+        if (nextGymProgress.some(p => p.date === 'journal-m0')) {
+          setJournalSubmitted(true);
+        }
+        setAiGymChallenges(INITIAL_GYM_CHALLENGES.map(c => {
           const match = nextGymProgress.find(p => p.date === c.date || p.day === c.day || (p.date && p.date.endsWith(`-${c.day}`)));
           if (match) {
             const normalizedAns = extractAiAnswerText(match.answer);
@@ -3563,11 +3604,8 @@ export default function DashboardPage() {
   let rawLeaderboard = (leaderboard || []).map(entry => ({ ...entry }));
   let userEntry = rawLeaderboard.find(entry => entry.isCurrentUser);
 
-  if (isAiCohort) {
-    if (userEntry) {
-      userEntry.totalPoints = Math.max(userEntry.totalPoints || 0, myAiPoints);
-      userEntry.score = Math.max(userEntry.score || 0, myAiPoints);
-    } else if (!(isAdmin || user?.isAdmin || user?.username === 'admin') || rawLeaderboard.length === 0) {
+  if (isAiCohort && rawLeaderboard.length === 0) {
+    if (!(isAdmin || user?.isAdmin || user?.username === 'admin')) {
       userEntry = {
         userId: user?.userId || user?.username || 'current_user',
         displayName: displayName || user?.username || 'You',
