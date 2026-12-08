@@ -17,6 +17,7 @@ const RamayanaChroniclePage = lazy(() => import('./RamayanaChroniclePage').then(
 const CaseSimulatorPage = lazy(() => import('./CaseSimulatorPage').then(m => ({ default: m.CaseSimulatorPage })));
 const BlueStoneRcaPage = lazy(() => import('./BlueStoneRcaPage').then(m => ({ default: m.BlueStoneRcaPage })));
 const StudentPortfoliosPage = lazy(() => import('./StudentPortfoliosPage').then(m => ({ default: m.StudentPortfoliosPage })));
+const AboutUsPage = lazy(() => import('./AboutUsPage').then(m => ({ default: m.AboutUsPage })));
 const AiBeginnersLms = lazy(() => import('./AiBeginnersLms'));
 import { AdminCaseSimulatorManager } from './AdminCaseSimulatorManager';
 import { DEFAULT_BLOGS, mergeWithDefaultBlogs } from './blogData';
@@ -4317,6 +4318,8 @@ export default function App() {
           <Route path="/students/portfolio" element={<Navigate to="/portfolios" replace />} />
           <Route path="/students/portfolios" element={<Navigate to="/portfolios" replace />} />
           <Route path="/events" element={<EventsPage />} />
+          <Route path="/about" element={<AboutUsPage />} />
+          <Route path="/about-us" element={<Navigate to="/about" replace />} />
           <Route path="/spinner" element={<WhichPmSpinnerPage />} />
           <Route path="/which-pm" element={<Navigate to="/spinner" replace />} />
           <Route path="/chronicle" element={<Navigate to="/case-simulator?tab=ramayana-1" replace />} />

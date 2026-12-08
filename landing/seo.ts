@@ -115,6 +115,12 @@ const STATIC_SEO: Record<string, Omit<SeoData, 'canonical'>> = {
       'Join free live Product Management masterclasses and workshops led by industry PMs. Learn interview strategies, product sense and how to break into PM roles.',
     ogType: 'website',
   },
+  '/about': {
+    title: 'About Us & Philosophy — Learn Through Play & Real-World Practice | StepSmart',
+    description:
+      'StepSmart is an experience designed to help you grow in what you love — combining the engagement of play, real-world challenges, and human guidance.',
+    ogType: 'website',
+  },
   '/blog': {
     title: 'Product Management Blog — Guides & Frameworks for Aspiring PMs | StepSmart',
     description:
