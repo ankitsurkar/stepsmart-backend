@@ -1,313 +1,500 @@
 {
-  "weekLabel": "Week of Dec 2, 2026",
-  "updatedAt": "2026-12-02",
+  "weekLabel": "Week of Dec 8, 2026",
+  "updatedAt": "2026-12-08",
   "updateCadence": "Updated Weekly",
   "jobs": [
     {
-      "id": "meesho-pm-ii",
-      "company": "Meesho",
-      "role": "PM II",
+      "id": "qube-cinema-product-manager",
+      "company": "Qube Cinema",
+      "role": "Product Manager",
       "category": "Core PM",
-      "url": "https://jobs.lever.co/meesho/bb950ba6-dd50-4caf-9c52-00d5168a59a5",
-      "source": "Lever",
-      "featured": true
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010347160393",
+      "source": "Glassdoor"
     },
     {
-      "id": "uber-spm",
-      "company": "Uber",
-      "role": "SPM",
-      "category": "Senior & Lead PM",
-      "url": "https://in.indeed.com/viewjob?jk=35257936198cd882",
-      "source": "Indeed",
-      "featured": true
-    },
-    {
-      "id": "visa-spm",
-      "company": "Visa",
-      "role": "SPM",
-      "category": "Senior & Lead PM",
-      "url": "https://in.indeed.com/viewjob?jk=b6c9f61e82fda594",
-      "source": "Indeed",
-      "featured": true
-    },
-    {
-      "id": "visa-director-pm",
-      "company": "Visa",
-      "role": "Director PM",
-      "category": "Senior & Lead PM",
-      "url": "https://in.indeed.com/viewjob?jk=b45198f9f2ac9e3a",
-      "source": "Indeed",
-      "featured": true
-    },
-    {
-      "id": "mastercard-lead-pm",
-      "company": "Mastercard",
-      "role": "Lead PM",
-      "category": "Senior & Lead PM",
-      "url": "https://in.indeed.com/viewjob?jk=32e2f7ad3d0cd092",
-      "source": "Indeed",
-      "featured": true
-    },
-    {
-      "id": "american-express-pm",
-      "company": "American Express",
-      "role": "PM",
+      "id": "the-nielsen-company-product-manager",
+      "company": "The Nielsen Company",
+      "role": "Product Manager",
       "category": "Core PM",
-      "url": "https://in.indeed.com/viewjob?jk=cc4719427e56aadf",
-      "source": "Indeed",
-      "featured": true
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010346705175",
+      "source": "Glassdoor"
     },
     {
-      "id": "infibeam-avenues-pm",
-      "company": "Infibeam Avenues",
-      "role": "PM",
+      "id": "hsbc-product-manager",
+      "company": "HSBC",
+      "role": "Product Manager",
       "category": "Core PM",
-      "url": "https://in.indeed.com/viewjob?jk=0f93d89ae6be34fb",
-      "source": "Indeed",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010346712734",
+      "source": "Glassdoor",
       "featured": true
     },
     {
-      "id": "karta-ai-founding-ai-pm",
-      "company": "Karta AI",
-      "role": "Founding AI PM",
+      "id": "blue-yonder-senior-product-manager-analytics-ai",
+      "company": "Blue Yonder",
+      "role": "Senior Product Manager - Analytics/AI",
+      "category": "Senior & Lead PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010347096293",
+      "source": "Glassdoor",
+      "featured": true
+    },
+    {
+      "id": "adci-blr-14-sez-senior-product-manager-technical",
+      "company": "ADCI - BLR 14 SEZ",
+      "role": "Senior Product Manager, Technical",
+      "category": "Senior & Lead PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010347178299",
+      "source": "Glassdoor",
+      "featured": true
+    },
+    {
+      "id": "tech-data-national-product-manager-microsoft-cloud",
+      "company": "Tech Data",
+      "role": "National Product Manager- Microsoft Cloud",
+      "category": "Senior & Lead PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010346684393",
+      "source": "Glassdoor"
+    },
+    {
+      "id": "corelight-principal-product-manager-threat-detection",
+      "company": "Corelight",
+      "role": "Principal Product Manager - Threat Detection",
+      "category": "Senior & Lead PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010347435236",
+      "source": "Glassdoor",
+      "featured": true
+    },
+    {
+      "id": "mstack-ai-senior-product-manager",
+      "company": "Mstack AI",
+      "role": "Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "url": "https://www.linkedin.com/jobs/view/4498088348",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "workspan-product-manager",
+      "company": "WorkSpan",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "https://ats.rippling.com/workspan-inc/jobs/748c1006-f1bd-48d2-a54d-395796511fd6?jobSite=Indeed",
+      "source": "Rippling"
+    },
+    {
+      "id": "sun-pharma-laboratories-ltd-product-manager",
+      "company": "Sun Pharma Laboratories Ltd",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "https://careers.sunpharma.com/job/Mumbai-Product-Manager/62132344/",
+      "source": "Sun Pharma Careers"
+    },
+    {
+      "id": "capgemini-fbs-customer-experience-product-manager-ai-llm-operations",
+      "company": "Capgemini",
+      "role": "FBS- Customer Experience Product Manager - AI/ LLM /Operations",
       "category": "AI PM",
-      "url": "https://in.indeed.com/viewjob?jk=0bd11b48c592545e",
-      "source": "Indeed",
-      "featured": true
+      "url": "https://apply.workable.com/j/82B1D4565A",
+      "source": "Workable"
     },
     {
-      "id": "gushwork-apm",
-      "company": "Gushwork",
-      "role": "APM",
-      "category": "APM",
-      "url": "https://in.indeed.com/viewjob?jk=60d533820b090897",
-      "source": "Indeed",
-      "featured": true
+      "id": "logward-staff-product-manager-intelligent-orchestration",
+      "company": "Logward",
+      "role": "Staff Product Manager - Intelligent Orchestration",
+      "category": "Senior & Lead PM",
+      "url": "https://jobs.smartrecruiters.com/Shippeo/744000165740529-staff-product-manager-intelligent-orchestration",
+      "source": "SmartRecruiters"
     },
     {
-      "id": "gammamoney-apm",
-      "company": "GammaMoney",
-      "role": "APM",
-      "category": "APM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010340775855",
-      "source": "Glassdoor",
-      "featured": true
-    },
-    {
-      "id": "akasa-finance-pm",
-      "company": "Akasa Finance",
-      "role": "PM",
-      "category": "Core PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010338282517",
-      "source": "Glassdoor",
-      "featured": false
-    },
-    {
-      "id": "entain-ivy-pm",
-      "company": "Entain (Ivy)",
-      "role": "PM",
-      "category": "Core PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010339147577",
-      "source": "Glassdoor",
-      "featured": false
-    },
-    {
-      "id": "the-luxury-closet-pm",
-      "company": "The Luxury Closet",
-      "role": "PM",
-      "category": "Core PM",
-      "url": "https://in.indeed.com/viewjob?jk=c7c27455866525cd",
-      "source": "Indeed",
-      "featured": false
-    },
-    {
-      "id": "wego-pm",
-      "company": "wego",
-      "role": "PM",
-      "category": "Core PM",
-      "url": "https://careers.wego.com/jobs/8800354-product-manager",
-      "source": "Wego Careers",
-      "featured": false
-    },
-    {
-      "id": "te-connectivity-pm",
-      "company": "TE Connectivity",
-      "role": "PM",
-      "category": "Core PM",
-      "url": "https://careers.te.com/job/Specialist-Product-Management/162837-en_US",
-      "source": "TE Careers",
-      "featured": false
-    },
-    {
-      "id": "vertiv-pm",
-      "company": "Vertiv",
-      "role": "PM",
-      "category": "Core PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010339397401",
-      "source": "Glassdoor",
-      "featured": false
-    },
-    {
-      "id": "huron-consulting-group-pm",
-      "company": "Huron Consulting Group",
-      "role": "PM",
-      "category": "Core PM",
-      "url": "https://in.indeed.com/viewjob?jk=2ea2d1e2411ee037",
-      "source": "Indeed",
-      "featured": false
-    },
-    {
-      "id": "cgi-pm",
-      "company": "CGI",
-      "role": "PM",
-      "category": "Core PM",
-      "url": "https://in.indeed.com/viewjob?jk=581f0585bd7f28ee",
-      "source": "Indeed",
-      "featured": false
-    },
-    {
-      "id": "digirank-ai-pm",
-      "company": "Digirank",
-      "role": "AI PM",
+      "id": "prismforce-private-limited-product-manager-ai-ml-products-data-analytics",
+      "company": "Prismforce Private Limited",
+      "role": "Product Manager – AI/ML Products & Data Analytics",
       "category": "AI PM",
-      "url": "https://in.indeed.com/viewjob?jk=9fe9b3b10b8041ab",
-      "source": "Indeed",
-      "featured": false
+      "url": "https://prismforce.keka.com/careers/jobdetails/172375?source=indeed%20job%20posts",
+      "source": "Keka"
     },
     {
-      "id": "digirank-pm",
-      "company": "Digirank",
-      "role": "PM",
+      "id": "axi-senior-technical-product-manager-ai-platforms",
+      "company": "Axi",
+      "role": "(Senior) Technical Product Manager – AI Platforms",
+      "category": "AI PM",
+      "url": "https://grnh.se/ji1z93dk7us",
+      "source": "Greenhouse",
+      "featured": true
+    },
+    {
+      "id": "brained-product-manager-head",
+      "company": "Brained",
+      "role": "Product Manager Head",
+      "category": "Senior & Lead PM",
+      "url": "http://in.indeed.com/job/product-manager-head-77d73eeaa6322ce0",
+      "source": "Indeed"
+    },
+    {
+      "id": "cybrilla-associate-product-manager",
+      "company": "Cybrilla",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010345940174",
+      "source": "Glassdoor"
+    },
+    {
+      "id": "optum-product-manager",
+      "company": "Optum",
+      "role": "Product Manager",
       "category": "Core PM",
-      "url": "https://in.indeed.com/viewjob?jk=87d7c64c5bc5cf2c",
-      "source": "Indeed",
-      "featured": false
+      "url": "https://uhg.taleo.net/careersection/10780/jobdetail.ftl?job=2393497&lang=en",
+      "source": "Taleo"
     },
     {
-      "id": "broadridge-lead-pm",
-      "company": "Broadridge",
-      "role": "Lead PM",
-      "category": "Senior & Lead PM",
-      "url": "https://in.indeed.com/viewjob?jk=7919b7fdd2a1e879",
-      "source": "Indeed",
-      "featured": false
+      "id": "artem-healthtech-private-limited-product-manager",
+      "company": "Artem Healthtech Private Limited",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010344725552",
+      "source": "Glassdoor"
     },
     {
-      "id": "teradata-sr-staff-pm",
-      "company": "Teradata",
-      "role": "Sr. Staff PM",
-      "category": "Senior & Lead PM",
-      "url": "https://in.indeed.com/viewjob?jk=014500880ac3378d",
-      "source": "Indeed",
-      "featured": false
+      "id": "appsforbharat-product-manager",
+      "company": "AppsForBharat",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010345140839",
+      "source": "Glassdoor"
     },
     {
-      "id": "highlevel-spm",
-      "company": "HighLevel",
-      "role": "SPM",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010336690565",
-      "source": "Glassdoor",
-      "featured": false
+      "id": "eaton-product-manager",
+      "company": "Eaton",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010344994428",
+      "source": "Glassdoor"
     },
     {
-      "id": "tesco-spm",
-      "company": "Tesco",
-      "role": "SPM",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010341125538",
-      "source": "Glassdoor",
-      "featured": false
+      "id": "abhibus-associate-product-manager",
+      "company": "AbhiBus",
+      "role": "Associate / Product Manager",
+      "category": "APM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010343483809",
+      "source": "Glassdoor"
     },
     {
-      "id": "bidgely-spm",
-      "company": "Bidgely",
-      "role": "SPM",
-      "category": "Senior & Lead PM",
-      "url": "https://in.indeed.com/viewjob?jk=eb8d3808eac2b562",
-      "source": "Indeed",
-      "featured": false
+      "id": "jubilant-generics-limited-product-manager",
+      "company": "Jubilant Generics Limited",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010343715200",
+      "source": "Glassdoor"
     },
     {
-      "id": "blackhawk-network-spm",
-      "company": "Blackhawk Network",
-      "role": "SPM",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010336119355",
-      "source": "Glassdoor",
-      "featured": false
+      "id": "navex-associate-product-manager",
+      "company": "NAVEX",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010343720693",
+      "source": "Glassdoor"
     },
     {
-      "id": "blackbaud-spm",
-      "company": "Blackbaud",
-      "role": "SPM",
-      "category": "Senior & Lead PM",
-      "url": "https://in.indeed.com/viewjob?jk=2f8ab328f3f9ecaf",
-      "source": "Indeed",
-      "featured": false
+      "id": "zycus-infotech-ai-product-manager-zycus",
+      "company": "Zycus Infotech",
+      "role": "AI Product Manager - Zycus",
+      "category": "AI PM",
+      "url": "https://zycus.sensehq.com/careers/jobs/57719",
+      "source": "SenseHQ"
     },
     {
-      "id": "palo-alto-networks-principal-pm",
-      "company": "Palo Alto Networks",
-      "role": "Principal PM",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010339541026",
-      "source": "Glassdoor",
-      "featured": false
-    },
-    {
-      "id": "bmc-software-principal-pm",
-      "company": "BMC Software",
-      "role": "Principal PM",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010339405162",
-      "source": "Glassdoor",
-      "featured": false
-    },
-    {
-      "id": "coupa-spm",
-      "company": "Coupa",
-      "role": "SPM",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010335088217",
-      "source": "Glassdoor",
-      "featured": false
-    },
-    {
-      "id": "target-spm",
-      "company": "Target",
-      "role": "SPM",
-      "category": "Senior & Lead PM",
-      "url": "https://corporate.target.com/job/id/R0000481212",
-      "source": "Target Careers",
-      "featured": false
-    },
-    {
-      "id": "novartis-ai-pm",
+      "id": "novartis-associate-director-product-owner-fuse-platform",
       "company": "Novartis",
-      "role": "AI PM",
-      "category": "AI PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010335694449",
+      "role": "Associate Director, Product Owner, FUSE Platform",
+      "category": "Senior & Lead PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010344033046",
       "source": "Glassdoor",
-      "featured": false
+      "featured": true
     },
     {
-      "id": "gsk-staff-ai-pm",
-      "company": "GSK",
-      "role": "Staff AI PM",
-      "category": "AI PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010335373448",
-      "source": "Glassdoor",
-      "featured": false
+      "id": "basecraft-product-manager-credit-lending-platform",
+      "company": "basecraft",
+      "role": "Product Manager – Credit & Lending Platform",
+      "category": "Core PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010343792292",
+      "source": "Glassdoor"
     },
     {
-      "id": "hirezy-ai-ai-pm",
-      "company": "Hirezy.ai",
-      "role": "AI PM",
+      "id": "the-nielsen-company-senior-product-manager-i",
+      "company": "The Nielsen Company",
+      "role": "Senior Product Manager I",
+      "category": "Senior & Lead PM",
+      "url": "https://jobs.smartrecruiters.com/TheNielsenCompany/3743990017239695-senior-product-manager-i",
+      "source": "SmartRecruiters"
+    },
+    {
+      "id": "basecraft-ai-product-manager-voice-agents-for-bfsi",
+      "company": "basecraft",
+      "role": "AI Product Manager – Voice Agents for BFSI",
       "category": "AI PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010336496273",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010343666253",
+      "source": "Glassdoor"
+    },
+    {
+      "id": "zartek-technologies-product-manager",
+      "company": "Zartek Technologies",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010344480450",
+      "source": "Glassdoor"
+    },
+    {
+      "id": "ebay-sr-product-manager-digital-services-ai",
+      "company": "eBay",
+      "role": "Sr. Product Manager, Digital Services AI",
+      "category": "AI PM",
+      "url": "https://www.linkedin.com/jobs/view/4472695766",
+      "source": "LinkedIn",
+      "featured": true
+    },
+    {
+      "id": "purplle-com-senior-product-manager-retention-and-post-order-experience",
+      "company": "Purplle.com",
+      "role": "Senior Product Manager -Retention and Post-Order Experience",
+      "category": "Senior & Lead PM",
+      "url": "https://purplle.turbohire.co/job/publicjobs/c0foZR5GTQC_klwUPadr6o8gHWZotZedTKqgID9m9LNGmcNQvGwC6Tr5UwbZsAlx",
+      "source": "TurboHire"
+    },
+    {
+      "id": "kotak-securities-ltd-product-manager-digital-banking-kotak-811-0434-1419-1085287",
+      "company": "Kotak Securities Ltd",
+      "role": "Product Manager_Digital Banking Kotak 811_0434_1419_1085287",
+      "category": "Core PM",
+      "url": "https://hcbt.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/requisitions/preview/278768",
+      "source": "Oracle Cloud"
+    },
+    {
+      "id": "jove-product-manager",
+      "company": "JoVE",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "https://apply.workable.com/j/901D403081",
+      "source": "Workable"
+    },
+    {
+      "id": "nykaa-staff-product-manager-post-order-ai",
+      "company": "Nykaa",
+      "role": "Staff Product Manager - Post Order & AI",
+      "category": "AI PM",
+      "url": "https://www.linkedin.com/jobs/view/4497139475",
+      "source": "LinkedIn",
+      "featured": true
+    },
+    {
+      "id": "responsive-product-manager-ii",
+      "company": "Responsive",
+      "role": "Product Manager II",
+      "category": "Core PM",
+      "url": "https://www.linkedin.com/jobs/view/4495705321",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "amazon-senior-product-manager-technical-rbs-tech",
+      "company": "Amazon",
+      "role": "Senior Product Manager - Technical, RBS Tech",
+      "category": "Senior & Lead PM",
+      "url": "https://www.linkedin.com/jobs/view/4489989693",
+      "source": "LinkedIn",
+      "featured": true
+    },
+    {
+      "id": "niyo-associate-product-manager-credit-card",
+      "company": "Niyo",
+      "role": "Associate Product Manager - Credit Card",
+      "category": "APM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010342487284",
+      "source": "Glassdoor"
+    },
+    {
+      "id": "symphonyai-product-manager",
+      "company": "SymphonyAI",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010343240676",
+      "source": "Glassdoor"
+    },
+    {
+      "id": "te-connectivity-product-manager-v",
+      "company": "TE Connectivity",
+      "role": "PRODUCT MANAGER V",
+      "category": "Senior & Lead PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010343040310",
+      "source": "Glassdoor"
+    },
+    {
+      "id": "epam-systems-inc-product-manager-oil-gas",
+      "company": "EPAM Systems, Inc.",
+      "role": "Product Manager - Oil & Gas",
+      "category": "Core PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010342893240",
+      "source": "Glassdoor"
+    },
+    {
+      "id": "levi-strauss-associate-product-manager-sizing",
+      "company": "Levi Strauss",
+      "role": "Associate Product Manager - Sizing",
+      "category": "APM",
+      "url": "https://levistraussandco.wd5.myworkdayjobs.com/External/job/GCC-Office--ITC-Green-Center-Bengaluru-Karnataka-India/Associate-Product-Manager---Sizing_R-0160403-1",
+      "source": "Workday"
+    },
+    {
+      "id": "hirezy-ai-agent-product-manager",
+      "company": "Hirezy",
+      "role": "AI Agent Product Manager",
+      "category": "AI PM",
+      "url": "http://in.indeed.com/job/ai-agent-product-manager-6ad706e87d7399ce",
+      "source": "Indeed"
+    },
+    {
+      "id": "bharat-gram-udyog-product-manager",
+      "company": "BHARAT GRAM UDYOG",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "http://in.indeed.com/job/product-manager-110d82b1ae31db94",
+      "source": "Indeed"
+    },
+    {
+      "id": "cadila-pharmaceuticals-product-manager",
+      "company": "Cadila Pharmaceuticals",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "https://careers.cadilapharma.com/in/en/job/26359",
+      "source": "Cadila Careers"
+    },
+    {
+      "id": "hdfc-bank-product-manager-ibig",
+      "company": "HDFC Bank",
+      "role": "Product Manager- IBIG",
+      "category": "Core PM",
+      "url": "https://hdfcbank.ripplehire.com/candidate/?token=pvB5iAMcmu4ydUh2IW2O&source=CAREERSITE#detail/job/87333",
+      "source": "RippleHire"
+    },
+    {
+      "id": "wells-fargo-lead-product-manager",
+      "company": "Wells Fargo",
+      "role": "Lead Product Manager",
+      "category": "Senior & Lead PM",
+      "url": "https://wd1.myworkdaysite.com/recruiting/wf/WellsFargoJobs/job/Hyderabad-India/Lead-Product-Manager_R-580375",
+      "source": "Workday",
+      "featured": true
+    },
+    {
+      "id": "neodove-technologies-pvt-ltd-associate-product-manager",
+      "company": "NeoDove Technologies Pvt. Ltd.",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "url": "https://neodove.com/career/#",
+      "source": "NeoDove Careers"
+    },
+    {
+      "id": "levi-strauss-product-manager-i-last-mile",
+      "company": "Levi Strauss",
+      "role": "Product Manager I, Last Mile",
+      "category": "Core PM",
+      "url": "https://levistraussandco.wd5.myworkdayjobs.com/External/job/GCC-Office--ITC-Green-Center-Bengaluru-Karnataka-India/Product-Manager-I--Last-Mile_R-0160402",
+      "source": "Workday"
+    },
+    {
+      "id": "cliniqon-rcm-pvt-ltd-product-manager",
+      "company": "Cliniqon RCM Pvt Ltd",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "http://in.indeed.com/job/product-manager-3f18fa9ab66047cf",
+      "source": "Indeed"
+    },
+    {
+      "id": "broadridge-senior-product-owner",
+      "company": "Broadridge",
+      "role": "Senior Product Owner",
+      "category": "Senior & Lead PM",
+      "url": "https://broadridge.wd5.myworkdayjobs.com/Careers/job/Bengaluru-EPIP-Industrial-Area/Senior-Product-Owner_JR1086427",
+      "source": "Workday"
+    },
+    {
+      "id": "kovai-co-lead-product-manager",
+      "company": "Kovai.co",
+      "role": "Lead Product Manager",
+      "category": "Senior & Lead PM",
+      "url": "https://kovaico.careers-page.com/jobs/5a785d92-2533-4207-af89-b4950450185d?utm_medium=free_job_board&utm_source=indeed",
+      "source": "Kovai.co Careers"
+    },
+    {
+      "id": "edmo-product-manager",
+      "company": "Edmo",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "https://edmo.keka.com/careers/jobdetails/148997?source=indeed%20job%20posts",
+      "source": "Keka"
+    },
+    {
+      "id": "nutanix-senior-product-manager-ai-infrastructure-management",
+      "company": "Nutanix",
+      "role": "Senior Product Manager - AI Infrastructure Management",
+      "category": "AI PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010341414287",
       "source": "Glassdoor",
-      "featured": false
+      "featured": true
+    },
+    {
+      "id": "google-product-manager-google-one-ai-upgrades",
+      "company": "Google",
+      "role": "Product Manager, Google One, AI Upgrades",
+      "category": "AI PM",
+      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010341507312",
+      "source": "Glassdoor",
+      "featured": true
+    },
+    {
+      "id": "cin7-product-manager-ai",
+      "company": "Cin7",
+      "role": "Product Manager, AI",
+      "category": "AI PM",
+      "url": "https://www.linkedin.com/jobs/view/4481296870",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "microsoft-principal-product-manager",
+      "company": "Microsoft",
+      "role": "Principal Product Manager",
+      "category": "Senior & Lead PM",
+      "url": "https://apply.careers.microsoft.com/careers/job/1970393557111076?utm_source=indeed&domain=microsoft.com",
+      "source": "Microsoft Careers",
+      "featured": true
+    },
+    {
+      "id": "medianv-product-manager",
+      "company": "MediaNV",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "url": "http://in.indeed.com/job/product-manager-966fa84ec914fb9a",
+      "source": "Indeed"
+    },
+    {
+      "id": "acn-infotech-product-manager-e-commerce-client-management",
+      "company": "ACN INFOTECH",
+      "role": "Product Manager – E-Commerce & Client Management",
+      "category": "Core PM",
+      "url": "http://in.indeed.com/job/product-manager-e-commerce-client-management-3d457bfcd004bc35",
+      "source": "Indeed"
+    },
+    {
+      "id": "dynamichire-solutions-product-manager-travel-tech",
+      "company": "DynamicHire Solutions",
+      "role": "Product Manager (Travel Tech)",
+      "category": "Core PM",
+      "url": "http://in.indeed.com/job/product-manager-travel-tech-94ebe939dc7067dd",
+      "source": "Indeed"
+    },
+    {
+      "id": "responsive-senior-product-manager",
+      "company": "Responsive",
+      "role": "Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "url": "https://www.linkedin.com/jobs/view/4494828580",
+      "source": "LinkedIn"
     }
   ]
 }
