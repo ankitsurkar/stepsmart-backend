@@ -23,8 +23,9 @@ import {
 import { RamayanaChroniclePage } from './RamayanaChroniclePage';
 import { BlueStoneRcaComponent } from './BlueStoneRcaPage';
 import { WhichPmSpinnerPage } from './WhichPmSpinnerPage';
+import { TenThousandMistakeCase } from './TenThousandMistakeCase';
 
-export type SimulatorTab = 'ramayana-1' | 'ramayana-2' | 'ramayana-3' | 'causeway' | 'bluestone-rca' | 'which-pm';
+export type SimulatorTab = '10k-mistake' | 'ramayana-1' | 'ramayana-2' | 'ramayana-3' | 'causeway' | 'bluestone-rca' | 'which-pm';
 
 interface RubricDimension {
   id: string;
@@ -685,6 +686,7 @@ export function CaseSimulatorPage({ defaultTab }: { defaultTab?: SimulatorTab })
     if (t === 'causeway' || t === 'bridge' || t === 'ramsetu' || t === 'guesstimate') return 'causeway';
     if (t === 'bluestone-rca' || t === 'bluestone' || t === 'rca') return 'bluestone-rca';
     if (t === 'which-pm' || t === 'spinner' || t === 'whichpm') return 'which-pm';
+    if (t === '10k-mistake' || t === '10000-mistake' || t === 'mistake' || t === 'wsjf') return '10k-mistake';
     return null;
   };
 
@@ -731,6 +733,7 @@ export function CaseSimulatorPage({ defaultTab }: { defaultTab?: SimulatorTab })
   }, []);
 
   const CASES_LIST = [
+    { id: '10k-mistake' as SimulatorTab, title: 'The $10,000 Mistake', subtitle: 'Feature Sequencing & Revenue', icon: '💸', badge: 'Easy – Medium' },
     { id: 'bluestone-rca' as SimulatorTab, title: 'BlueStone: Product RCA', subtitle: 'Revenue +5%, Gross Profit -15%', icon: '💎', badge: 'Product RCA' },
     { id: 'causeway' as SimulatorTab, title: 'Ram Setu Causeway', subtitle: 'Stone Estimation Challenge', icon: '🪨', badge: 'Guesstimate' },
     { id: 'ramayana-1' as SimulatorTab, title: 'Ramayana Chronicle: Drop 1', subtitle: 'The Royal Dilemma at Dawn', icon: '🏹', badge: 'Drop 1' },
@@ -908,6 +911,12 @@ export function CaseSimulatorPage({ defaultTab }: { defaultTab?: SimulatorTab })
       </header>
 
       {/* ── Active Case Views ───────────────────────────────────────────── */}
+      {activeTab === '10k-mistake' && (
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+          <TenThousandMistakeCase />
+        </div>
+      )}
+
       {activeTab === 'which-pm' && (
         <WhichPmSpinnerPage isEmbedded={true} />
       )}

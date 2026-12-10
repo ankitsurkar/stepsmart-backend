@@ -141,6 +141,7 @@ export function AdminCaseSimulatorManager({ currentBatch = 'course-002' }: { cur
 
   // Case Metadata
   const CASES = [
+    { id: '10k-mistake', title: '💸 The $10,000 Mistake', badge: 'Easy – Medium · Locked Reveal', type: 'Prioritization' },
     { id: 'bluestone-rca', title: '💎 BlueStone: Product RCA', badge: 'Live Case · 43 Inquiries', type: 'Product RCA' },
     { id: 'causeway', title: '🪨 Ram Setu Causeway', badge: 'Interactive Guesstimate', type: 'Guesstimate' },
     { id: 'ramayana-1', title: '🏹 Ramayana Chronicle: Drop 1', badge: 'The Royal Dilemma', type: 'Chronicle' },
