@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Lock,
+  Unlock,
   CheckCircle2,
+  XCircle,
   RotateCcw,
   Clock,
   DollarSign,
   TrendingUp,
   HelpCircle,
-  Calendar,
-  Send
+  Send,
+  Lightbulb
 } from 'lucide-react';
 
 type OptionKey = 'A' | 'B' | 'C' | 'D';
@@ -16,40 +17,42 @@ type OptionKey = 'A' | 'B' | 'C' | 'D';
 interface CaseOption {
   key: OptionKey;
   text: string;
+  isCorrect: boolean;
+  feedback: string;
 }
 
 const CASE_OPTIONS: CaseOption[] = [
   {
     key: 'A',
-    text: 'Build Feature X first, then Feature Y — it earns $10,000 in the first 3 months, beating Y-first.'
+    text: 'Build Feature X first, then Feature Y — it earns $10,000 in the first 3 months, beating Y-first.',
+    isCorrect: false,
+    feedback:
+      'If you build X first (Months 1–2), you earn $0 for two months and $10,000 in Month 3 ($10,000 total).'
   },
   {
     key: 'B',
-    text: 'Build Feature Y first, then Feature X — it earns $12,000 in the first 3 months ($2,000 more).'
+    text: 'Build Feature Y first, then Feature X — it earns $12,000 in the first 3 months ($2,000 more).',
+    isCorrect: true,
+    feedback:
+      "Building Y in Month 1 lets it earn $6,000 in Month 2 and $6,000 in Month 3 while X is being built ($12,000 total). From Month 4 onward, both are live ($16,000/mo) in either order—so Y-first puts you $2,000 ahead permanently. Using WSJF (Value / Duration), Y yields $6,000 per build-month vs. X's $5,000 per build-month."
   },
   {
     key: 'C',
-    text: "Order doesn't matter — both sequences earn $16,000 by the end of Month 3."
+    text: "Order doesn't matter — both sequences earn $16,000 by the end of Month 3.",
+    isCorrect: false,
+    feedback:
+      '$16,000/month only begins in Month 4 once both features are live. During Months 1–3, sequencing determines how early revenue starts compounding.'
   },
   {
     key: 'D',
-    text: 'Build Feature X first because it has a higher revenue return per month of engineering effort.'
+    text: 'Build Feature X first because it has a higher revenue return per month of engineering effort.',
+    isCorrect: false,
+    feedback:
+      'Divide monthly value by build duration: Feature X is $10,000 / 2 = $5,000 per build-month, whereas Feature Y is $6,000 / 1 = $6,000 per build-month.'
   }
 ];
 
-/*
- * LOCKED FOR TOMORROW'S REVEAL (do not expose in runtime bundle until reveal day):
- *
- * Correct Option: B
- *
- * Feedback / Explanation:
- * - A (Incorrect): If you build X first (Months 1–2), you earn $0 for two months and $10,000 in Month 3 ($10,000 total).
- * - B (Correct): Building Y in Month 1 lets it earn $6,000 in Month 2 and $6,000 in Month 3 while X is being built ($12,000 total).
- *   From Month 4 onward, both are live ($16,000/mo) in either order—so Y-first puts you $2,000 ahead permanently.
- *   Using WSJF (Value / Duration), Y yields $6,000 per build-month vs. X's $5,000 per build-month.
- * - C (Incorrect): $16,000/month only begins in Month 4 once both features are live. During Months 1–3, sequencing determines how early revenue starts compounding.
- * - D (Incorrect): Divide monthly value by build duration: Feature X is $10,000 / 2 = $5,000 per build-month, whereas Feature Y is $6,000 / 1 = $6,000 per build-month.
- */
+const CORRECT_OPTION: OptionKey = 'B';
 
 const STORAGE_KEY = 'pmx_10k_mistake_submission_v1';
 
@@ -123,9 +126,9 @@ export function TenThousandMistakeCase() {
             </span>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 bg-slate-100 text-[#141413] font-mono text-[11px] font-bold px-3 py-1 rounded-full border-2 border-[#141413]">
-            <Lock className="w-3.5 h-3.5 text-amber-600" />
-            <span>Explanation Unlocks Tomorrow</span>
+          <span className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-900 font-mono text-[11px] font-bold px-3 py-1 rounded-full border-2 border-[#141413]">
+            <Unlock className="w-3.5 h-3.5 text-emerald-700" />
+            <span>Explanation Unlocked</span>
           </span>
         </div>
 
@@ -214,6 +217,25 @@ export function TenThousandMistakeCase() {
           {CASE_OPTIONS.map((opt) => {
             const isSelected = selectedOption === opt.key;
             const isDisabled = Boolean(submitted);
+            const showResult = Boolean(submitted);
+
+            let cardClasses = 'bg-white hover:bg-[#FFFDF5] shadow-[1.5px_1.5px_0px_0px_#141413]';
+            let badgeClasses = 'bg-white text-[#141413]';
+
+            if (showResult) {
+              if (opt.isCorrect) {
+                cardClasses = 'bg-emerald-50 shadow-[3px_3px_0px_0px_#141413]';
+                badgeClasses = 'bg-emerald-600 text-white';
+              } else if (isSelected) {
+                cardClasses = 'bg-rose-50 shadow-[2px_2px_0px_0px_#141413]';
+                badgeClasses = 'bg-rose-600 text-white';
+              } else {
+                cardClasses = 'bg-white opacity-75';
+              }
+            } else if (isSelected) {
+              cardClasses = 'bg-[#FEF08A] shadow-[3px_3px_0px_0px_#141413] translate-x-[-1px] translate-y-[-1px]';
+              badgeClasses = 'bg-[#141413] text-white';
+            }
 
             return (
               <button
@@ -221,22 +243,24 @@ export function TenThousandMistakeCase() {
                 type="button"
                 disabled={isDisabled}
                 onClick={() => setSelectedOption(opt.key)}
-                className={`w-full text-left p-4 rounded-xl border-2 border-[#141413] transition-all flex items-start gap-3.5 ${
-                  isSelected
-                    ? 'bg-[#FEF08A] shadow-[3px_3px_0px_0px_#141413] translate-x-[-1px] translate-y-[-1px]'
-                    : 'bg-white hover:bg-[#FFFDF5] shadow-[1.5px_1.5px_0px_0px_#141413]'
-                } ${isDisabled ? 'cursor-default opacity-90' : 'cursor-pointer'}`}
+                className={`w-full text-left p-4 rounded-xl border-2 border-[#141413] transition-all flex items-start gap-3.5 ${cardClasses} ${
+                  isDisabled ? 'cursor-default' : 'cursor-pointer'
+                }`}
               >
                 <span
-                  className={`w-8 h-8 rounded-lg border-2 border-[#141413] font-mono font-black text-sm flex items-center justify-center shrink-0 ${
-                    isSelected ? 'bg-[#141413] text-white' : 'bg-white text-[#141413]'
-                  }`}
+                  className={`w-8 h-8 rounded-lg border-2 border-[#141413] font-mono font-black text-sm flex items-center justify-center shrink-0 ${badgeClasses}`}
                 >
                   {opt.key}
                 </span>
-                <span className="text-sm sm:text-base font-bold text-[#141413] leading-snug pt-0.5">
+                <span className="text-sm sm:text-base font-bold text-[#141413] leading-snug pt-0.5 flex-1">
                   {opt.text}
                 </span>
+                {showResult && opt.isCorrect && (
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                )}
+                {showResult && !opt.isCorrect && isSelected && (
+                  <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                )}
               </button>
             );
           })}
@@ -245,7 +269,7 @@ export function TenThousandMistakeCase() {
         {!submitted && (
           <div className="space-y-3 pt-2">
             <label className="block text-xs font-mono font-black uppercase tracking-wider text-slate-600">
-              Optional: Jot down your reasoning / math (saved locally for tomorrow&apos;s reveal)
+              Optional: Jot down your reasoning / math
             </label>
             <textarea
               value={reasoning}
@@ -257,7 +281,7 @@ export function TenThousandMistakeCase() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <p className="text-xs text-slate-500 font-medium">
-                Select an option above to lock in your answer.
+                Select an option above to reveal the full explanation.
               </p>
               <button
                 type="submit"
@@ -265,7 +289,7 @@ export function TenThousandMistakeCase() {
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-[#141413] bg-[#188ab2] hover:bg-[#147496] disabled:bg-slate-200 disabled:text-slate-400 text-white font-black text-sm shadow-[3px_3px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer disabled:cursor-not-allowed"
               >
                 <Send className="w-4 h-4" />
-                <span>Lock In Answer</span>
+                <span>Submit &amp; Reveal Explanation</span>
               </button>
             </div>
           </div>
@@ -273,52 +297,100 @@ export function TenThousandMistakeCase() {
 
         {submitted && (
           <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-[#141413]/20">
-            <div className="flex items-center gap-2 text-sm font-bold text-emerald-700">
-              <CheckCircle2 className="w-5 h-5 shrink-0" />
-              <span>Your answer (Option {submitted.selectedOption}) is locked in!</span>
-            </div>
+            {submitted.selectedOption === CORRECT_OPTION ? (
+              <div className="flex items-center gap-2 text-sm font-bold text-emerald-700">
+                <CheckCircle2 className="w-5 h-5 shrink-0" />
+                <span>Correct! Option B maximizes 3-month revenue ($12,000).</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 text-sm font-bold text-rose-700">
+                <XCircle className="w-5 h-5 shrink-0" />
+                <span>
+                  You picked Option {submitted.selectedOption} — Option {CORRECT_OPTION} is correct.
+                </span>
+              </div>
+            )}
             <button
               type="button"
               onClick={handleReset}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-[#141413] bg-white hover:bg-[#FEF08A] text-xs font-black text-[#141413] shadow-[2px_2px_0px_0px_#141413] cursor-pointer transition-all"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Change Answer</span>
+              <span>Try Again</span>
             </button>
           </div>
         )}
       </form>
 
-      {/* ── Locked Explanation Card ── */}
-      <div className="bg-[#FFFDF5] rounded-2xl border-[3px] border-[#141413] p-6 sm:p-8 shadow-[4px_4px_0px_0px_#141413]">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl border-2 border-[#141413] bg-[#FEF08A] flex items-center justify-center shrink-0 shadow-[2px_2px_0px_0px_#141413]">
-            <Lock className="w-6 h-6 text-[#141413]" />
-          </div>
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-lg font-black text-[#141413]">
-                Feedback &amp; Explanation Locked
-              </h3>
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-[#141413]">
-                <Calendar className="w-3 h-3" />
-                Revealing Tomorrow
-              </span>
+      {/* ── Unlocked Feedback / Explanation Card ── */}
+      {submitted ? (
+        <div className="bg-[#FFFDF5] rounded-2xl border-[3px] border-[#141413] p-6 sm:p-8 shadow-[4px_4px_0px_0px_#141413] space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl border-2 border-[#141413] bg-[#FEF08A] flex items-center justify-center shrink-0 shadow-[2px_2px_0px_0px_#141413]">
+              <Lightbulb className="w-5 h-5 text-[#141413]" />
             </div>
-            <p className="text-sm text-slate-600 font-medium leading-relaxed">
-              The correct answer, month-by-month revenue breakdown, and WSJF prioritization explanation are locked for now and will be revealed tomorrow. Lock in your choice above and check back!
-            </p>
-            {submitted?.reasoning && (
-              <div className="mt-3 p-3 rounded-xl bg-white border-2 border-[#141413]/20 text-xs text-slate-700">
-                <span className="font-mono font-black uppercase text-[10px] text-slate-400 block mb-1">
-                  Your Saved Notes
-                </span>
-                {submitted.reasoning}
+            <div>
+              <h3 className="text-lg font-black text-[#141413]">
+                Feedback &amp; Explanation
+              </h3>
+              <p className="text-xs font-mono font-bold uppercase text-slate-500">
+                WSJF &amp; Sequencing Breakdown
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {CASE_OPTIONS.map((opt) => (
+              <div
+                key={opt.key}
+                className={`p-4 rounded-xl border-2 border-[#141413] ${
+                  opt.isCorrect ? 'bg-emerald-50' : 'bg-white'
+                }`}
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <span
+                    className={`text-xs font-mono font-black uppercase px-2 py-0.5 rounded border border-[#141413] ${
+                      opt.isCorrect
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-100 text-[#141413]'
+                    }`}
+                  >
+                    {opt.key} ({opt.isCorrect ? 'Correct' : 'Incorrect'})
+                  </span>
+                </div>
+                <p className="text-sm text-[#141413] font-medium leading-relaxed">
+                  {opt.feedback}
+                </p>
               </div>
-            )}
+            ))}
+          </div>
+
+          {submitted.reasoning && (
+            <div className="p-3.5 rounded-xl bg-white border-2 border-[#141413]/20 text-xs text-slate-700">
+              <span className="font-mono font-black uppercase text-[10px] text-slate-400 block mb-1">
+                Your Saved Notes
+              </span>
+              {submitted.reasoning}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="bg-[#FFFDF5] rounded-2xl border-[3px] border-[#141413] p-6 sm:p-8 shadow-[4px_4px_0px_0px_#141413]">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl border-2 border-[#141413] bg-[#FEF08A] flex items-center justify-center shrink-0 shadow-[2px_2px_0px_0px_#141413]">
+              <Lightbulb className="w-6 h-6 text-[#141413]" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-lg font-black text-[#141413]">
+                Explanation Ready
+              </h3>
+              <p className="text-sm text-slate-600 font-medium leading-relaxed">
+                Select an option above and click <span className="font-bold text-[#141413]">Submit &amp; Reveal Explanation</span> to see the full breakdown for all four choices.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
