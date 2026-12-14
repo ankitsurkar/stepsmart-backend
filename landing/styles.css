@@ -21,15 +21,35 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
-  scroll-padding-top: 90px;
+  scroll-padding-top: calc(96px + env(safe-area-inset-top, 0px));
   overflow-x: clip;
 }
 
 body {
   font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
-  background-color: #FFFFFF;
-  color: #111111;
+  background-color: #FDFCF7;
+  color: #141413;
   overflow-x: clip;
+  overflow-wrap: break-word;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Native dialog backdrop for sample work inspection */
+dialog.pmx-sample-dialog::backdrop {
+  background: rgba(20, 20, 19, 0.72);
 }
 
 /* Navbar Resources dropdown popover positioning (modern-web-guidance) */
@@ -160,7 +180,7 @@ body {
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.65rem;
 }
 
 .case-quiz-summary::-webkit-details-marker {

@@ -1,3 +1,5 @@
+import { PMX_CONFIG, getCohortBadgeLabel } from './pmxConfig';
+
 export interface BatchConfig {
   enabled: boolean;
   batchNumber: string;
@@ -20,22 +22,22 @@ export interface BatchConfig {
 export const LOCAL_STORAGE_BATCH_KEY = 'pmx_custom_batch_config';
 
 export const DEFAULT_BATCH_CONFIG: BatchConfig = {
-  enabled: true,
-  batchNumber: "BATCH #03",
-  batchName: "PM-X ACCELERATOR",
-  programTrack: "Working Professionals & Career Switchers",
-  startDate: "December cohort filled",
-  duration: "12 Weeks Live",
-  originalPrice: "₹30,000",
-  discountedPrice: "₹30,000",
-  seatsTotal: 15,
-  seatsFilled: 5,
-  urgencyTag: "Capped at 15 seats · Joining by conversation",
-  badgeText: "APPLICATIONS OPEN 🟢",
-  earlyBirdNote: "⚡ 15-Minute Fit Call • Direct 1:1 Mentor Matching",
-  ctaText: "Connect 1:1 ➜",
-  ctaTarget: "https://wa.me/message/GH5C7YLAYIEHN1",
-  bannerMode: "auto"
+  enabled: false,
+  batchNumber: PMX_CONFIG.cohort.cohortMonth.toUpperCase(),
+  batchName: PMX_CONFIG.cohort.programmeName.toUpperCase(),
+  programTrack: 'Working Professionals & Career Switchers',
+  startDate: PMX_CONFIG.cohort.confirmedSchedule || PMX_CONFIG.cohort.cohortMonth,
+  duration: PMX_CONFIG.cohort.duration,
+  originalPrice: PMX_CONFIG.fees.startingPriceFormatted,
+  discountedPrice: PMX_CONFIG.fees.startingPriceFormatted,
+  seatsTotal: PMX_CONFIG.cohort.capacity,
+  seatsFilled: 0,
+  urgencyTag: `${PMX_CONFIG.cohort.capacityLabel} · ${PMX_CONFIG.cohort.scheduleSummary}`,
+  badgeText: getCohortBadgeLabel(),
+  earlyBirdNote: PMX_CONFIG.refund.shortLine,
+  ctaText: 'Book a 1:1 consultation ➜',
+  ctaTarget: PMX_CONFIG.links.calendarUrl,
+  bannerMode: 'auto',
 };
 
 export const getStoredBatchConfig = (): BatchConfig => {
@@ -43,38 +45,7 @@ export const getStoredBatchConfig = (): BatchConfig => {
     const raw = localStorage.getItem(LOCAL_STORAGE_BATCH_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      // Migrate legacy default student batch values to PM-X ACCELERATOR
-      if (parsed.batchName === "PM-X First Step — Student Placement Edition") {
-        parsed.batchName = DEFAULT_BATCH_CONFIG.batchName;
-      }
-      if (parsed.ctaTarget === "/students#enroll-student" || parsed.ctaTarget === "/professionals#enroll" || !parsed.ctaTarget) {
-        parsed.ctaTarget = DEFAULT_BATCH_CONFIG.ctaTarget;
-      }
-      if (parsed.ctaText === "Claim Your Cohort Pass ➜" || parsed.ctaText === "Claim Your Cohort Spot" || !parsed.ctaText) {
-        parsed.ctaText = DEFAULT_BATCH_CONFIG.ctaText;
-      }
-      if (!parsed.originalPrice) {
-        parsed.originalPrice = DEFAULT_BATCH_CONFIG.originalPrice;
-      }
-      if (!parsed.discountedPrice) {
-        parsed.discountedPrice = DEFAULT_BATCH_CONFIG.discountedPrice;
-      }
-      if (parsed.batchNumber === "BATCH #04") {
-        parsed.batchNumber = DEFAULT_BATCH_CONFIG.batchNumber;
-      }
-      if (parsed.urgencyTag === "Only 7 Seats Remaining") {
-        parsed.urgencyTag = DEFAULT_BATCH_CONFIG.urgencyTag;
-      }
-      if (parsed.seatsFilled === 18 && parsed.seatsTotal === 25) {
-        parsed.seatsFilled = DEFAULT_BATCH_CONFIG.seatsFilled;
-      }
-      if (parsed.duration === "6 Weeks Live") {
-        parsed.duration = DEFAULT_BATCH_CONFIG.duration;
-      }
-      if (parsed.startDate === "1st December 2026" || parsed.startDate === "1st January 2027") {
-        parsed.startDate = DEFAULT_BATCH_CONFIG.startDate;
-      }
-      return { ...DEFAULT_BATCH_CONFIG, ...parsed };
+      return { ...DEFAULT_BATCH_CONFIG, ...parsed, enabled: false };
     }
   } catch (e) {
     console.error('Failed to read stored batch config', e);

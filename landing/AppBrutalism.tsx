@@ -19,8 +19,10 @@ const BlueStoneRcaPage = lazy(() => import('./BlueStoneRcaPage').then(m => ({ de
 const StudentPortfoliosPage = lazy(() => import('./StudentPortfoliosPage').then(m => ({ default: m.StudentPortfoliosPage })));
 const AboutUsPage = lazy(() => import('./AboutUsPage').then(m => ({ default: m.AboutUsPage })));
 const AiBeginnersLms = lazy(() => import('./AiBeginnersLms'));
-import { AdminCaseSimulatorManager } from './AdminCaseSimulatorManager';
+const AdminCaseSimulatorManager = lazy(() => import('./AdminCaseSimulatorManager').then(m => ({ default: m.AdminCaseSimulatorManager })));
 import { DEFAULT_BLOGS, mergeWithDefaultBlogs } from './blogData';
+import { PmxHeader, PmxFooter } from './PmxChrome';
+import { PMX_CONFIG } from './pmxConfig';
 
 const PageLoader = () => (
   <div className="min-h-screen bg-[#FFFFFF] flex flex-col items-center justify-center p-8">
@@ -225,159 +227,8 @@ export const BANNER_CONFIG = {
 };
 
 export function AnnouncementBanner() {
-  const navigate = useNavigate();
-  const [events, setEvents] = useState<EventItem[]>(() => getStoredEvents());
-  const [batchConfig, setBatchConfig] = useState<BatchConfig>(() => getStoredBatchConfig());
-  const [activeTab, setActiveTab] = useState<'batch' | 'event'>('batch');
-  const [isDismissed, setIsDismissed] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem('stepsmart_banner_dismissed') === 'true';
-    } catch {
-      return false;
-    }
-  });
-
-  useEffect(() => {
-    let isMounted = true;
-    fetchPublicEvents().then(fetched => {
-      if (isMounted && fetched && fetched.length > 0) {
-        setEvents(fetched);
-      }
-    });
-
-    const handleEventsUpdate = () => setEvents(getStoredEvents());
-    const handleBatchUpdate = () => setBatchConfig(getStoredBatchConfig());
-    window.addEventListener('pmx_events_updated', handleEventsUpdate);
-    window.addEventListener('pmx_batch_updated', handleBatchUpdate);
-    return () => {
-      isMounted = false;
-      window.removeEventListener('pmx_events_updated', handleEventsUpdate);
-      window.removeEventListener('pmx_batch_updated', handleBatchUpdate);
-    };
-  }, []);
-
-  if (!BANNER_CONFIG.enabled || isDismissed) return null;
-
-  const nextUpcomingEvent = getNextUpcomingEvent(events);
-  const isBatchActive = Boolean(batchConfig.enabled);
-  const isEventActive = Boolean(nextUpcomingEvent);
-
-  // If neither is active, do not show banner
-  if (!isBatchActive && !isEventActive) {
-    return null;
-  }
-
-  // Determine current active mode
-  const currentMode = (isBatchActive && isEventActive)
-    ? (batchConfig.bannerMode === 'event_first' && activeTab === 'batch' ? 'event' : activeTab)
-    : isBatchActive
-      ? 'batch'
-      : 'event';
-
-  const handleDismiss = () => {
-    try {
-      sessionStorage.setItem('stepsmart_banner_dismissed', 'true');
-    } catch (e) {
-      console.error(e);
-    }
-    setIsDismissed(true);
-  };
-
-  return (
-    <div className="w-full bg-[#FFF3A7] border-b-[3px] border-[#111111] py-2 px-4 sm:px-6 flex items-center justify-between text-[#111111] z-50 select-none relative font-bold text-xs sm:text-sm">
-      <div className="flex-1 flex flex-col md:flex-row items-center justify-center gap-2 sm:gap-4 text-center">
-        {/* Switcher Pills if both Batch and Live Event are active */}
-        {isBatchActive && isEventActive && (
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              onClick={() => setActiveTab('batch')}
-              className={`px-2 py-0.5 text-[10px] font-black uppercase border-2 border-[#111111] transition-all cursor-pointer ${
-                currentMode === 'batch'
-                  ? 'bg-[#188ab2] text-white shadow-[1.5px_1.5px_0px_0px_rgba(17,17,17,1)]'
-                  : 'bg-white text-slate-800 hover:bg-slate-100'
-              }`}
-            >
-              🚀 New Batch
-            </button>
-            <button
-              onClick={() => setActiveTab('event')}
-              className={`px-2 py-0.5 text-[10px] font-black uppercase border-2 border-[#111111] transition-all cursor-pointer ${
-                currentMode === 'event'
-                  ? 'bg-[#188ab2] text-white shadow-[1.5px_1.5px_0px_0px_rgba(17,17,17,1)]'
-                  : 'bg-white text-slate-800 hover:bg-slate-100'
-              }`}
-            >
-              📅 Live Event
-            </button>
-          </div>
-        )}
-
-        <Link
-          to="/spinner"
-          className="hidden sm:inline-flex items-center gap-1.5 bg-[#FAF5FF] hover:bg-[#F3E8FF] text-[#6B21A8] border-2 border-[#111111] px-2.5 py-0.5 text-[10px] font-black uppercase shadow-[1.5px_1.5px_0px_0px_rgba(17,17,17,1)] active:translate-x-[0.5px] active:translate-y-[0.5px] transition-all cursor-pointer shrink-0"
-        >
-          <span>🎡</span>
-          <span>Which PM Are You? Spin Now ➜</span>
-        </Link>
-
-        {/* Dynamic Content based on active mode */}
-        {currentMode === 'batch' ? (
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 text-center">
-            <span>
-              🚀 <span className="bg-white border border-[#111111] px-1.5 py-0.2 text-[10px] font-black uppercase mr-1">{batchConfig.batchNumber || "BATCH #03"}</span>
-              {batchConfig.batchName || "PM-X ACCELERATOR"} — {batchConfig.startDate?.toLowerCase().includes('filled') ? <strong>{batchConfig.startDate}</strong> : <>Starts <strong>{batchConfig.startDate}</strong></>}{' '}
-              <span className="text-red-700 font-extrabold hidden lg:inline">({batchConfig.urgencyTag})</span>
-            </span>
-            <button
-              onClick={() => {
-                const target = batchConfig.ctaTarget || "https://wa.me/message/GH5C7YLAYIEHN1";
-                if (target.startsWith('http://') || target.startsWith('https://')) {
-                  window.open(target, '_blank', 'noopener,noreferrer');
-                } else if (target.startsWith('#')) {
-                  document.getElementById(target.slice(1))?.scrollIntoView({ behavior: 'smooth' });
-                } else if (target.includes('#')) {
-                  const [path, hash] = target.split('#');
-                  if (window.location.pathname === path) {
-                    document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
-                  } else {
-                    navigate(target);
-                  }
-                } else {
-                  navigate(target);
-                }
-              }}
-              className="bg-[#188ab2] text-white border-2 border-[#111111] px-3 py-0.5 font-extrabold text-[10px] uppercase shadow-[1.5px_1.5px_0px_0px_rgba(17,17,17,1)] active:translate-x-[0.5px] active:translate-y-[0.5px] active:shadow-[1px_1px_0px_0px_rgba(17,17,17,1)] transition-all cursor-pointer inline-block shrink-0"
-            >
-              {batchConfig.ctaText || "Connect 1:1 ➜"}
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 text-center">
-            <span>
-              📅 Next Live Masterclass: '{nextUpcomingEvent?.title}' on {nextUpcomingEvent?.dateDisplay || nextUpcomingEvent?.dateStr}{nextUpcomingEvent?.time ? ` at ${nextUpcomingEvent?.time}` : ''}
-            </span>
-            <button
-              onClick={() => {
-                navigate(`/events?id=${nextUpcomingEvent?.id}`);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="bg-[#188ab2] text-white border-2 border-[#111111] px-3 py-0.5 font-extrabold text-[10px] uppercase shadow-[1.5px_1.5px_0px_0px_rgba(17,17,17,1)] active:translate-x-[0.5px] active:translate-y-[0.5px] active:shadow-[1px_1px_0px_0px_rgba(17,17,17,1)] transition-all cursor-pointer inline-block shrink-0"
-            >
-              {BANNER_CONFIG.ctaText}
-            </button>
-          </div>
-        )}
-      </div>
-
-      <button
-        onClick={handleDismiss}
-        className="p-1 hover:bg-[#111111]/10 rounded border-2 border-transparent active:border-[#111111] transition-all ml-3 cursor-pointer shrink-0"
-        aria-label="Dismiss Banner"
-      >
-        <X className="h-4 w-4 text-[#111111]" />
-      </button>
-    </div>
-  );
+  // Stale batch/event announcement bar removed in favour of the canonical January 2027 hero badge.
+  return null;
 }
 
 // Firebase Imports
@@ -444,7 +295,7 @@ const logoSrc = "/stepsmart-logo.webp";
 export const sanketPhotoSrc = "/mentor-sanket.webp";
 export const ankitPhotoSrc = "/mentor-ankit.webp";
 export const pankajPhotoSrc = "/mentor-pankaj.webp";
-export const brochurePdfSrc = "/PM-X-Accelerator-Brochure.pdf";
+export const brochurePdfSrc = PMX_CONFIG.links.brochurePdfUrl || "";
 export const studentBrochurePdfSrc = "/PM-X-FirstStep-Brochure.pdf";
 const demoLeadsKey = "pmx_demo_leads";
 const demoUsersKey = "pmx_demo_users";
@@ -485,9 +336,11 @@ export const Logo = ({ toHome }: { toHome?: boolean }) => {
 
 
 export const startBrochureDownload = (isStudent: boolean = false) => {
+  const href = isStudent ? studentBrochurePdfSrc : PMX_CONFIG.links.brochurePdfUrl;
+  if (!href) return;
   const link = document.createElement('a');
-  link.href = isStudent ? studentBrochurePdfSrc : brochurePdfSrc;
-  link.download = isStudent ? 'PM-X-FirstStep-Brochure.pdf' : 'PM-X-Accelerator-Brochure.pdf';
+  link.href = href;
+  link.download = isStudent ? 'PM-X-FirstStep-Brochure.pdf' : PMX_CONFIG.links.brochureFilename;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   document.body.appendChild(link);
@@ -3355,49 +3208,10 @@ function BlogPage() {
     }
 
     return (
-      <div className="min-h-screen bg-[#FFFFFF] font-sans text-[#111111] selection:bg-[#188ab2]/30">
-        <div className="fixed top-0 z-50 w-full flex flex-col">
-          <AnnouncementBanner />
-          <nav className="w-full bg-[#FFFFFF] border-b-[3px] border-[#111111]">
-            <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-              <Logo toHome={true} />
-              <div className="hidden md:flex items-center gap-8 text-sm font-extrabold text-[#111111]">
-                <NavLink href="/#who-is-it-for">Who is it for?</NavLink>
-                <NavLink href="https://wa.me/message/GH5C7YLAYIEHN1" target="_blank" rel="noreferrer">Chat 1:1</NavLink>
-                <NavLink href="/#mentors">Mentors</NavLink>
-                <Link to="/events" className="font-extrabold text-sm text-[#111111] hover:text-[#188ab2] transition-colors">Events</Link>
-                <Link to="/blog" className="relative px-3 py-1.5 text-[#111111] font-extrabold text-sm select-none">
-                  <span className="relative z-10">Blog</span>
-                  <span className="absolute left-0 right-0 bottom-[-2px] h-1.5 bg-[#FFF3A7] z-0"></span>
-                </Link>
-                <Link to="/resources" className="font-extrabold text-sm text-[#111111] hover:text-[#188ab2] transition-colors">Resources</Link>
-                <a href="/learn" className="ml-2 px-5 py-2 border-[3px] border-[#111111] text-[#111111] hover:bg-[#FFF3A7] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] transition-all select-none font-extrabold">Login</a>
-                <Button variant="primary" onClick={() => navigate('/#enroll')}>
-                  Apply Now
-                </Button>
-              </div>
-              <button className="md:hidden p-2 border-[3px] border-[#111111] bg-[#FFFFFF]" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-                {isMenuOpen ? <X className="h-6 w-6 text-[#111111]" /> : <Menu className="h-6 w-6 text-[#111111]" />}
-              </button>
-            </div>
-          </nav>
+      <div className="min-h-screen bg-[#FDFCF7] font-sans text-[#141413] selection:bg-[#188ab2]/30">
+        <PmxHeader />
 
-          {/* Mobile Nav */}
-          {isMenuOpen && (
-            <div className="md:hidden w-full bg-[#FFFFFF] border-b-[3px] border-[#111111] p-6 flex flex-col gap-4 shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
-              <a href="/#who-is-it-for" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Who is it for?</a>
-              <a href="https://wa.me/message/GH5C7YLAYIEHN1" target="_blank" rel="noreferrer" className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Chat 1:1</a>
-              <a href="/#mentors" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Mentors</a>
-              <Link to="/events" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Events</Link>
-              <Link to="/blog" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200 text-[#188ab2]">Blog</Link>
-              <Link to="/resources" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Resources</Link>
-              <a href="/learn" onClick={() => setIsMenuOpen(false)} className="w-full text-center px-6 py-2.5 border-[3px] border-[#111111] text-[#111111] hover:bg-[#FFF3A7] font-extrabold transition-all">Login</a>
-              <Button variant="primary" className="w-full" onClick={() => { setIsMenuOpen(false); navigate('/#enroll'); }}>Apply Now</Button>
-            </div>
-          )}
-        </div>
-
-        <main className="pt-36 pb-24 bg-[#FFFFFF]">
+        <main id="main-content" className="pt-10 sm:pt-14 pb-24 bg-[#FDFCF7]">
           <div className="container mx-auto px-6 max-w-3xl">
             <Link to="/blog" className="inline-flex items-center gap-2 text-[#188ab2] font-extrabold hover:underline underline-offset-4 decoration-2 decoration-[#188ab2] mb-8">
               <span className="text-lg">←</span> Back to all posts
@@ -3437,56 +3251,19 @@ function BlogPage() {
             </article>
           </div>
         </main>
+        <PmxFooter />
       </div>
     );
   }
 
   // Blog Listing View
   return (
-    <div className="min-h-screen bg-[#FFFFFF] font-sans text-[#111111] selection:bg-[#188ab2]/30">
-      <div className="fixed top-0 z-50 w-full flex flex-col">
-        <AnnouncementBanner />
-        <nav className="w-full bg-[#FFFFFF] border-b-[3px] border-[#111111]">
-          <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-            <Logo toHome={true} />
-            <div className="hidden md:flex items-center gap-8 text-sm font-extrabold text-[#111111]">
-              <NavLink href="/#who-is-it-for">Who is it for?</NavLink>
-              <NavLink href="https://wa.me/message/GH5C7YLAYIEHN1" target="_blank" rel="noreferrer">Chat 1:1</NavLink>
-              <NavLink href="/#mentors">Mentors</NavLink>
-              <Link to="/events" className="font-extrabold text-sm text-[#111111] hover:text-[#188ab2] transition-colors">Events</Link>
-              <Link to="/blog" className="relative px-3 py-1.5 text-[#111111] font-extrabold text-sm select-none">
-                <span className="relative z-10">Blog</span>
-                <span className="absolute left-0 right-0 bottom-[-2px] h-1.5 bg-[#FFF3A7] z-0"></span>
-              </Link>
-              <Link to="/resources" className="font-extrabold text-sm text-[#111111] hover:text-[#188ab2] transition-colors">Resources</Link>
-              <a href="/learn" className="ml-2 px-5 py-2 border-[3px] border-[#111111] text-[#111111] hover:bg-[#FFF3A7] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] transition-all select-none font-extrabold">Login</a>
-              <Button variant="primary" onClick={() => navigate('/#enroll')}>
-                Apply Now
-              </Button>
-            </div>
-            <button className="md:hidden p-2 border-[3px] border-[#111111] bg-[#FFFFFF]" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-              {isMenuOpen ? <X className="h-6 w-6 text-[#111111]" /> : <Menu className="h-6 w-6 text-[#111111]" />}
-            </button>
-          </div>
-        </nav>
-
-        {/* Mobile Nav */}
-        {isMenuOpen && (
-          <div className="md:hidden w-full bg-[#FFFFFF] border-b-[3px] border-[#111111] p-6 flex flex-col gap-4 shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
-            <a href="/#who-is-it-for" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Who is it for?</a>
-            <a href="https://wa.me/message/GH5C7YLAYIEHN1" target="_blank" rel="noreferrer" className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Chat 1:1</a>
-            <a href="/#mentors" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Mentors</a>
-            <Link to="/events" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Events</Link>
-            <Link to="/blog" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200 text-[#188ab2]">Blog</Link>
-            <Link to="/resources" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Resources</Link>
-            <a href="/learn" onClick={() => setIsMenuOpen(false)} className="w-full text-center px-6 py-2.5 border-[3px] border-[#111111] text-[#111111] hover:bg-[#FFF3A7] font-extrabold transition-all">Login</a>
-            <Button variant="primary" className="w-full" onClick={() => { setIsMenuOpen(false); navigate('/#enroll'); }}>Apply Now</Button>
-          </div>
-        )}
-      </div>
+    <div className="min-h-screen bg-[#FDFCF7] font-sans text-[#141413] selection:bg-[#188ab2]/30">
+      <PmxHeader />
 
       {/* Blog Hero Section */}
-      <section className="pt-40 pb-16 bg-[#FFFFFF] border-b-[3px] border-[#111111]">
+      <main id="main-content">
+      <section className="pt-12 sm:pt-16 pb-14 bg-[#FDFCF7] border-b-2 border-[#141413]">
         <div className="container mx-auto px-6 max-w-6xl text-center">
           <span className="inline-block bg-[#FFF3A7] border-[3px] border-[#111111] px-6 py-2 font-extrabold text-sm uppercase tracking-wider shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] select-none mb-6">
             The StepSmart Blog
@@ -3557,60 +3334,9 @@ function BlogPage() {
           )}
         </div>
       </section>
+      </main>
 
-      {/* Footer */}
-      <footer className="bg-[#FFFFFF] py-12 border-t-[3px] border-[#111111]">
-        <div className="container mx-auto px-6">
-          <div className="grid md:grid-cols-3 gap-16 mb-16 text-left">
-            <div className="col-span-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">About Us</span>
-              <Logo toHome={true} />
-              <p className="text-[#111111] text-sm leading-relaxed max-w-xs mt-6 font-bold">
-                Helping engineers and non-PMs break into Product Management without an MBA or IIT tag. Expert mentorship and real-world outcomes.
-              </p>
-            </div>
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Connect With Us</span>
-              <h4 className="font-extrabold text-[#111111] mb-6">Quick Links</h4>
-              <ul className="space-y-4 text-[#111111] text-sm font-bold">
-                <li>
-                  <Link to="/portfolios" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4 font-black text-[#188ab2] flex items-center gap-1.5">
-                    Student Portfolios 🎓 <span className="bg-[#FFF3A7] text-[#111111] text-[10px] px-1.5 py-0.2 border border-[#111111] shadow-[1px_1px_0px_0px_rgba(17,17,17,1)] font-extrabold uppercase">Showcase</span>
-                  </Link>
-                </li>
-                <li><Link to="/professionals" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">For Professionals 💼</Link></li>
-                <li><Link to="/students" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">For Students 🎓</Link></li>
-                <li><a href="/#who-is-it-for" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Who is it for?</a></li>
-                <li><a href="/#batch-details" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Batch Details</a></li>
-                <li><a href="/#mentors" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Mentors</a></li>
-                <li><Link to="/resources" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Resources</Link></li>
-                <li><Link to="/blog" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Blog</Link></li>
-              </ul>
-            </div>
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Join Us</span>
-              <h4 className="font-extrabold text-[#111111] mb-6">Join Our Community</h4>
-              <p className="text-[#111111] text-sm mb-6 leading-relaxed font-bold">
-                Stay updated with free resources, case study deep-dives, and networking opportunities.
-              </p>
-              <a 
-                href="https://chat.whatsapp.com/BCeLjXhQHrxFxOlxkb7DPc" 
-                target="_blank" 
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-[#188ab2] font-extrabold hover:underline underline-offset-4 decoration-2 decoration-[#188ab2]"
-              >
-                Join the WhatsApp Community <ExternalLink className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-          <div className="pt-12 border-t-[3px] border-[#111111] flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex gap-6 text-[#111111]">
-              <a href="mailto:administrator@stepsmart.net" className="hover:text-[#188ab2] transition-colors"><Mail /></a>
-            </div>
-            <p className="text-[#111111] text-[10px] font-bold uppercase tracking-widest">© 2026 StepSmart. All rights reserved.</p>
-          </div>
-        </div>
-      </footer>
+      <PmxFooter />
     </div>
   );
 }
@@ -3673,14 +3399,17 @@ const HeroCarousel = () => {
 };
 
 function PortalPage() {
-  const [searchParams] = useSearchParams();
-
-  // Allow fallback to legacy multi-track portal only if explicitly requested
-  if (searchParams.get('legacy') === 'true') {
-    return <LegacyPortalPage />;
-  }
-
   return <AppExecutive />;
+}
+
+function CanonicalAcceleratorRedirect() {
+  const location = useLocation();
+  const legacyAnchors: Record<string, string> = {
+    '#curriculum': '#how-it-works', '#pricing': '#fees', '#enroll': '#consultation',
+    '#form-container': '#consultation', '#how-to-join': '#consultation',
+    '#programs': '#fees', '#who-is-it-for': '#starting-point',
+  };
+  return <Navigate to={{ pathname: '/', search: location.search, hash: legacyAnchors[location.hash] || location.hash }} replace />;
 }
 
 function LegacyPortalPage() {
@@ -4270,11 +3999,13 @@ function ProtectedAdminRoute({ children }: { children: React.ReactNode }) {
 }
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
 
   return null;
 }
@@ -4309,8 +4040,8 @@ export default function App() {
           <Route path="/executive" element={<AppExecutive />} />
           <Route path="/preview" element={<AppExecutive />} />
           <Route path="/prototype-hero" element={<PrototypeHeroPage />} />
-          <Route path="/professionals" element={<ProfessionalsLandingPage />} />
-          <Route path="/accelerator" element={<ProfessionalsLandingPage />} />
+          <Route path="/professionals" element={<CanonicalAcceleratorRedirect />} />
+          <Route path="/accelerator" element={<CanonicalAcceleratorRedirect />} />
           <Route path="/students" element={<StudentsLandingPage />} />
           <Route path="/portfolios" element={<StudentPortfoliosPage />} />
           <Route path="/student-portfolios" element={<Navigate to="/portfolios" replace />} />
@@ -4375,7 +4106,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
-      <Analytics />
+      <Analytics beforeSend={(event) => ({ ...event, url: event.url.split(/[?#]/)[0] })} />
     </BrowserRouter>
   );
 }

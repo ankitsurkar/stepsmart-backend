@@ -38,7 +38,9 @@ import {
   Calendar,
   ClipboardCheck
 } from 'lucide-react';
-import { Logo, Button, NavLink, AnnouncementBanner, saveLeadToDemoDB } from './AppBrutalism';
+import { Logo, Button, NavLink, saveLeadToDemoDB } from './AppBrutalism';
+import { PmxHeader, PmxFooter } from './PmxChrome';
+import { PMX_CONFIG } from './pmxConfig';
 import {
   WEEKLY_JOBS_FALLBACK,
   WEEKLY_JOB_CATEGORIES,
@@ -2353,59 +2355,8 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: ResourceTab } 
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] font-sans text-[#111111] selection:bg-[#188ab2]/30">
-      {/* Navbar Wrapper */}
-      <div className="fixed top-0 z-50 w-full flex flex-col">
-        <AnnouncementBanner />
-        <nav className="w-full bg-[#FFFFFF] border-b-[3px] border-[#111111]">
-          <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-            <Logo toHome={true} />
-            <div className="hidden md:flex items-center gap-6 text-sm font-extrabold text-[#111111]">
-              <Link
-                to="/spinner"
-                className="flex items-center gap-1.5 bg-[#FAF5FF] hover:bg-[#F3E8FF] text-[#6B21A8] px-3 py-1 rounded-full border-2 border-[#111111] shadow-[1.5px_1.5px_0px_0px_#111111] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all font-black text-xs uppercase"
-              >
-                <span>🎡</span>
-                <span>Which PM Are You?</span>
-              </Link>
-              <a href="/#system" className="hover:underline underline-offset-4 decoration-2 decoration-[#188ab2]">Cohort</a>
-              <a href="/#curriculum" className="hover:underline underline-offset-4 decoration-2 decoration-[#188ab2]">Curriculum</a>
-              <a href="/#mentors" className="hover:underline underline-offset-4 decoration-2 decoration-[#188ab2]">Mentors</a>
-              <a href="/#pricing" className="hover:underline underline-offset-4 decoration-2 decoration-[#188ab2]">Pricing</a>
-              <Link to="/resources" className="text-[#188ab2] font-black underline underline-offset-4 decoration-2">Resources</Link>
-              <a 
-                href="/learn" 
-                className="ml-2 px-6 py-2.5 border-[3px] border-[#111111] text-[#111111] hover:bg-[#FFF3A7] font-extrabold text-sm shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] active:translate-x-0.5 active:translate-y-0.5 transition-all select-none"
-              >
-                Login
-              </a>
-              <Button variant="primary" onClick={() => navigate('/#pricing')}>
-                Reserve Seat ➜
-              </Button>
-            </div>
-            <button className="md:hidden p-2 border-[3px] border-[#111111] bg-[#FFFFFF]" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-              {isMenuOpen ? <X className="h-6 w-6 text-[#111111]" /> : <Menu className="h-6 w-6 text-[#111111]" />}
-            </button>
-          </div>
-        </nav>
-
-        {/* Mobile Nav */}
-        {isMenuOpen && (
-          <div className="md:hidden w-full bg-[#FFFFFF] border-b-[3px] border-[#111111] p-6 flex flex-col gap-4 shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
-            <Link to="/spinner" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200 text-[#6B21A8] flex items-center gap-2">
-              <span>🎡</span>
-              <span>Which PM Are You?</span>
-            </Link>
-            <a href="/#system" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Cohort</a>
-            <a href="/#curriculum" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Curriculum</a>
-            <a href="/#mentors" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Mentors</a>
-            <a href="/#pricing" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Pricing</a>
-            <Link to="/resources" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200 text-[#188ab2]">Resources</Link>
-            <a href="/learn" onClick={() => setIsMenuOpen(false)} className="w-full text-center px-6 py-2.5 border-[3px] border-[#111111] text-[#111111] hover:bg-[#FFF3A7] font-extrabold transition-all">Login</a>
-            <Button variant="primary" className="w-full" onClick={() => { setIsMenuOpen(false); navigate('/#pricing'); }}>Reserve Seat ➜</Button>
-          </div>
-        )}
-      </div>
+    <div className="min-h-screen bg-[#FDFCF7] font-sans text-[#141413] selection:bg-[#188ab2]/30">
+      <PmxHeader />
 
       {/* Solved Case Study Detail View */}
       {activeCaseStudy ? (
@@ -2413,13 +2364,11 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: ResourceTab } 
           caseStudy={activeCaseStudy}
           onBack={handleCloseCaseStudy}
           onApplyClick={() => {
-            setApplyStatus('idle');
-            setApplyValidationError('');
-            setShowApplyModal(true);
+            window.open(PMX_CONFIG.links.calendarUrl, '_blank', 'noopener,noreferrer');
           }}
         />
       ) : activeResource ? (
-        <article className="pt-28 sm:pt-36 pb-12 sm:pb-20 bg-[#FFFFFF]" itemScope itemType="https://schema.org/TechArticle">
+        <article className="pt-10 sm:pt-14 pb-12 sm:pb-20 bg-[#FFFFFF]" itemScope itemType="https://schema.org/TechArticle">
           <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
             {/* Breadcrumb */}
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-slate-500 mb-6 select-none flex-wrap">
@@ -2533,17 +2482,14 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: ResourceTab } 
 
                   {/* Primary CTA Button */}
                   <div className="pt-2 border-t-2 border-[#111111]/10">
-                    <Button 
-                      variant="primary" 
-                      onClick={() => {
-                        setApplyStatus('idle');
-                        setApplyValidationError('');
-                        setShowApplyModal(true);
-                      }}
-                      className="w-full py-3.5 font-black text-sm uppercase shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] active:translate-x-[2px] active:translate-y-[2px]"
+                    <a
+                      href={PMX_CONFIG.links.calendarUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-3.5 font-black text-sm uppercase shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] bg-[#0f6f8f] hover:bg-[#188ab2] text-white border-[3px] border-[#111111] inline-flex items-center justify-center transition-all"
                     >
-                      Apply Now ➜
-                    </Button>
+                      Book a 1:1 consultation ➜
+                    </a>
                   </div>
 
                 </div>
@@ -2556,7 +2502,7 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: ResourceTab } 
         /* Regular Resource Listing Page */
         <>
           {/* Hero Section */}
-          <section className="pt-28 sm:pt-36 lg:pt-40 pb-8 lg:pb-12 bg-[#FFFFFF] border-b-[3px] border-[#111111]">
+          <section className="pt-10 sm:pt-14 pb-8 lg:pb-12 bg-[#FFFFFF] border-b-[3px] border-[#111111]">
             <div className="container mx-auto px-4 sm:px-6 max-w-5xl text-center">
               {activeResourceTab === 'guides' && (
                 <div className="inline-block bg-[#FFF3A7] border-[3px] border-[#111111] px-4 sm:px-6 py-1.5 sm:py-2 font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] select-none mb-4 sm:mb-6 rotate-[-1deg]">
@@ -3578,56 +3524,7 @@ export function ResourcesBrutalism({ defaultTab }: { defaultTab?: ResourceTab } 
         </div>
       )}
 
-      {/* Footer */}
-      <footer className="bg-[#FFFFFF] py-12 border-t-[3px] border-[#111111]">
-        <div className="container mx-auto px-6 max-w-6xl">
-          <div className="grid md:grid-cols-3 gap-16 mb-16 text-left">
-            <div className="col-span-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">About Us</span>
-              <Logo />
-              <p className="text-[#111111] text-sm leading-relaxed max-w-xs mt-6 font-bold">
-                Helping engineers and college grads launch PM careers. Experienced mentorship and real-world outcomes.
-              </p>
-            </div>
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Connect With Us</span>
-              <h4 className="font-extrabold text-[#111111] mb-6">Quick Links</h4>
-              <ul className="space-y-4 text-[#111111] text-sm font-bold">
-                <li>
-                  <Link to="/portfolios" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4 flex items-center gap-1.5 font-black text-[#188ab2]">
-                    Student Portfolios 🎓 <span className="bg-[#FFF3A7] text-[#111111] text-[10px] px-1.5 py-0.2 border border-[#111111] shadow-[1px_1px_0px_0px_rgba(17,17,17,1)] font-extrabold uppercase">Showcase</span>
-                  </Link>
-                </li>
-                <li><Link to="/professionals" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">For Professionals 💼</Link></li>
-                <li><Link to="/students" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">For Students 🎓</Link></li>
-                <li><a href="/#who-is-it-for" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Who is it for?</a></li>
-                <li><Link to="/events" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Events</Link></li>
-                <li><Link to="/blog" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Blog</Link></li>
-                <li><Link to="/resources" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4 text-[#188ab2]">Resources</Link></li>
-              </ul>
-            </div>
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Join Us</span>
-              <h4 className="font-extrabold text-[#111111] mb-6">Join Our Community</h4>
-              <p className="text-[#111111] text-sm mb-6 leading-relaxed font-bold">
-                Stay updated with free resources, case study deep-dives, and networking opportunities.
-              </p>
-              <a 
-                href="https://chat.whatsapp.com/BCeLjXhQHrxFxOlxkb7DPc" 
-                target="_blank" 
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-[#188ab2] font-extrabold hover:underline underline-offset-4 decoration-2 decoration-[#188ab2]"
-              >
-                Join the WhatsApp Community <ExternalLink className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-          <hr className="border-t-[3px] border-[#111111] mb-8" />
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-[#111111] text-[10px] font-bold uppercase tracking-widest">© 2026 StepSmart. All rights reserved.</p>
-          </div>
-        </div>
-      </footer>
+      <PmxFooter />
     </div>
   );
 }

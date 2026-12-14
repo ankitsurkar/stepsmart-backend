@@ -28,7 +28,8 @@ import {
   TrendingUp,
   UserCheck
 } from 'lucide-react';
-import { Logo, AnnouncementBanner } from './AppBrutalism';
+import { PmxHeader, PmxFooter } from './PmxChrome';
+import { PMX_CONFIG } from './pmxConfig';
 
 interface Project {
   title: string;
@@ -419,43 +420,8 @@ export function StudentPortfoliosPage() {
   const student = STUDENTS[activeStudent];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#111111] font-sans antialiased selection:bg-[#FFF3A7] selection:text-[#111111]">
-      <AnnouncementBanner />
-
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-50 bg-[#FFFFFF] border-b-[3px] border-[#111111] shadow-[0_4px_0px_0px_rgba(17,17,17,1)]">
-        <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Logo toHome={true} />
-            <nav className="hidden md:flex items-center gap-6 text-sm font-black text-[#111111]">
-              <Link to="/professionals" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">
-                For Professionals
-              </Link>
-              <Link to="/students" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">
-                For Students
-              </Link>
-              <Link to="/resources" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">
-                Resources
-              </Link>
-              <Link to="/blog" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">
-                Blog
-              </Link>
-              <span className="bg-[#FFF3A7] border-2 border-[#111111] px-2 py-0.5 text-xs font-black shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] rotate-[-1deg]">
-                Student Portfolios 🎓
-              </span>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <Link
-              to="/students#enroll"
-              className="hidden sm:inline-flex items-center gap-2 bg-[#188ab2] text-white border-2 border-[#111111] px-4 py-2 font-black text-xs uppercase shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_0px_rgba(17,17,17,1)] transition-all cursor-pointer"
-            >
-              Join PM-X Batch ➜
-            </Link>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#FDFCF7] text-[#141413] font-sans antialiased selection:bg-[#FFF3A7] selection:text-[#111111]">
+      <PmxHeader />
 
       {/* Hero Header Section */}
       <section className="pt-12 pb-10 px-6 border-b-[3px] border-[#111111] bg-[#FFFFFF] relative overflow-hidden">
@@ -1070,101 +1036,28 @@ export function StudentPortfoliosPage() {
             Ready to Build a High-Caliber PM Portfolio?
           </h2>
           <p className="text-base md:text-lg font-bold text-slate-300 max-w-2xl mx-auto mb-8">
-            PM-X provides 1:1 mentorship from Microsoft and Mastercard PMs, hands-on PRD construction, live case walkthroughs, and guaranteed interview referrals.
+            PM-X helps you target roles, demonstrate real work evidence, and practise Product Management interviews with experienced PMs. Hiring decisions remain with employers.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to="/students#enroll"
+            <a
+              href={PMX_CONFIG.links.calendarUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="bg-[#FFF3A7] text-[#111111] border-2 border-white px-6 py-3 font-black text-sm uppercase shadow-[4px_4px_0px_0px_rgba(255,255,255,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:bg-[#FACC15] transition-all"
             >
-              For College Students (First Step) ➜
-            </Link>
+              Book a 1:1 consultation ➜
+            </a>
             <Link
-              to="/professionals#enroll"
+              to="/#fees"
               className="bg-[#188ab2] text-white border-2 border-white px-6 py-3 font-black text-sm uppercase shadow-[4px_4px_0px_0px_rgba(255,255,255,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all"
             >
-              For Working Professionals (Accelerator) ➜
+              Explore PM-X Accelerator ➜
             </Link>
           </div>
         </section>
       </main>
 
-      {/* Footer matching StepSmart Structure */}
-      <footer className="bg-[#FFFFFF] py-12 border-t-[3px] border-[#111111]">
-        <div className="container mx-auto px-6">
-          <div className="grid md:grid-cols-3 gap-16 mb-16 text-left">
-            {/* Column 1: About Us */}
-            <div className="col-span-1">
-              <div className="text-xs font-black uppercase tracking-wider text-[#188ab2] mb-3">About StepSmart</div>
-              <Logo toHome={true} />
-              <p className="text-[#111111] text-sm leading-relaxed max-w-xs mt-6 font-bold">
-                Helping engineers, non-PMs, and college grads break into Product Management without an MBA or IIT tag. Expert mentorship and real-world outcomes.
-              </p>
-            </div>
-
-            {/* Column 2: Connect / Quick Links */}
-            <div>
-              <div className="text-xs font-black uppercase tracking-wider text-[#188ab2] mb-3">Connect With Us</div>
-              <h4 className="font-extrabold text-[#111111] mb-6">Quick Links</h4>
-              <ul className="space-y-4 text-[#111111] text-sm font-bold">
-                <li>
-                  <Link to="/portfolios" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4 flex items-center gap-1.5 font-black text-[#188ab2]">
-                    Student Portfolios <span className="bg-[#FFF3A7] text-[#111111] text-[10px] px-1.5 py-0.2 border border-[#111111] shadow-[1px_1px_0px_0px_rgba(17,17,17,1)] font-black">NEW</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/professionals" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">
-                    For Professionals 💼
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/students" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">
-                    For Students 🎓
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/resources" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">
-                    Resources & Case Studies
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/blog" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">
-                    PM Blog
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Column 3: Join Us / Community */}
-            <div>
-              <div className="text-xs font-black uppercase tracking-wider text-[#188ab2] mb-3">Join Us</div>
-              <h4 className="font-extrabold text-[#111111] mb-6">Join Our Community</h4>
-              <p className="text-[#111111] text-sm mb-6 leading-relaxed font-bold">
-                Stay updated with free resources, case study deep-dives, and networking opportunities with product managers.
-              </p>
-              <a
-                href="https://chat.whatsapp.com/BCeLjXhQHrxFxOlxkb7DPc"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-[#188ab2] font-extrabold hover:underline underline-offset-4 decoration-2 decoration-[#188ab2]"
-              >
-                Join the WhatsApp Community <ExternalLink className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-
-          <div className="pt-12 border-t-[3px] border-[#111111] flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex gap-6 text-[#111111]">
-              <a href="mailto:administrator@stepsmart.net" className="hover:text-[#188ab2] transition-colors" title="Email Us">
-                <Mail />
-              </a>
-            </div>
-            <p className="text-[#111111] text-[10px] font-extrabold uppercase tracking-widest">
-              © 2026 StepSmart. All rights reserved.
-            </p>
-          </div>
-        </div>
-      </footer>
+      <PmxFooter />
     </div>
   );
 }

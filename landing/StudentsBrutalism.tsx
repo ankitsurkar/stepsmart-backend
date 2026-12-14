@@ -1,27 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Download,
-  CheckCircle2,
-  Mail,
-  Loader2,
-  Menu,
-  X,
   Calendar,
-  Briefcase,
   Users,
-  ExternalLink,
   FileText,
-  FolderArchive,
-  Wrench,
   MessageSquare,
   BookOpen,
   GraduationCap,
   Trophy,
-  Sparkles,
-  TrendingUp,
   Compass,
   Lightbulb,
   Laptop,
@@ -31,25 +18,16 @@ import {
   UserCheck,
   Clock,
   Dumbbell,
-  Flame
 } from 'lucide-react';
 import {
-  Logo,
   Button,
-  NavLink,
   scrollToSection,
   db,
   appId,
-  enrollmentSchema,
-  saveLeadToDemoDB,
-  sanketPhotoSrc,
-  ankitPhotoSrc,
-  pankajPhotoSrc,
-  brochurePdfSrc,
-  studentBrochurePdfSrc,
   startBrochureDownload,
-  AnnouncementBanner
 } from './AppBrutalism';
+import { PmxHeader, PmxFooter } from './PmxChrome';
+import { PMX_CONFIG } from './pmxConfig';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const roadmapSteps = [
@@ -117,12 +95,6 @@ const roadmapSteps = [
 ];
 
 export function StudentsLandingPage() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [enrollmentStatus, setEnrollmentStatus] = useState('idle');
-  const [formIntent, setFormIntent] = useState('enroll');
-  const navigate = useNavigate();
-
-
   useEffect(() => {
     const trackVisit = async () => {
       try {
@@ -141,102 +113,21 @@ export function StudentsLandingPage() {
     trackVisit();
   }, []);
 
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm({
-    resolver: zodResolver(enrollmentSchema),
-    defaultValues: { intent: 'enroll' }
-  });
-
-  const completeLeadSubmission = (intent: string) => {
-    setEnrollmentStatus('success');
+  const handleActionClick = (intent: string) => {
     if (intent === 'brochure') {
-      setTimeout(() => {
-        startBrochureDownload(true);
-      }, 1000);
+      startBrochureDownload(true);
       return;
     }
-  };
-
-  const onSubmit = async (data: any) => {
-    setEnrollmentStatus('loading');
-    saveLeadToDemoDB({ ...data, cohortTrack: 'PM-X First Step (Students)' });
-
-    try {
-      const res = await fetch(
-        'https://6osmrsvdtg.execute-api.eu-north-1.amazonaws.com/prod/public/enroll',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: data.fullName,
-            email: data.email,
-            phone: data.phone,
-            masterclassId: data.intent === 'brochure' ? 'pm-x-brochure-student' : 'pm-x-first-step-student',
-          }),
-        }
-      );
-
-      if (!res.ok) throw new Error('Enrollment failed');
-      completeLeadSubmission(data.intent);
-    } catch (err) {
-      setEnrollmentStatus('error');
-    }
-  };
-
-  const handleActionClick = (intent: string) => {
-    setFormIntent(intent);
-    setValue('intent', intent as any);
-    scrollToSection('student-form-container');
-  };
-
-  const handleMobileLinkClick = (e: React.MouseEvent, targetId: string) => {
-    e.preventDefault();
-    setIsMenuOpen(false);
-    scrollToSection(targetId);
+    scrollToSection('enroll-student');
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] font-sans text-[#111111] selection:bg-[#188ab2]/30">
-      {/* Navbar Wrapper */}
-      <div className="fixed top-0 z-50 w-full flex flex-col">
-        <AnnouncementBanner />
-        <nav className="w-full bg-[#FFFFFF] border-b-[3px] border-[#111111]">
-          <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-            <Logo toHome={true} />
-            <div className="hidden md:flex items-center gap-8 text-sm font-extrabold text-[#111111]">
-              <NavLink to="/portfolios">Portfolios 🎓</NavLink>
-              <NavLink href="#student-benefits">Cohort Perks</NavLink>
-              <NavLink href="/#mentors">Mentors</NavLink>
-              <NavLink to="/blog">Blog</NavLink>
-              <NavLink to="/resources">Resources</NavLink>
-              <NavLink href="https://wa.me/message/GH5C7YLAYIEHN1" target="_blank" rel="noreferrer">Chat 1:1</NavLink>
-              <a href="/learn" className="ml-2 px-5 py-2 border-[3px] border-[#111111] text-[#111111] hover:bg-[#FFF3A7] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] transition-all select-none font-extrabold">Login</a>
-              <Button variant="primary" className="px-5 py-2 text-sm" onClick={() => scrollToSection('enroll-student')}>
-                Apply Now
-              </Button>
-            </div>
-            <button className="md:hidden p-2 border-[3px] border-[#111111] bg-[#FFFFFF]" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-              {isMenuOpen ? <X className="h-6 w-6 text-[#111111]" /> : <Menu className="h-6 w-6 text-[#111111]" />}
-            </button>
-          </div>
-        </nav>
-
-        {/* Mobile Nav */}
-        {isMenuOpen && (
-          <div className="md:hidden w-full bg-[#FFFFFF] border-b-[3px] border-[#111111] p-6 flex flex-col gap-4 shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
-            <Link to="/portfolios" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200 text-[#188ab2]">Student Portfolios 🎓</Link>
-            <a href="#student-benefits" onClick={(e) => handleMobileLinkClick(e, 'student-benefits')} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Cohort Perks</a>
-            <a href="/#mentors" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Mentors</a>
-            <Link to="/blog" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Blog</Link>
-            <Link to="/resources" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Resources</Link>
-            <a href="https://wa.me/message/GH5C7YLAYIEHN1" target="_blank" rel="noreferrer" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Chat 1:1</a>
-            <a href="/learn" onClick={() => setIsMenuOpen(false)} className="w-full text-center px-6 py-2.5 border-[3px] border-[#111111] text-[#111111] hover:bg-[#FFF3A7] font-extrabold transition-all">Login</a>
-            <Button variant="primary" className="w-full px-5 py-2 text-sm" onClick={() => { setIsMenuOpen(false); handleActionClick('enroll'); }}>Apply Now</Button>
-          </div>
-        )}
-      </div>
+    <div className="min-h-screen bg-[#FDFCF7] font-sans text-[#141413] selection:bg-[#188ab2]/30">
+      <PmxHeader />
 
       {/* Hero Section */}
-      <section className="pt-32 pb-8 bg-[#FFFFFF] border-b-[3px] border-[#111111]">
+      <main id="main-content">
+      <section className="pt-10 sm:pt-14 pb-8 bg-[#FFFFFF] border-b-[3px] border-[#111111]">
         <div className="container mx-auto px-6 text-center max-w-[1600px]">
           {/* Badge for Student Edition */}
           <div className="mb-6 inline-block">
@@ -253,7 +144,7 @@ export function StudentsLandingPage() {
           </h1>
 
           <p className="text-base md:text-lg font-bold text-slate-700 max-w-3xl mx-auto leading-relaxed mb-12">
-            PM-X FirstStep is a 6-week structured program that takes final-year students from zero product experience to interview-ready — covering resume repositioning, product sense, and mock interviews with mentors currently working as PMs at Mastercard, Microsoft, and ShopDeck — built for students with limited time before placement season.
+            Exploring Product Management while at college? First Step is our distinct student offering. Its next dates, fees and admissions are not yet confirmed. Book a consultation to discuss your preparation and placement timeline, or explore Foundations, the optional learning pathway within PM-X Accelerator.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-6 w-full max-w-[1500px] mx-auto select-none mb-12">
@@ -278,24 +169,32 @@ export function StudentsLandingPage() {
             ))}
           </div>
 
-          <div className="flex flex-col items-center gap-6 mb-4">
-            <Button 
-              variant="primary" 
-              className="px-12 py-5 text-xl font-extrabold shadow-[6px_6px_0px_0px_rgba(17,17,17,1)]"
-              onClick={() => handleActionClick('enroll')}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-4">
+            <a
+              href={PMX_CONFIG.links.calendarUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center px-8 py-4 text-base sm:text-lg font-extrabold border-[3px] border-[#111111] bg-[#0f6f8f] hover:bg-[#188ab2] text-white shadow-[6px_6px_0px_0px_rgba(17,17,17,1)] transition-all"
             >
-              Apply for PM-X First Step
-            </Button>
-            <button 
-              onClick={() => handleActionClick('brochure')}
+              Book a 1:1 consultation for fit ➜
+            </a>
+            <Link
+              to="/#fees"
               className="text-[#111111] text-sm font-extrabold underline underline-offset-4 decoration-[#188ab2] decoration-[3px] hover:text-[#188ab2] transition-colors"
             >
-              Want to see the student roadmap? Download curriculum.
-            </button>
+              Explore Foundations (optional PM-X learning pathway)
+            </Link>
           </div>
         </div>
       </section>
 
+      <details className="border-b-[3px] border-[#111111] bg-[#FDFCF7]">
+        <summary className="max-w-6xl mx-auto px-6 py-6 font-extrabold cursor-pointer">
+          Explore the previous First Step format (reference only)
+        </summary>
+        <p className="max-w-6xl mx-auto px-6 pb-4 font-semibold">
+          The curriculum, schedule and brochure below describe an earlier format. They are not a current admission offer. Confirm fit and updated terms in a consultation.
+        </p>
       {/* Why SpeedUp / Who is it for */}
       <section id="why-speedup" className="py-16 bg-[#FFFFFF] border-b-[3px] border-[#111111] scroll-mt-[77px]">
         <div className="container mx-auto px-6">
@@ -779,164 +678,71 @@ export function StudentsLandingPage() {
         </div>
       </section>
 
-      {/* Registration Form / Call to action */}
+      </details>
+
+      {/* Consultation for Fit & Foundations Pathway */}
       <section id="enroll-student" className="py-16 bg-[#FFFFFF] relative border-b-[3px] border-[#111111] scroll-mt-[77px]">
-        <div className="container mx-auto px-6 max-w-6xl text-center">
-          <h2 className="text-4xl md:text-5xl font-extrabold mb-12 text-[#111111]">Ready to Start Your Journey?</h2>
-          
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-16">
-            <button
-              onClick={() => handleActionClick('brochure')}
-              className={`flex flex-col items-center p-10 bg-white border-[3px] transition-all duration-100 ${
-                formIntent === 'brochure'
-                  ? 'border-[#188ab2] shadow-[6px_6px_0px_0px_rgba(24,138,178,1)] translate-x-[-2px] translate-y-[-2px]'
-                  : 'border-[#111111] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_rgba(17,17,17,1)]'
-              }`}
-            >
-              <Download className={`h-10 w-10 mb-4 ${formIntent === 'brochure' ? 'text-[#188ab2]' : 'text-[#111111]'}`} />
-              <h3 className="text-xl font-extrabold mb-2 text-[#111111]">Download First Step Brochure</h3>
-              <p className="text-[#111111] text-sm font-bold">Get the student curriculum and roadmap details.</p>
-            </button>
-            <button
-              onClick={() => handleActionClick('enroll')}
-              className={`flex flex-col items-center p-10 bg-white border-[3px] transition-all duration-100 ${
-                formIntent === 'enroll'
-                  ? 'border-[#188ab2] shadow-[6px_6px_0px_0px_rgba(24,138,178,1)] translate-x-[-2px] translate-y-[-2px]'
-                  : 'border-[#111111] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_rgba(17,17,17,1)]'
-              }`}
-            >
-              <Briefcase className={`h-10 w-10 mb-4 ${formIntent === 'enroll' ? 'text-[#188ab2]' : 'text-[#111111]'}`} />
-              <h3 className="text-xl font-extrabold mb-2 text-[#111111]">Enroll for PM-X First Step</h3>
-              <p className="text-[#111111] text-sm font-bold">Register for the next student batch or masterclass.</p>
-            </button>
-          </div>
+        <div className="container mx-auto px-6 max-w-4xl text-center">
+          <div className="bg-[#FFF3A7] border-[3px] border-[#111111] p-8 md:p-12 shadow-[8px_8px_0px_0px_rgba(17,17,17,1)] text-left space-y-6">
+            <div>
+              <span className="inline-block bg-white border-2 border-[#111111] px-3 py-1 font-mono font-black text-xs uppercase mb-3">
+                Student fit &amp; pathways
+              </span>
+              <h2 className="text-3xl md:text-4xl font-extrabold text-[#111111] mb-3">
+                Check which pathway fits your stage
+              </h2>
+              <p className="text-sm md:text-base font-bold text-[#111111] leading-relaxed">
+                PM-X First Step dates and terms are not yet confirmed. Book a 1:1 consultation to discuss your placement timeline and whether PM-X suits your current preparation.
+              </p>
+            </div>
 
-          <div id="student-form-container" className="max-w-xl mx-auto bg-white border-[3px] border-[#111111] p-8 md:p-12 text-[#111111] shadow-[8px_8px_0px_0px_rgba(17,17,17,1)] scroll-mt-[77px]">
-            {enrollmentStatus === 'success' ? (
-              <div className="text-center py-12">
-                <div className="bg-[#FFFFFF] border-[3px] border-[#111111] text-green-600 w-16 h-16 flex items-center justify-center mx-auto mb-8 shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
-                  <CheckCircle2 className="h-8 w-8 text-[#188ab2]" />
-                </div>
-                <h3 className="text-3xl font-extrabold mb-4">{formIntent === 'brochure' ? "Brochure Ready!" : "Enrollment Submitted!"}</h3>
-                <p className="text-[#111111] mb-8 font-bold">
-                  {formIntent === 'brochure'
-                    ? "Your PM-X First Step Brochure download has started automatically."
-                    : "We have received your application. Expect a response on your vetting call status within 24 hours."}
-                </p>
-                {formIntent === 'brochure' && (
-                  <Button
-                    variant="outline"
-                    className="w-full mb-4 font-extrabold"
-                    onClick={() => startBrochureDownload(true)}
-                  >
-                    Click here if download didn't start ➜
-                  </Button>
-                )}
-                <Button
-                  variant="outline"
-                  className="w-full font-extrabold"
-                  onClick={() => setEnrollmentStatus('idle')}
-                >
-                  Back
-                </Button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 text-left">
-                <input type="hidden" {...register("intent")} />
-                <div className="space-y-4">
-                  <div>
-                    <input 
-                      {...register("fullName")} 
-                      placeholder="Full Name" 
-                      className="w-full px-5 py-4 border-[3px] border-[#111111] bg-[#FFFFFF] font-bold outline-none focus:bg-white focus:shadow-[4px_4px_0px_0px_rgba(24,138,178,1)] transition-all placeholder-[#111111]/60 text-sm" 
-                    />
-                    {errors.fullName && <p className="text-red-500 text-xs font-bold mt-1 uppercase">{errors.fullName.message as string}</p>}
-                  </div>
-                  <div>
-                    <input 
-                      {...register("email")} 
-                      type="email" 
-                      placeholder="Email Address" 
-                      className="w-full px-5 py-4 border-[3px] border-[#111111] bg-[#FFFFFF] font-bold outline-none focus:bg-white focus:shadow-[4px_4px_0px_0px_rgba(24,138,178,1)] transition-all placeholder-[#111111]/60 text-sm" 
-                    />
-                    {errors.email && <p className="text-red-500 text-xs font-bold mt-1 uppercase">{errors.email.message as string}</p>}
-                  </div>
-                  <div>
-                    <input 
-                      {...register("phone")} 
-                      placeholder="WhatsApp Number" 
-                      className="w-full px-5 py-4 border-[3px] border-[#111111] bg-[#FFFFFF] font-bold outline-none focus:bg-white focus:shadow-[4px_4px_0px_0px_rgba(24,138,178,1)] transition-all placeholder-[#111111]/60 text-sm" 
-                    />
-                    {errors.phone && <p className="text-red-500 text-xs font-bold mt-1 uppercase">{errors.phone.message as string}</p>}
-                  </div>
-                </div>
+            <div className="bg-white border-[3px] border-[#111111] p-5 md:p-6 shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] space-y-2">
+              <h3 className="text-lg font-black text-[#111111]">
+                Foundations — the optional PM-X learning pathway
+              </h3>
+              <p className="text-sm font-bold text-slate-700 leading-relaxed">
+                If you are starting from scratch, <strong>Accelerator + Foundations (₹20,000 total)</strong> adds a structured recorded Product Management curriculum, recommended learning sequence, weekly briefs, exercises, examples, review criteria and a guided practical project alongside the live studios and individual mentor time. Eligible students on the ₹15,000 PM-X Accelerator can also check WhatsApp for three ₹5,000 instalments.
+              </p>
+            </div>
 
-                {enrollmentStatus === 'error' && (
-                  <p className="text-red-500 text-xs font-extrabold uppercase text-center">Submission failed. Please try again.</p>
-                )}
-
-                <Button type="submit" className="w-full py-5 text-xl font-extrabold shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]" isLoading={enrollmentStatus === 'loading'}>
-                  {formIntent === 'brochure' ? 'Get Brochure Now' : 'Join First Step Student Batch'}
-                </Button>
-              </form>
-            )}
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-2">
+              <a
+                href={PMX_CONFIG.links.calendarUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center px-7 py-3.5 font-extrabold border-[3px] border-[#111111] bg-[#0f6f8f] hover:bg-[#188ab2] text-white shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] text-sm"
+              >
+                Book a 1:1 consultation ➜
+              </a>
+              <a
+                href={PMX_CONFIG.links.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center px-6 py-3.5 font-extrabold border-[3px] border-[#111111] bg-white hover:bg-slate-50 text-[#111111] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] text-sm"
+              >
+                Ask on WhatsApp
+              </a>
+              <Link
+                to="/#fees"
+                className="inline-flex items-center justify-center px-6 py-3.5 font-extrabold border-[3px] border-[#111111] bg-[#BAE6FD] hover:bg-[#7dd3fc] text-[#111111] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] text-sm"
+              >
+                Compare PM-X fees
+              </Link>
+              <button
+                type="button"
+                onClick={() => startBrochureDownload(true)}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-black underline text-[#111111] hover:text-[#188ab2] cursor-pointer"
+              >
+                <Download className="h-4 w-4" />
+                <span>Previous First Step brochure (reference)</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
+      </main>
 
-      {/* Footer */}
-      <footer className="bg-[#FFFFFF] py-12 border-t-[3px] border-[#111111]">
-        <div className="container mx-auto px-6">
-          <div className="grid md:grid-cols-3 gap-16 mb-16 text-left">
-            <div className="col-span-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">About Us</span>
-              <Logo toHome={true} />
-              <p className="text-[#111111] text-sm leading-relaxed max-w-xs mt-6 font-bold">
-                PM-X First Step Cohort for college students. Learn from Microsoft and Mastercard mentors.
-              </p>
-            </div>
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Connect With Us</span>
-              <h4 className="font-extrabold text-[#111111] mb-6">Quick Links</h4>
-              <ul className="space-y-4 text-[#111111] text-sm font-bold">
-                <li>
-                  <Link to="/portfolios" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4 flex items-center gap-1.5 font-black text-[#188ab2]">
-                    Student Portfolios 🎓 <span className="bg-[#FFF3A7] text-[#111111] text-[10px] px-1.5 py-0.2 border border-[#111111] shadow-[1px_1px_0px_0px_rgba(17,17,17,1)] font-extrabold uppercase">Showcase</span>
-                  </Link>
-                </li>
-                <li><a href="/#who-is-it-for" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Professional Page</a></li>
-                <li><a href="#why-speedup" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Why First Step?</a></li>
-                <li><a href="#student-benefits" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Cohort Perks</a></li>
-                <li><a href="#mentors" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Mentors</a></li>
-                <li><a href="#curriculum" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Curriculum</a></li>
-                <li><Link to="/resources" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Resources</Link></li>
-                <li><Link to="/blog" className="hover:underline decoration-2 decoration-[#188ab2] underline-offset-4">Blog</Link></li>
-              </ul>
-            </div>
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#188ab2] block mb-2">Join Us</span>
-              <h4 className="font-extrabold text-[#111111] mb-6">Join Our Community</h4>
-              <p className="text-[#111111] text-sm mb-6 leading-relaxed font-bold">
-                Stay updated with free resources, case study deep-dives, and networking opportunities.
-              </p>
-              <a 
-                href="https://chat.whatsapp.com/BCeLjXhQHrxFxOlxkb7DPc" 
-                target="_blank" 
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-[#188ab2] font-extrabold hover:underline underline-offset-4 decoration-2 decoration-[#188ab2]"
-              >
-                Join the WhatsApp Community <ExternalLink className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-          <div className="pt-12 border-t-[3px] border-[#111111] flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex gap-6 text-[#111111]">
-              <a href="mailto:administrator@stepsmart.net" className="hover:text-[#188ab2] transition-colors"><Mail /></a>
-            </div>
-            <p className="text-[#111111] text-[10px] font-bold uppercase tracking-widest">© 2026 StepSmart. All rights reserved.</p>
-          </div>
-        </div>
-      </footer>
+      <PmxFooter />
     </div>
   );
 }

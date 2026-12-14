@@ -20,9 +20,10 @@ export function trackPageView(path: string, title: string) {
     return;
   }
   gtag('event', 'page_view', {
-    page_path: path,
+    page_path: path.split(/[?#]/)[0],
     page_title: title,
-    page_location: window.location.href,
+    page_location: window.location.origin + window.location.pathname,
+    page_referrer: document.referrer ? document.referrer.split(/[?#]/)[0] : '',
   });
 }
 
@@ -36,7 +37,7 @@ export interface SeoData {
 }
 
 const DEFAULT_DESCRIPTION =
-  "Break into product management without an MBA or IIT tag. PM-X by StepSmart: live cohort-based PM mentorship, real-world projects, and mock interviews from PMs at Microsoft, Mastercard and more.";
+  "Plan your move into Product Management with a personal assessment, live weekend studios, individual mentorship and interview practice. Explore PM-X fees and fit.";
 
 // SEO metadata for the hardcoded APM/PM interview guides on /resources.
 // Keyed by the guide id used in the ?id= query param (and /resources/:id path).
@@ -93,20 +94,19 @@ const STATIC_SEO: Record<string, Omit<SeoData, 'canonical'>> = {
     ogType: 'website',
   },
   '/': {
-    title: 'Product Management Course in India | PM-X by StepSmart',
+    title: 'PM-X Accelerator | Personalised Product Management Mentorship | StepSmart',
     description: DEFAULT_DESCRIPTION,
     ogType: 'website',
   },
   '/professionals': {
-    title: 'PM-X Accelerator — Product Management Course for Working Professionals | StepSmart',
-    description:
-      'Switch into Product Management from any background. PM-X Accelerator is a 12-week live cohort built by PMs who made the switch — resume repositioning, mock interviews and mentor guidance.',
+    title: 'PM-X Accelerator | Personalised Product Management Mentorship | StepSmart',
+    description: DEFAULT_DESCRIPTION,
     ogType: 'website',
   },
   '/students': {
-    title: 'PM-X First Step — Product Management Course for Students & Placements | StepSmart',
+    title: 'PM-X First Step — Product Management Pathway for Students | StepSmart',
     description:
-      'A structured 6-week PM placement program for final-year students. Get placement-ready with real interview processes, case study frameworks and expert mentors.',
+      'Explore PM-X First Step for students and compare the optional Foundations learning pathway in PM-X Accelerator. Book a 1:1 consultation to check fit.',
     ogType: 'website',
   },
   '/events': {

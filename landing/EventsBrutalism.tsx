@@ -19,6 +19,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { Logo, Button, NavLink, saveLeadToDemoDB } from './AppBrutalism';
+import { PmxHeader, PmxFooter } from './PmxChrome';
 
 export const EVENT_COMMUNITY_URL = "https://chat.whatsapp.com/BwmKS1htgjW8Tkt9v4fMwD";
 export const EVENT_REGISTER_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSehtxnp9DEFbvtsFz879lZyaMyiVT9y0mAa98lRpinn6STxUw/viewform?usp=publish-editor";
@@ -378,46 +379,12 @@ export function EventsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] font-sans text-[#111111] selection:bg-[#188ab2]/30">
-      {/* Header */}
-      <nav className="fixed top-0 z-50 w-full bg-[#FFFFFF] border-b-[3px] border-[#111111]">
-        <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-          <Logo toHome={true} />
-          <div className="hidden md:flex items-center gap-8 text-sm font-extrabold text-[#111111]">
-            <NavLink href="/#who-is-it-for">Who is it for?</NavLink>
-            <NavLink href="https://wa.me/message/GH5C7YLAYIEHN1" target="_blank" rel="noreferrer">Chat 1:1</NavLink>
-            <NavLink href="/#mentors">Mentors</NavLink>
-            <NavLink to="/events">Events</NavLink>
-            <NavLink to="/blog">Blog</NavLink>
-            <NavLink to="/resources">Resources</NavLink>
-            <a href="/learn" className="ml-2 px-5 py-2 border-[3px] border-[#111111] text-[#111111] hover:bg-[#FFF3A7] shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] transition-all select-none font-extrabold">Login</a>
-            <Button variant="primary" onClick={() => navigate('/#enroll')}>
-              Apply Now
-            </Button>
-          </div>
-          <button className="md:hidden p-2 border-[3px] border-[#111111] bg-[#FFFFFF]" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-            {isMenuOpen ? <X className="h-6 w-6 text-[#111111]" /> : <Menu className="h-6 w-6 text-[#111111]" />}
-          </button>
-        </div>
-      </nav>
-
-      {/* Mobile Nav */}
-      {isMenuOpen && (
-        <div className="md:hidden fixed top-20 left-0 w-full bg-[#FFFFFF] border-b-[3px] border-[#111111] z-40 p-6 flex flex-col gap-4 shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
-          <a href="/#who-is-it-for" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Who is it for?</a>
-          <a href="https://wa.me/message/GH5C7YLAYIEHN1" target="_blank" rel="noreferrer" className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Chat 1:1</a>
-          <a href="/#mentors" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Mentors</a>
-          <Link to="/events" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200 text-[#188ab2]">Events</Link>
-          <Link to="/blog" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Blog</Link>
-          <Link to="/resources" onClick={() => setIsMenuOpen(false)} className="font-extrabold text-lg py-2 border-b-2 border-slate-200">Resources</Link>
-          <a href="/learn" onClick={() => setIsMenuOpen(false)} className="w-full text-center px-6 py-2.5 border-[3px] border-[#111111] text-[#111111] hover:bg-[#FFF3A7] font-extrabold transition-all">Login</a>
-          <Button variant="primary" className="w-full" onClick={() => { setIsMenuOpen(false); navigate('/#enroll'); }}>Apply Now</Button>
-        </div>
-      )}
+    <div className="min-h-screen bg-[#FDFCF7] font-sans text-[#141413] selection:bg-[#188ab2]/30">
+      <PmxHeader />
 
       {/* Meetup-Style Detail View */}
       {activeEvent ? (
-        <div className="pt-28 pb-20 bg-[#FFFFFF]">
+        <div className="pt-10 pb-20 bg-[#FFFFFF]">
           <div className="container mx-auto px-6 max-w-5xl">
             {/* Breadcrumbs */}
             <div className="flex items-center gap-2 text-xs font-bold text-slate-500 mb-6 select-none">
@@ -610,7 +577,7 @@ export function EventsPage() {
         /* Regular Events Listing Page */
         <>
           {/* Hero Section */}
-          <section className="pt-40 pb-16 bg-[#FFFFFF] border-b-[3px] border-[#111111]">
+          <section className="pt-12 sm:pt-16 pb-16 bg-[#FFFFFF] border-b-[3px] border-[#111111]">
             <div className="container mx-auto px-6 max-w-5xl text-center">
               <span className="inline-block bg-[#FFF3A7] border-[3px] border-[#111111] px-6 py-2 font-extrabold text-sm uppercase tracking-wider shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] select-none mb-6">
                 Masterclasses & Workshops
@@ -885,13 +852,7 @@ export function EventsPage() {
         </div>
       )}
 
-      {/* Footer */}
-      <footer className="py-12 bg-[#111111] text-white border-t-[3px] border-[#111111]">
-        <div className="container mx-auto px-6 max-w-5xl text-center">
-          <p className="text-sm font-extrabold mb-4">StepSmart Career Accelerator</p>
-          <p className="text-xs text-slate-400">© 2026 StepSmart. All rights reserved.</p>
-        </div>
-      </footer>
+      <PmxFooter />
     </div>
   );
 }

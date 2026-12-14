@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ExternalLink, Mail } from 'lucide-react';
-import { Logo } from './AppBrutalism';
+import { ArrowRight } from 'lucide-react';
+import { PmxHeader, PmxFooter } from './PmxChrome';
 
 const PHILOSOPHY_PILLARS = [
   {
@@ -44,31 +44,9 @@ const PHILOSOPHY_PILLARS = [
 export function AboutUsPage() {
   return (
     <div className="min-h-screen bg-[#FDFCF7] text-[#141413] font-['Plus_Jakarta_Sans',sans-serif] flex flex-col">
-      {/* Header */}
-      <header className="w-full bg-[#FDFCF7] border-b-2 border-[#141413] sticky top-0 z-40">
-        <div className="container mx-auto px-4 sm:px-6 h-20 max-w-7xl flex items-center justify-between gap-4">
-          <Logo toHome={true} />
+      <PmxHeader />
 
-          <nav aria-label="Primary" className="flex items-center gap-3 sm:gap-5">
-            <Link
-              to="/case-simulator"
-              className="hidden sm:inline-flex items-center gap-1.5 bg-[#FEF08A] hover:bg-[#FDE047] text-[#141413] px-3 py-1.5 rounded-full border-2 border-[#141413] shadow-[2px_2px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all font-black text-xs uppercase whitespace-nowrap"
-            >
-              <span>🎯</span>
-              <span>Live Case Simulator</span>
-            </Link>
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-[#141413] px-4 py-1.5 rounded-full border-2 border-[#141413] shadow-[2px_2px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all font-black text-xs uppercase whitespace-nowrap"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>Back to Home</span>
-            </Link>
-          </nav>
-        </div>
-      </header>
-
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         {/* About Us Hero & Story */}
         <section className="py-16 md:py-24 bg-[#FAF9F5] border-b-2 border-[#141413]">
           <div className="container mx-auto px-6 max-w-6xl">
@@ -187,7 +165,7 @@ export function AboutUsPage() {
                   to="/"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#141413] px-6 py-3.5 rounded-full border-2 border-[#141413] font-black text-xs uppercase shadow-[0px_3px_0px_0px_#141413] hover:-translate-y-0.5 hover:shadow-[0px_5px_0px_0px_#141413] transition-all whitespace-nowrap"
                 >
-                  <span>Explore PM-X Cohort</span>
+                  <span>Explore PM-X Accelerator</span>
                 </Link>
               </div>
             </div>
@@ -195,35 +173,7 @@ export function AboutUsPage() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-white py-10 text-left">
-        <div className="container mx-auto px-6 max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Logo toHome={true} />
-            <span className="text-xs font-bold text-slate-500">
-              © 2026 StepSmart. All rights reserved.
-            </span>
-          </div>
-          <div className="flex items-center gap-5 text-xs font-black uppercase">
-            <a
-              href="https://chat.whatsapp.com/BCeLjXhQHrxFxOlxkb7DPc"
-              target="_blank"
-              rel="noreferrer"
-              className="text-[#188ab2] hover:underline inline-flex items-center gap-1"
-            >
-              <span>Community</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-            <a
-              href="mailto:admin@stepsmart.net"
-              className="text-[#141413] hover:text-[#188ab2] inline-flex items-center gap-1"
-            >
-              <Mail className="w-3.5 h-3.5" />
-              <span>Contact</span>
-            </a>
-          </div>
-        </div>
-      </footer>
+      <PmxFooter />
     </div>
   );
 }

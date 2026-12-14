@@ -1353,7 +1353,7 @@ export function LandingPortalDashboard() {
                   Explore Our StepSmart Programs
                 </h2>
                 <p style={{ fontSize: '0.9rem', color: '#64748b', margin: 0 }}>
-                  Structured cohort curriculum with live masterclasses by PMs from Microsoft & Mastercard, 1:1 portfolio reviews, and guaranteed referrals.
+                  Structured cohort curriculum with live weekend studios by PMs from Microsoft & Mastercard, 1:1 sessions, and live mock interview practice.
                 </p>
               </div>
 
@@ -1670,7 +1670,7 @@ export function LandingPortalDashboard() {
                     Join the StepSmart Cohort to Unlock All 6 Weeks of Lectures & Materials
                   </h3>
                   <p style={{ fontSize: '0.875rem', color: '#475569', lineHeight: 1.5, margin: 0 }}>
-                    Full video recordings, downloadable PRD templates, 1:1 portfolio reviews, and guaranteed referrals are exclusive to enrolled cohort students.
+                    Full video recordings, downloadable PRD templates, and 1:1 sessions are available to enrolled cohort participants.
                   </p>
                 </div>
 
