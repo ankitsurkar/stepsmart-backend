@@ -47,8 +47,18 @@ body {
   }
 }
 
-/* Native dialog backdrop for sample work inspection */
-dialog.pmx-sample-dialog::backdrop {
+/* Native dialog backdrop and scroll containment (modern-web-guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.pmx-sample-dialog::backdrop,
+dialog.pmx-brochure-dialog::backdrop {
   background: rgba(20, 20, 19, 0.72);
 }
 

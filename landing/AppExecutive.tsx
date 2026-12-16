@@ -22,6 +22,7 @@ import {
   X,
   Download,
   FileText,
+  Loader2,
 } from 'lucide-react';
 import {
   PMX_CONFIG,
@@ -62,6 +63,21 @@ export function AppExecutive() {
   const [activeSample, setActiveSample] = useState<SampleWorkPreview | null>(null);
   const sampleDialogRef = useRef<HTMLDialogElement>(null);
   const sampleTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  // Brochure lead-form dialog state
+  const [isBrochureDialogOpen, setIsBrochureDialogOpen] = useState(false);
+  const [brochureForm, setBrochureForm] = useState({ fullName: '', email: '', phone: '' });
+  const [brochureErrors, setBrochureErrors] = useState<{
+    fullName?: string;
+    email?: string;
+    phone?: string;
+  }>({});
+  const [brochureStatus, setBrochureStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
+  const brochureDialogRef = useRef<HTMLDialogElement>(null);
+  const brochureNameInputRef = useRef<HTMLInputElement>(null);
+  const brochureEmailInputRef = useRef<HTMLInputElement>(null);
+  const brochurePhoneInputRef = useRef<HTMLInputElement>(null);
+  const brochurePressedOutsideRef = useRef(false);
 
   // Fees option local highlight state (not sent through URLs)
   const [selectedFeeOption, setSelectedFeeOption] = useState<'accelerator' | 'foundations' | undefined>(
@@ -134,6 +150,25 @@ export function AppExecutive() {
     }
   }, [activeSample]);
 
+  // Brochure form native modal dialog sync
+  useEffect(() => {
+    const dialog = brochureDialogRef.current;
+    if (!dialog) return;
+    if (isBrochureDialogOpen && !dialog.open) {
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+    } else if (!isBrochureDialogOpen && dialog.open) {
+      if (typeof dialog.close === 'function') {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
+    }
+  }, [isBrochureDialogOpen]);
+
   // Verified booking callback listener (if Calendly embed/callback posts scheduled event)
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -191,12 +226,120 @@ export function AppExecutive() {
     });
   };
 
-  const handleDiscoverFromRahul = () => {
-    scrollToHashTarget('starting-point', true);
-  };
-
   const activeBrochureUrl = PMX_CONFIG.links.brochurePdfUrl;
   const activeVideoSrc = PMX_CONFIG.media.rahulVideo.src;
+
+  const validateBrochureField = (field: 'fullName' | 'email' | 'phone', value: string): string | undefined => {
+    const trimmed = value.trim();
+    if (field === 'fullName') {
+      if (trimmed.length < 2) return 'Please enter your full name.';
+      return undefined;
+    }
+    if (field === 'email') {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return 'Please enter a valid email address.';
+      return undefined;
+    }
+    const digits = trimmed.replace(/\D/g, '');
+    if (digits.length < 10) return 'Please enter a valid 10-digit WhatsApp or phone number.';
+    return undefined;
+  };
+
+  const triggerBrochureDownload = () => {
+    if (!activeBrochureUrl) return;
+    const link = document.createElement('a');
+    link.href = activeBrochureUrl;
+    link.download = PMX_CONFIG.links.brochureFilename;
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const openBrochureDialog = () => {
+    setIsBrochureDialogOpen(true);
+  };
+
+  const closeBrochureDialog = () => {
+    setIsBrochureDialogOpen(false);
+    if (brochureDialogRef.current) {
+      brochureDialogRef.current.returnValue = '';
+    }
+  };
+
+  const isPointerOutsideDialog = (e: React.PointerEvent<HTMLDialogElement>, dialog: HTMLDialogElement) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+
+  const handleBrochureSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (brochureStatus === 'submitting') return;
+
+    const nextErrors = {
+      fullName: validateBrochureField('fullName', brochureForm.fullName),
+      email: validateBrochureField('email', brochureForm.email),
+      phone: validateBrochureField('phone', brochureForm.phone),
+    };
+    setBrochureErrors(nextErrors);
+
+    if (nextErrors.fullName) {
+      brochureNameInputRef.current?.focus();
+      return;
+    }
+    if (nextErrors.email) {
+      brochureEmailInputRef.current?.focus();
+      return;
+    }
+    if (nextErrors.phone) {
+      brochurePhoneInputRef.current?.focus();
+      return;
+    }
+
+    setBrochureStatus('submitting');
+    const payload = {
+      fullName: brochureForm.fullName.trim(),
+      email: brochureForm.email.trim(),
+      phone: brochureForm.phone.trim(),
+    };
+
+    try {
+      const existing = JSON.parse(window.localStorage.getItem('pmx_demo_leads') || '[]');
+      window.localStorage.setItem(
+        'pmx_demo_leads',
+        JSON.stringify([
+          ...existing,
+          {
+            ...payload,
+            intent: 'brochure',
+            cohortTrack: 'PM-X Accelerator (Professionals)',
+            source: 'rahul-brochure-modal',
+            submittedAt: new Date().toISOString(),
+          },
+        ])
+      );
+    } catch {
+      // Ignore storage restrictions
+    }
+
+    try {
+      await fetch('https://6osmrsvdtg.execute-api.eu-north-1.amazonaws.com/prod/public/enroll', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: payload.fullName,
+          email: payload.email,
+          phone: payload.phone,
+          masterclassId: 'pm-x-accelerator-brochure',
+        }),
+      });
+    } catch {
+      // Always deliver the brochure PDF even if the network request fails
+    }
+
+    trackPmxEvent('brochure_click', { section: 'rahul' });
+    setBrochureStatus('success');
+    triggerBrochureDownload();
+  };
 
   return (
     <div className="min-h-screen bg-[#FDFCF7] text-[#141413] font-sans selection:bg-[#FFF3A7] selection:text-[#141413] font-medium">
@@ -660,27 +803,259 @@ export function AppExecutive() {
               </div>
             </div>
 
-            {/* Rahul Section CTAs */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={handleDiscoverFromRahul}
-                className="min-h-[44px] px-6 py-3 rounded-full bg-[#188ab2] hover:bg-[#0f6f8f] text-white border-2 border-[#141413] font-black text-sm shadow-[3px_3px_0px_0px_#141413] inline-flex items-center justify-center gap-2 cursor-pointer transition-all"
-              >
-                <span>Discover what your transition could look like</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </button>
-              <a
-                href={PMX_CONFIG.links.calendarUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackPmxEvent('consultation_click', { section: 'rahul', option: selectedFeeOption })}
-                className="min-h-[44px] px-6 py-3 rounded-full bg-white hover:bg-[#FEF08A] text-[#141413] border-2 border-[#141413] font-black text-sm shadow-[3px_3px_0px_0px_#141413] inline-flex items-center justify-center gap-2 transition-all"
-              >
-                <Calendar className="w-4 h-4 text-[#188ab2] shrink-0" aria-hidden="true" />
-                <span>Book a 1:1 consultation</span>
-              </a>
-            </div>
+            {/* Rahul Section Brochure Callout */}
+            {activeBrochureUrl && (
+              <div className="bg-[#FDFCF7] rounded-2xl border-2 border-[#141413] p-5 sm:p-6 shadow-[0px_4px_0px_0px_#141413] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                <div className="space-y-1">
+                  <p className="text-sm sm:text-base font-black text-[#141413]">
+                    Want the full curriculum, weekly studio breakdown and fee structure?
+                  </p>
+                  <p className="text-xs sm:text-sm font-semibold text-[#141413]/80">
+                    Share your details in a quick form to download the complete PM-X Accelerator brochure (PDF).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={openBrochureDialog}
+                  className="shrink-0 min-h-[48px] px-6 py-3 rounded-full bg-[#188ab2] hover:bg-[#0f6f8f] text-white border-2 border-[#141413] font-black text-sm shadow-[3px_3px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_0px_#141413] inline-flex items-center justify-center gap-2 cursor-pointer transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413] focus-visible:ring-offset-2"
+                >
+                  <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Download Full Curriculum Brochure</span>
+                </button>
+              </div>
+            )}
+
+            {/* Native Modal Dialog for Brochure Lead Form */}
+            <dialog
+              ref={brochureDialogRef}
+              {...({ closedby: 'any' } as Record<string, string>)}
+              onClose={() => {
+                setIsBrochureDialogOpen(false);
+                if (brochureDialogRef.current) {
+                  brochureDialogRef.current.returnValue = '';
+                }
+              }}
+              onPointerDown={(e) => {
+                if ('closedBy' in HTMLDialogElement.prototype) return;
+                if (brochureDialogRef.current) {
+                  brochurePressedOutsideRef.current = isPointerOutsideDialog(e, brochureDialogRef.current);
+                }
+              }}
+              onPointerUp={(e) => {
+                if ('closedBy' in HTMLDialogElement.prototype) return;
+                if (
+                  brochurePressedOutsideRef.current &&
+                  brochureDialogRef.current &&
+                  isPointerOutsideDialog(e, brochureDialogRef.current)
+                ) {
+                  closeBrochureDialog();
+                }
+                brochurePressedOutsideRef.current = false;
+              }}
+              aria-labelledby="brochure-dialog-title"
+              className="pmx-brochure-dialog m-auto max-w-md w-[calc(100%-2rem)] rounded-3xl border-2 border-[#141413] bg-[#FDFCF7] p-0 shadow-[0px_8px_0px_0px_#141413] text-left"
+            >
+              <div className="p-6 sm:p-8 space-y-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <span className="bg-[#FEF08A] border border-[#141413] rounded-full px-3 py-0.5 font-mono font-black text-[10px] uppercase inline-block mb-2">
+                      PM-X Accelerator PDF
+                    </span>
+                    <h1 id="brochure-dialog-title" className="text-xl sm:text-2xl font-black text-[#141413] leading-tight">
+                      Download Full Curriculum &amp; Brochure
+                    </h1>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closeBrochureDialog}
+                    aria-label="Close brochure download form"
+                    className="min-w-[44px] min-h-[44px] rounded-full border-2 border-[#141413] bg-white hover:bg-[#FEF08A] flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#188ab2]"
+                  >
+                    <X className="w-5 h-5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {brochureStatus === 'success' ? (
+                  <div role="status" aria-live="polite" className="space-y-4 text-center py-4">
+                    <div className="w-14 h-14 rounded-2xl border-2 border-[#141413] bg-[#D1FAE5] flex items-center justify-center mx-auto shadow-[3px_3px_0px_0px_#141413]">
+                      <CheckCircle2 className="w-7 h-7 text-[#141413]" aria-hidden="true" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <h2 className="text-xl font-black text-[#141413]">Your brochure download has started</h2>
+                      <p className="text-sm font-semibold text-[#141413]/80">
+                        If the PDF did not start downloading automatically, use the button below.
+                      </p>
+                    </div>
+                    <div className="flex flex-col gap-2.5 pt-2">
+                      <button
+                        type="button"
+                        onClick={triggerBrochureDownload}
+                        className="w-full min-h-[48px] px-5 py-3 rounded-full bg-[#188ab2] hover:bg-[#0f6f8f] text-white border-2 border-[#141413] font-black text-sm shadow-[3px_3px_0px_0px_#141413] inline-flex items-center justify-center gap-2 cursor-pointer transition-all"
+                      >
+                        <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Download Brochure Again (PDF)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBrochureStatus('idle')}
+                        className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-white hover:bg-[#FEF08A] text-[#141413] border-2 border-[#141413] font-bold text-xs cursor-pointer transition-colors"
+                      >
+                        Submit with different details
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleBrochureSubmit} noValidate className="space-y-4">
+                    <p className="text-xs sm:text-sm font-semibold text-[#141413]/80">
+                      Fill in your details below and the full 23-page brochure will start downloading immediately.
+                    </p>
+
+                    <div className="space-y-1.5">
+                      <label htmlFor="brochure-full-name" className="block text-xs font-black uppercase tracking-wide text-[#141413]">
+                        Full name <span aria-hidden="true" className="text-[#188ab2]">*</span>
+                      </label>
+                      <input
+                        ref={brochureNameInputRef}
+                        id="brochure-full-name"
+                        name="fullName"
+                        type="text"
+                        autoComplete="name"
+                        enterKeyHint="next"
+                        required
+                        minLength={2}
+                        autoFocus
+                        value={brochureForm.fullName}
+                        aria-invalid={Boolean(brochureErrors.fullName)}
+                        aria-describedby={brochureErrors.fullName ? 'brochure-full-name-error' : undefined}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setBrochureForm((prev) => ({ ...prev, fullName: val }));
+                          if (brochureErrors.fullName && !validateBrochureField('fullName', val)) {
+                            setBrochureErrors((prev) => ({ ...prev, fullName: undefined }));
+                          }
+                        }}
+                        onBlur={(e) => {
+                          if (!e.target.value) return;
+                          setBrochureErrors((prev) => ({
+                            ...prev,
+                            fullName: validateBrochureField('fullName', e.target.value),
+                          }));
+                        }}
+                        placeholder="e.g. Rahul Sharma"
+                        className="w-full min-h-[48px] px-4 py-3 rounded-xl border-2 border-[#141413] bg-white text-base font-bold text-[#141413] placeholder:text-[#141413]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#188ab2]"
+                      />
+                      {brochureErrors.fullName && (
+                        <p id="brochure-full-name-error" className="text-xs font-bold text-red-700">
+                          {brochureErrors.fullName}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label htmlFor="brochure-email" className="block text-xs font-black uppercase tracking-wide text-[#141413]">
+                        Email address <span aria-hidden="true" className="text-[#188ab2]">*</span>
+                      </label>
+                      <input
+                        ref={brochureEmailInputRef}
+                        id="brochure-email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        inputMode="email"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        enterKeyHint="next"
+                        required
+                        value={brochureForm.email}
+                        aria-invalid={Boolean(brochureErrors.email)}
+                        aria-describedby={brochureErrors.email ? 'brochure-email-error' : undefined}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setBrochureForm((prev) => ({ ...prev, email: val }));
+                          if (brochureErrors.email && !validateBrochureField('email', val)) {
+                            setBrochureErrors((prev) => ({ ...prev, email: undefined }));
+                          }
+                        }}
+                        onBlur={(e) => {
+                          if (!e.target.value) return;
+                          setBrochureErrors((prev) => ({
+                            ...prev,
+                            email: validateBrochureField('email', e.target.value),
+                          }));
+                        }}
+                        placeholder="you@example.com"
+                        className="w-full min-h-[48px] px-4 py-3 rounded-xl border-2 border-[#141413] bg-white text-base font-bold text-[#141413] placeholder:text-[#141413]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#188ab2]"
+                      />
+                      {brochureErrors.email && (
+                        <p id="brochure-email-error" className="text-xs font-bold text-red-700">
+                          {brochureErrors.email}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label htmlFor="brochure-phone" className="block text-xs font-black uppercase tracking-wide text-[#141413]">
+                        WhatsApp / Phone number <span aria-hidden="true" className="text-[#188ab2]">*</span>
+                      </label>
+                      <input
+                        ref={brochurePhoneInputRef}
+                        id="brochure-phone"
+                        name="phone"
+                        type="tel"
+                        autoComplete="tel"
+                        inputMode="tel"
+                        enterKeyHint="done"
+                        required
+                        minLength={10}
+                        value={brochureForm.phone}
+                        aria-invalid={Boolean(brochureErrors.phone)}
+                        aria-describedby={brochureErrors.phone ? 'brochure-phone-error' : undefined}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setBrochureForm((prev) => ({ ...prev, phone: val }));
+                          if (brochureErrors.phone && !validateBrochureField('phone', val)) {
+                            setBrochureErrors((prev) => ({ ...prev, phone: undefined }));
+                          }
+                        }}
+                        onBlur={(e) => {
+                          if (!e.target.value) return;
+                          setBrochureErrors((prev) => ({
+                            ...prev,
+                            phone: validateBrochureField('phone', e.target.value),
+                          }));
+                        }}
+                        placeholder="+91 98765 43210"
+                        className="w-full min-h-[48px] px-4 py-3 rounded-xl border-2 border-[#141413] bg-white text-base font-bold text-[#141413] placeholder:text-[#141413]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#188ab2]"
+                      />
+                      {brochureErrors.phone && (
+                        <p id="brochure-phone-error" className="text-xs font-bold text-red-700">
+                          {brochureErrors.phone}
+                        </p>
+                      )}
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={brochureStatus === 'submitting'}
+                      className="w-full min-h-[48px] px-6 py-3.5 rounded-full bg-[#188ab2] hover:bg-[#0f6f8f] disabled:opacity-70 text-white border-2 border-[#141413] font-black text-sm shadow-[3px_3px_0px_0px_#141413] inline-flex items-center justify-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413] focus-visible:ring-offset-2"
+                    >
+                      {brochureStatus === 'submitting' ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+                          <span>Preparing Brochure...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          <span>Submit &amp; Download Brochure</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </dialog>
           </div>
         </section>
 

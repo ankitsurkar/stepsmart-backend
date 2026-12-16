@@ -230,7 +230,7 @@ export const PMX_CONFIG = {
     email: 'admin@stepsmart.net',
     emailHref: 'mailto:admin@stepsmart.net',
     loginHref: '/learn',
-    brochurePdfUrl: null as string | null,
+    brochurePdfUrl: '/Stepsmart_PM-X_Accelerator.pdf' as string | null,
     brochureFilename: 'Stepsmart_PM-X_Accelerator.pdf',
   },
   media: {
