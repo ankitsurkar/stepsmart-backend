@@ -21,7 +21,7 @@ const AboutUsPage = lazy(() => import('./AboutUsPage').then(m => ({ default: m.A
 const AiBeginnersLms = lazy(() => import('./AiBeginnersLms'));
 const AdminCaseSimulatorManager = lazy(() => import('./AdminCaseSimulatorManager').then(m => ({ default: m.AdminCaseSimulatorManager })));
 import { DEFAULT_BLOGS, mergeWithDefaultBlogs } from './blogData';
-import { PmxHeader, PmxFooter } from './PmxChrome';
+import { PmxHeader, PmxFooter, GlobalAnnouncementBanner } from './PmxChrome';
 import { PMX_CONFIG } from './pmxConfig';
 
 const PageLoader = () => (
@@ -227,8 +227,7 @@ export const BANNER_CONFIG = {
 };
 
 export function AnnouncementBanner() {
-  // Stale batch/event announcement bar removed in favour of the canonical January 2027 hero badge.
-  return null;
+  return <GlobalAnnouncementBanner />;
 }
 
 // Firebase Imports

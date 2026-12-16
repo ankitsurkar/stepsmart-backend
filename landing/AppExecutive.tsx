@@ -255,7 +255,7 @@ export function AppExecutive() {
               Work with experienced PMs to choose the right roles, show what you can do and practise the interviews you’re facing. Your six-week plan starts with what you’ve already tried.
             </p>
 
-            {/* Primary, Consultation & Early Access Actions */}
+            {/* Primary & Consultation Actions */}
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 mb-5">
               <a
                 href="#starting-point"
@@ -277,15 +277,6 @@ export function AppExecutive() {
               >
                 <Calendar className="w-4 h-4 text-[#188ab2] shrink-0" aria-hidden="true" />
                 <span>Book a 1:1 consultation</span>
-              </a>
-              <a
-                href={PMX_CONFIG.links.earlyAccessUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[46px] px-6 py-3 rounded-full font-black border-2 border-[#141413] bg-[#FEF08A] hover:bg-[#FDE047] text-[#141413] shadow-[3px_3px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] transition-all text-sm inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#188ab2] focus-visible:ring-offset-2"
-              >
-                <span>Early access</span>
-                <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
               </a>
             </div>
 
@@ -311,7 +302,7 @@ export function AppExecutive() {
           </div>
         </section>
 
-        {/* 02 — WHAT IS MAKING YOUR SWITCH DIFFICULT? (From 5173 Section 02, #starting-point) */}
+        {/* 01 — WHAT IS MAKING YOUR SWITCH DIFFICULT? (#starting-point) */}
         <section
           id="starting-point"
           className="py-12 sm:py-16 px-4 sm:px-6 border-b-2 border-[#141413] bg-[#FFFBEB]/80 scroll-mt-24"
@@ -319,7 +310,7 @@ export function AppExecutive() {
           <div className="container mx-auto max-w-5xl">
             <div className="text-center max-w-3xl mx-auto mb-7">
               <span className="inline-block text-[11px] font-mono font-black uppercase tracking-wider px-2.5 py-1 rounded-md border-2 border-[#141413] bg-white mb-3">
-                02 · Starting Reality
+                01 · Starting Reality
               </span>
               <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#141413] mb-2">
                 What is making your switch difficult?

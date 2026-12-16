@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { GlobalAnnouncementBanner } from './PmxChrome';
 import {
   MessageSquare,
   Sparkles,
@@ -4887,6 +4888,7 @@ export function BlueStoneRcaComponent({ isEmbedded = false }: { isEmbedded?: boo
 export function BlueStoneRcaPage() {
   return (
     <div className="min-h-screen bg-[#FDFCF7] text-[#141413] font-sans pb-24 selection:bg-[#FFF3A7]">
+      <GlobalAnnouncementBanner />
       {/* Top Header / Navbar */}
       <header className="w-full bg-white border-b-[3px] border-[#141413] sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">

@@ -24,6 +24,7 @@ import { RamayanaChroniclePage } from './RamayanaChroniclePage';
 import { BlueStoneRcaComponent } from './BlueStoneRcaPage';
 import { WhichPmSpinnerPage } from './WhichPmSpinnerPage';
 import { TenThousandMistakeCase } from './TenThousandMistakeCase';
+import { GlobalAnnouncementBanner } from './PmxChrome';
 
 export type SimulatorTab = '10k-mistake' | 'ramayana-1' | 'ramayana-2' | 'ramayana-3' | 'causeway' | 'bluestone-rca' | 'which-pm';
 
@@ -823,6 +824,7 @@ export function CaseSimulatorPage({ defaultTab }: { defaultTab?: SimulatorTab })
 
   return (
     <div className={`min-h-screen bg-[#FDFCF7] text-[#141413] font-sans ${activeTab === 'which-pm' ? 'pb-0' : 'pb-24'} selection:bg-[#FFF3A7]`}>
+      <GlobalAnnouncementBanner />
       {/* ── Top Header / Navbar with Left-hand Top Case Selector Dropdown ── */}
       <header className="w-full bg-white border-b-[3px] border-[#141413] sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">

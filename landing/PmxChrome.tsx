@@ -28,6 +28,75 @@ export function scrollToHashTarget(hashId: string, updateHistory = true) {
   }
 }
 
+const BANNER_DISMISSED_KEY = 'pmx_announcement_banner_dismissed';
+const BANNER_DISMISSED_EVENT = 'pmx_announcement_banner_dismissed_event';
+
+export function GlobalAnnouncementBanner() {
+  const [dismissed, setDismissed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.sessionStorage.getItem(BANNER_DISMISSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    const handleSync = () => setDismissed(true);
+    window.addEventListener(BANNER_DISMISSED_EVENT, handleSync);
+    return () => window.removeEventListener(BANNER_DISMISSED_EVENT, handleSync);
+  }, []);
+
+  if (dismissed) return null;
+
+  const handleDismiss = () => {
+    setDismissed(true);
+    try {
+      window.sessionStorage.setItem(BANNER_DISMISSED_KEY, '1');
+    } catch {
+      // Ignore storage restrictions
+    }
+    window.dispatchEvent(new Event(BANNER_DISMISSED_EVENT));
+  };
+
+  return (
+    <div
+      role="region"
+      aria-label="Cohort announcement"
+      className="w-full bg-[#FEF08A] text-[#141413] border-b-2 border-[#141413] relative z-50"
+      style={{
+        paddingLeft: 'env(safe-area-inset-left, 0px)',
+        paddingRight: 'env(safe-area-inset-right, 0px)',
+      }}
+    >
+      <div className="container mx-auto max-w-7xl px-3 sm:px-6 py-2 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-center">
+          <p className="text-xs sm:text-sm font-extrabold leading-snug text-[#141413]">
+            Prepared for PM roles, but still not getting interview calls? Find what’s holding back your transition — batch now open.
+          </p>
+          <a
+            href={PMX_CONFIG.links.earlyAccessUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1 min-h-[30px] rounded-full border-2 border-[#141413] bg-[#188ab2] hover:bg-[#0f6f8f] text-white font-black text-xs shadow-[2px_2px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
+          >
+            <span>Early access</span>
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          </a>
+        </div>
+        <button
+          type="button"
+          onClick={handleDismiss}
+          aria-label="Close announcement banner"
+          className="shrink-0 min-w-[32px] min-h-[32px] p-1.5 rounded-lg border border-transparent hover:border-[#141413] hover:bg-white/70 text-[#141413] inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
+        >
+          <X className="w-4 h-4" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function PmxHeader({ activeOption }: { activeOption?: 'accelerator' | 'foundations' }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
@@ -155,6 +224,8 @@ export function PmxHeader({ activeOption }: { activeOption?: 'accelerator' | 'fo
         Skip to main content
       </a>
 
+      <GlobalAnnouncementBanner />
+
       <header
         className="sticky top-0 z-40 w-full bg-[#FDFCF7] border-b-2 border-[#141413]"
         style={{
@@ -187,7 +258,7 @@ export function PmxHeader({ activeOption }: { activeOption?: 'accelerator' | 'fo
             </span>
           </Link>
 
-          {/* Desktop Navigation: Logo · How it works · Mentors · Fees · Resources dropdown · Login · Book a 1:1 */}
+          {/* Desktop Navigation: Logo · How it works · Mentors · Fees · Resources dropdown · Login · Early access */}
           <nav aria-label="Primary" className="hidden lg:flex items-center gap-6 xl:gap-7 text-sm font-extrabold text-[#141413] shrink-0">
             <a
               href="/#how-it-works"
@@ -352,7 +423,7 @@ export function PmxHeader({ activeOption }: { activeOption?: 'accelerator' | 'fo
             </div>
           </nav>
 
-          {/* Desktop Right Actions: Login · Book a 1:1 */}
+          {/* Desktop Right Actions: Login · Early access */}
           <div className="hidden lg:flex items-center gap-3 shrink-0">
             <a
               href={PMX_CONFIG.links.loginHref}
@@ -361,28 +432,26 @@ export function PmxHeader({ activeOption }: { activeOption?: 'accelerator' | 'fo
               Login
             </a>
             <a
-              href={PMX_CONFIG.links.calendarUrl}
+              href={PMX_CONFIG.links.earlyAccessUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => handleBookClick('header')}
               className="px-5 py-2 min-h-[44px] rounded-full font-black border-2 border-[#141413] bg-[#188ab2] hover:bg-[#0f6f8f] text-white shadow-[2.5px_2.5px_0px_0px_#141413] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all text-sm cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
             >
-              <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Book a 1:1</span>
+              <span>Early access</span>
+              <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
             </a>
           </div>
 
-          {/* Mobile Header Actions: Direct Book a 1:1 + Accessible Menu Trigger */}
+          {/* Mobile Header Actions: Direct Early access + Accessible Menu Trigger */}
           <div className="flex lg:hidden items-center gap-2 shrink-0">
             <a
-              href={PMX_CONFIG.links.calendarUrl}
+              href={PMX_CONFIG.links.earlyAccessUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => handleBookClick('mobile_header')}
               className="px-3.5 py-2 min-h-[44px] rounded-full font-black border-2 border-[#141413] bg-white hover:bg-[#FEF08A] text-[#141413] shadow-[2px_2px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all text-xs inline-flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#188ab2]"
             >
-              <Calendar className="w-3.5 h-3.5 text-[#188ab2] shrink-0" aria-hidden="true" />
-              <span>Book a 1:1</span>
+              <span>Early access</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#188ab2] shrink-0" aria-hidden="true" />
             </a>
 
             <button
