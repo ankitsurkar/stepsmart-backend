@@ -47,7 +47,7 @@ export const PROFESSIONAL_CONCERNS: ProfessionalConcernItem[] = [
     relevantTargetId: 'how-it-works',
     relevantActionLabel: 'See how the 5 layers find the gap',
     honestBoundary:
-      'Selecting this shows what a mentor inspects — it does not diagnose your search or assign an automated plan from a webpage click.',
+      'Selecting this shows what a mentor inspects. It does not diagnose your search or assign an automated plan from a webpage click.',
   },
   {
     id: 'resume-relevance',
@@ -65,7 +65,7 @@ export const PROFESSIONAL_CONCERNS: ProfessionalConcernItem[] = [
     relevantTargetId: 'sample-work',
     relevantActionLabel: 'See sample positioning work',
     honestBoundary:
-      'StepSmart includes focused review and your revision priorities — not outsourced ghostwriting or unlimited CV rewrites.',
+      'StepSmart includes focused review and your revision priorities, not outsourced ghostwriting or unlimited CV rewrites.',
   },
   {
     id: 'level-compensation',

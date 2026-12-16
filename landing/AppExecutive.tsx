@@ -251,9 +251,14 @@ export function AppExecutive() {
             </h1>
 
             {/* Supporting copy */}
-            <p className="text-sm sm:text-lg text-[#141413]/90 leading-snug sm:leading-relaxed font-semibold max-w-2xl mx-auto mb-5 sm:mb-6">
-              Work with experienced PMs to choose the right roles, show what you can do and practise the interviews you’re facing. Your six-week plan starts with what you’ve already tried.
-            </p>
+            <div className="max-w-2xl mx-auto mb-5 sm:mb-6 space-y-2.5">
+              <p className="text-sm sm:text-lg text-[#141413] leading-snug sm:leading-relaxed font-bold">
+                Completed a PM course but still not getting interview calls? Getting interviews but struggling to convert them? Or simply unsure what to do next?
+              </p>
+              <p className="text-sm sm:text-base text-[#141413]/85 leading-snug sm:leading-relaxed font-semibold">
+                A personalised six-week transition programme designed by experienced Product Managers to help you identify what’s missing, work on what matters and move forward.
+              </p>
+            </div>
 
             {/* Primary & Consultation Actions */}
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 mb-5">
@@ -316,7 +321,7 @@ export function AppExecutive() {
                 What is making your switch difficult?
               </h2>
               <p className="text-sm sm:text-base font-semibold text-[#141413]/80">
-                Select an optional concern below to see what a mentor examines in real preparation inputs — no automated diagnosis or assigned template plan.
+                Select an optional concern below to see what a mentor examines in real preparation inputs. No automated diagnosis or assigned template plan.
               </p>
             </div>
 
