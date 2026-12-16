@@ -317,7 +317,7 @@ export function AppExecutive() {
           className="py-12 sm:py-16 px-4 sm:px-6 border-b-2 border-[#141413] bg-[#FFFBEB]/80 scroll-mt-24"
         >
           <div className="container mx-auto max-w-5xl">
-            <div className="max-w-3xl mb-7">
+            <div className="text-center max-w-3xl mx-auto mb-7">
               <span className="inline-block text-[11px] font-mono font-black uppercase tracking-wider px-2.5 py-1 rounded-md border-2 border-[#141413] bg-white mb-3">
                 02 · Starting Reality
               </span>
