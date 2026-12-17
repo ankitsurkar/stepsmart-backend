@@ -14,6 +14,7 @@ import {
   Mail,
   ExternalLink,
   Calendar,
+  MessageCircle,
 } from 'lucide-react';
 import { PMX_CONFIG } from './pmxConfig';
 import { trackPmxEvent } from './pmxAnalytics';
@@ -76,23 +77,24 @@ export function GlobalAnnouncementBanner() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <a
-              href={PMX_CONFIG.links.earlyAccessUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1 min-h-[30px] rounded-full border-2 border-[#141413] bg-[#188ab2] hover:bg-[#0f6f8f] text-white font-black text-xs shadow-[2px_2px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
-            >
-              <span>Get early access now</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            </a>
-            <a
               href={PMX_CONFIG.links.calendarUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackPmxEvent('consultation_click', { section: 'announcement_banner' })}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1 min-h-[30px] rounded-full border-2 border-[#141413] bg-[#188ab2] hover:bg-[#0f6f8f] text-white font-black text-xs shadow-[2px_2px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
+            >
+              <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Book a free 1:1 to know more</span>
+            </a>
+            <a
+              href={PMX_CONFIG.links.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackPmxEvent('whatsapp_click', { section: 'announcement_banner' })}
               className="inline-flex items-center gap-1.5 px-3.5 py-1 min-h-[30px] rounded-full border-2 border-[#141413] bg-white hover:bg-[#FDFCF7] text-[#141413] font-black text-xs shadow-[2px_2px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
             >
-              <Calendar className="w-3.5 h-3.5 text-[#188ab2] shrink-0" aria-hidden="true" />
-              <span>Book 1:1 to know more</span>
+              <MessageCircle className="w-3.5 h-3.5 text-[#188ab2] shrink-0" aria-hidden="true" />
+              <span>Chat 1:1 · WhatsApp us</span>
             </a>
           </div>
         </div>
