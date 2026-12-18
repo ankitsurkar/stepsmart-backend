@@ -3,6 +3,7 @@ import { Die, Mark, Hills } from "./Art";
 import { questions, layers, options, type AnswerValue, type Question } from "./content";
 import { fresh, key, load, answer, roll, shortlist, stages, type Game, type Stage } from "./engine";
 import "./stones.css";
+import WorkshopInvitation from "./WorkshopInvitation";
 
 function Board({ game, picks, edit }: { game: Game; picks: Question[]; edit: (index: number) => void }) {
   return (
@@ -166,9 +167,6 @@ export default function StonesAndLadders() {
                 <p>{example}</p>
               </article>
             ))}
-            <button className="primary" onClick={() => show(false)}>
-              Back to the board
-            </button>
           </section>
         ) : (
           <div className="sl-layout">
@@ -222,15 +220,6 @@ export default function StonesAndLadders() {
                     prioritise actions. These answers cannot establish
                     readiness.
                   </p>
-                  <article>
-                    <small>Optional next step</small>
-                    <h3>PM-X Accelerator</h3>
-                    <p>
-                      You can work through these five layers independently.
-                      If you’d like guidance, consider StepSmart’s PM-X
-                      Accelerator and ask how it fits your current hiring stage.
-                    </p>
-                  </article>
                 </>
               ) : q ? (
                 <>
@@ -305,6 +294,7 @@ export default function StonesAndLadders() {
             </section>
           </div>
         )}
+        {!reset && (guide || end) && <WorkshopInvitation />}
         <footer>
           {saved
             ? "Progress saves in this browser and may be visible on shared devices."
