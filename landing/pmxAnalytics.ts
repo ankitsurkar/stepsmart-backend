@@ -21,7 +21,7 @@ export type PmxAnalyticsEventName =
   | 'whatsapp_click'
   | 'brochure_click'
   | 'consultation_booked'
-  | 'pmx_lab_banner_click';
+  | 'masterclass_banner_click';
 
 export interface PmxAnalyticsPayload {
   section?: string;

@@ -175,18 +175,6 @@ export const PMX_CONFIG = {
     status: 'Open for 1:1 consultations',
     expiredStatusCopy: 'Upcoming cohort dates are being refreshed. Book a 1:1 consultation for the next schedule.',
   },
-  pmxLab: {
-    enabled: true,
-    label: 'PM-X Lab',
-    ctaLabel: 'Register',
-    liveLabel: 'Live Now',
-    // Sunday Dec 20, 2026 in IST (Asia/Kolkata, UTC+05:30). Update targetTime once exact IST slot is confirmed.
-    targetDate: '2026-12-20',
-    targetTime: '11:00:00',
-    timeZone: 'Asia/Kolkata',
-    utcOffset: '+05:30',
-    href: '/case-simulator?tab=stones-and-ladders',
-  },
   fees: {
     startingPrice: 15000,
     startingPriceFormatted: '₹15,000',
@@ -237,6 +225,8 @@ export const PMX_CONFIG = {
     calendarUrl: 'https://calendly.com/Sanket-stepsmart',
     earlyAccessUrl:
       'https://docs.google.com/forms/d/e/1FAIpQLSeuZ_N4NaSQ8b_UisM3vr6BlJmn895_-GlLUalr35A5TzMeKg/viewform',
+    masterclassRegistrationUrl:
+      'https://docs.google.com/forms/d/e/1FAIpQLSficK2aN-BhILK3Jx1uK8dO5e12ZQmUfJIePXwYp4FyoQKfXw/viewform',
     whatsappUrl: 'https://api.whatsapp.com/message/GH5C7YLAYIEHN1?autoload=1&app_absent=0',
     whatsappCommunityUrl: 'https://chat.whatsapp.com/BCeLjXhQHrxFxOlxkb7DPc',
     email: 'admin@stepsmart.net',

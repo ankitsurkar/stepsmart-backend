@@ -15,8 +15,6 @@ import {
   ExternalLink,
   Calendar,
   MessageCircle,
-  Timer,
-  ArrowRight,
 } from 'lucide-react';
 import { PMX_CONFIG } from './pmxConfig';
 import { trackPmxEvent } from './pmxAnalytics';
@@ -33,12 +31,30 @@ export function scrollToHashTarget(hashId: string, updateHistory = true) {
 
 const BANNER_DISMISSED_KEY = 'pmx_announcement_banner_dismissed';
 const BANNER_DISMISSED_EVENT = 'pmx_announcement_banner_dismissed_event';
+const MASTERCLASS_BANNER_DISMISSED_KEY = 'pmx_masterclass_banner_dismissed';
+const MASTERCLASS_BANNER_DISMISSED_EVENT = 'pmx_masterclass_banner_dismissed_event';
 
-export function GlobalAnnouncementBanner() {
+interface AnnouncementStripProps {
+  ariaLabel: string;
+  closeAriaLabel: string;
+  dismissStorageKey: string;
+  dismissSyncEvent: string;
+  bgClassName: string;
+  children: React.ReactNode;
+}
+
+function AnnouncementStrip({
+  ariaLabel,
+  closeAriaLabel,
+  dismissStorageKey,
+  dismissSyncEvent,
+  bgClassName,
+  children,
+}: AnnouncementStripProps) {
   const [dismissed, setDismissed] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
-      return window.sessionStorage.getItem(BANNER_DISMISSED_KEY) === '1';
+      return window.sessionStorage.getItem(dismissStorageKey) === '1';
     } catch {
       return false;
     }
@@ -46,27 +62,27 @@ export function GlobalAnnouncementBanner() {
 
   useEffect(() => {
     const handleSync = () => setDismissed(true);
-    window.addEventListener(BANNER_DISMISSED_EVENT, handleSync);
-    return () => window.removeEventListener(BANNER_DISMISSED_EVENT, handleSync);
-  }, []);
+    window.addEventListener(dismissSyncEvent, handleSync);
+    return () => window.removeEventListener(dismissSyncEvent, handleSync);
+  }, [dismissSyncEvent]);
 
   if (dismissed) return null;
 
   const handleDismiss = () => {
     setDismissed(true);
     try {
-      window.sessionStorage.setItem(BANNER_DISMISSED_KEY, '1');
+      window.sessionStorage.setItem(dismissStorageKey, '1');
     } catch {
       // Ignore storage restrictions
     }
-    window.dispatchEvent(new Event(BANNER_DISMISSED_EVENT));
+    window.dispatchEvent(new Event(dismissSyncEvent));
   };
 
   return (
     <div
       role="region"
-      aria-label="Cohort announcement"
-      className="w-full bg-[#FEF08A] text-[#141413] border-b-2 border-[#141413] relative z-50"
+      aria-label={ariaLabel}
+      className={`w-full ${bgClassName} text-[#141413] border-b-2 border-[#141413] relative z-50`}
       style={{
         paddingLeft: 'env(safe-area-inset-left, 0px)',
         paddingRight: 'env(safe-area-inset-right, 0px)',
@@ -74,42 +90,82 @@ export function GlobalAnnouncementBanner() {
     >
       <div className="container mx-auto max-w-7xl px-3 sm:px-6 py-2 flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex-1 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-center">
-          <p className="text-xs sm:text-sm font-extrabold leading-snug text-[#141413]">
-            Prepared for PM roles, but still not getting interview calls? Check the PM-X Accelerator, specifically designed for your transition, starting from Jan 1st week.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <a
-              href={PMX_CONFIG.links.calendarUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackPmxEvent('consultation_click', { section: 'announcement_banner' })}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1 min-h-[30px] rounded-full border-2 border-[#141413] bg-[#188ab2] hover:bg-[#0f6f8f] text-white font-black text-xs shadow-[2px_2px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
-            >
-              <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Book a free 1:1 to know more</span>
-            </a>
-            <a
-              href={PMX_CONFIG.links.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackPmxEvent('whatsapp_click', { section: 'announcement_banner' })}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1 min-h-[30px] rounded-full border-2 border-[#141413] bg-white hover:bg-[#FDFCF7] text-[#141413] font-black text-xs shadow-[2px_2px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
-            >
-              <MessageCircle className="w-3.5 h-3.5 text-[#188ab2] shrink-0" aria-hidden="true" />
-              <span>Chat 1:1 · WhatsApp us</span>
-            </a>
-          </div>
+          {children}
         </div>
         <button
           type="button"
           onClick={handleDismiss}
-          aria-label="Close announcement banner"
+          aria-label={closeAriaLabel}
           className="shrink-0 min-w-[32px] min-h-[32px] p-1.5 rounded-lg border border-transparent hover:border-[#141413] hover:bg-white/70 text-[#141413] inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
     </div>
+  );
+}
+
+export function GlobalAnnouncementBanner() {
+  return (
+    <>
+      <AnnouncementStrip
+        ariaLabel="Cohort announcement"
+        closeAriaLabel="Close cohort announcement banner"
+        dismissStorageKey={BANNER_DISMISSED_KEY}
+        dismissSyncEvent={BANNER_DISMISSED_EVENT}
+        bgClassName="bg-[#FEF08A]"
+      >
+        <p className="text-xs sm:text-sm font-extrabold leading-snug text-[#141413]">
+          Prepared for PM roles, but still not getting interview calls? Check the PM-X Accelerator, specifically designed for your transition, starting from Jan 1st week.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <a
+            href={PMX_CONFIG.links.calendarUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackPmxEvent('consultation_click', { section: 'announcement_banner' })}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1 min-h-[30px] rounded-full border-2 border-[#141413] bg-[#188ab2] hover:bg-[#0f6f8f] text-white font-black text-xs shadow-[2px_2px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
+          >
+            <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Book a free 1:1 to know more</span>
+          </a>
+          <a
+            href={PMX_CONFIG.links.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackPmxEvent('whatsapp_click', { section: 'announcement_banner' })}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1 min-h-[30px] rounded-full border-2 border-[#141413] bg-white hover:bg-[#FDFCF7] text-[#141413] font-black text-xs shadow-[2px_2px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
+          >
+            <MessageCircle className="w-3.5 h-3.5 text-[#188ab2] shrink-0" aria-hidden="true" />
+            <span>Chat 1:1 · WhatsApp us</span>
+          </a>
+        </div>
+      </AnnouncementStrip>
+
+      <AnnouncementStrip
+        ariaLabel="Masterclass announcement"
+        closeAriaLabel="Close masterclass announcement banner"
+        dismissStorageKey={MASTERCLASS_BANNER_DISMISSED_KEY}
+        dismissSyncEvent={MASTERCLASS_BANNER_DISMISSED_EVENT}
+        bgClassName="bg-[#E0F2FE]"
+      >
+        <p className="text-xs sm:text-sm font-extrabold leading-snug text-[#141413]">
+          Don’t have PM experience? But want to transition? Join the masterclass.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <a
+            href={PMX_CONFIG.links.masterclassRegistrationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackPmxEvent('masterclass_banner_click', { section: 'announcement_banner' })}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1 min-h-[30px] rounded-full border-2 border-[#141413] bg-[#188ab2] hover:bg-[#0f6f8f] text-white font-black text-xs shadow-[2px_2px_0px_0px_#141413] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
+          >
+            <span>Register for Masterclass</span>
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          </a>
+        </div>
+      </AnnouncementStrip>
+    </>
   );
 }
 
@@ -635,193 +691,6 @@ export function PmxHeader({ activeOption }: { activeOption?: 'accelerator' | 'fo
         )}
       </header>
     </>
-  );
-}
-
-const LAB_BANNER_DISMISSED_KEY = 'pmx_lab_corner_banner_dismissed';
-const LAB_BANNER_DISMISSED_EVENT = 'pmx_lab_corner_banner_dismissed_event';
-
-interface PmxLabCountdown {
-  isLive: boolean;
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-  isoDateTime: string;
-}
-
-type TemporalLike = {
-  Now: {
-    zonedDateTimeISO: (timeZone: string) => {
-      until: (
-        other: unknown,
-        options: { largestUnit: string; smallestUnit: string }
-      ) => {
-        sign: number;
-        days: number;
-        hours: number;
-        minutes: number;
-        seconds: number;
-      };
-    };
-  };
-  PlainDate: {
-    from: (dateStr: string) => {
-      toPlainDateTime: (timeStr: string) => {
-        toZonedDateTime: (timeZone: string) => unknown;
-      };
-    };
-  };
-};
-
-function computePmxLabCountdown(): PmxLabCountdown {
-  const { targetDate, targetTime, timeZone, utcOffset } = PMX_CONFIG.pmxLab;
-  const isoDateTime = `${targetDate}T${targetTime}${utcOffset}`;
-
-  const temporalApi = (globalThis as unknown as { Temporal?: TemporalLike }).Temporal;
-  if (temporalApi?.Now?.zonedDateTimeISO && temporalApi?.PlainDate?.from) {
-    try {
-      const now = temporalApi.Now.zonedDateTimeISO(timeZone);
-      const target = temporalApi.PlainDate.from(targetDate)
-        .toPlainDateTime(targetTime)
-        .toZonedDateTime(timeZone);
-      const diff = now.until(target, { largestUnit: 'day', smallestUnit: 'second' });
-      if (diff.sign <= 0) {
-        return { isLive: true, days: 0, hours: 0, minutes: 0, seconds: 0, isoDateTime };
-      }
-      return {
-        isLive: false,
-        days: Math.max(0, diff.days),
-        hours: Math.max(0, diff.hours),
-        minutes: Math.max(0, diff.minutes),
-        seconds: Math.max(0, diff.seconds),
-        isoDateTime,
-      };
-    } catch {
-      // Fall through to epoch offset calculation
-    }
-  }
-
-  const targetMs = new Date(isoDateTime).getTime();
-  const remainingSec = Math.floor((targetMs - Date.now()) / 1000);
-  if (!Number.isFinite(remainingSec) || remainingSec <= 0) {
-    return { isLive: true, days: 0, hours: 0, minutes: 0, seconds: 0, isoDateTime };
-  }
-
-  const days = Math.floor(remainingSec / 86400);
-  const hours = Math.floor((remainingSec % 86400) / 3600);
-  const minutes = Math.floor((remainingSec % 3600) / 60);
-  const seconds = remainingSec % 60;
-
-  return { isLive: false, days, hours, minutes, seconds, isoDateTime };
-}
-
-function padUnit(value: number): string {
-  return String(value).padStart(2, '0');
-}
-
-export function PmxLabCornerBanner() {
-  const location = useLocation();
-  const [dismissed, setDismissed] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      return window.sessionStorage.getItem(LAB_BANNER_DISMISSED_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
-  const [countdown, setCountdown] = useState<PmxLabCountdown>(() => computePmxLabCountdown());
-
-  useEffect(() => {
-    const handleSync = () => setDismissed(true);
-    window.addEventListener(LAB_BANNER_DISMISSED_EVENT, handleSync);
-    return () => window.removeEventListener(LAB_BANNER_DISMISSED_EVENT, handleSync);
-  }, []);
-
-  useEffect(() => {
-    if (dismissed || !PMX_CONFIG.pmxLab.enabled) return;
-    setCountdown(computePmxLabCountdown());
-    const timerId = window.setInterval(() => {
-      setCountdown(computePmxLabCountdown());
-    }, 1000);
-    return () => window.clearInterval(timerId);
-  }, [dismissed]);
-
-  if (!PMX_CONFIG.pmxLab.enabled || dismissed) return null;
-
-  const hiddenPrefixes = ['/admin', '/dashboard', '/ai-lms', '/ai-deck', '/ai-slides-tab', '/ai-beginners', '/ai-seekho'];
-  const isHiddenPath =
-    location.pathname === '/ai' ||
-    hiddenPrefixes.some((prefix) => location.pathname.startsWith(prefix));
-  const currentTab = new URLSearchParams(location.search).get('tab');
-  const isTargetSimulatorTab =
-    location.pathname === '/case-simulator' && currentTab === 'stones-and-ladders';
-
-  if (isHiddenPath || isTargetSimulatorTab) return null;
-
-  const handleDismiss = () => {
-    setDismissed(true);
-    try {
-      window.sessionStorage.setItem(LAB_BANNER_DISMISSED_KEY, '1');
-    } catch {
-      // Ignore storage restrictions
-    }
-    window.dispatchEvent(new Event(LAB_BANNER_DISMISSED_EVENT));
-  };
-
-  const timerText = countdown.isLive
-    ? PMX_CONFIG.pmxLab.liveLabel
-    : countdown.days > 0
-      ? `${padUnit(countdown.days)}d ${padUnit(countdown.hours)}h ${padUnit(countdown.minutes)}m ${padUnit(countdown.seconds)}s`
-      : `${padUnit(countdown.hours)}h ${padUnit(countdown.minutes)}m ${padUnit(countdown.seconds)}s`;
-
-  return (
-    <aside
-      aria-label="PM-X Lab registration banner"
-      className="fixed z-50 max-w-[calc(100vw-1.5rem)]"
-      style={{
-        bottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))',
-        right: 'calc(1rem + env(safe-area-inset-right, 0px))',
-      }}
-    >
-      <div className="relative inline-flex items-center">
-        <Link
-          to={PMX_CONFIG.pmxLab.href}
-          onClick={() => trackPmxEvent('pmx_lab_banner_click', { section: 'corner_banner' })}
-          className="pmx-corner-pill group inline-flex items-center gap-2 sm:gap-2.5 rounded-full border-2 border-[#141413] bg-[#FDE047] hover:bg-[#FEF08A] px-3.5 py-2 sm:px-4 sm:py-2.5 text-[#141413] shadow-[4px_4px_0px_0px_#141413] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#141413] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_0px_#141413] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413] focus-visible:ring-offset-2"
-        >
-          <Timer className="w-4 h-4 text-[#141413] shrink-0" aria-hidden="true" />
-          <span className="font-mono font-extrabold text-[11px] sm:text-xs md:text-sm tracking-tight whitespace-nowrap">
-            {PMX_CONFIG.pmxLab.label}
-          </span>
-          <time
-            dateTime={countdown.isoDateTime}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#141413] text-[#FDE047] px-2 sm:px-2.5 py-0.5 font-mono font-bold text-[10px] sm:text-xs tabular-nums whitespace-nowrap"
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full shrink-0 ${countdown.isLive ? 'bg-emerald-400 animate-pulse' : 'bg-[#FDE047]'}`}
-              aria-hidden="true"
-            />
-            <span>{timerText}</span>
-          </time>
-          <span className="inline-flex items-center gap-1 font-mono font-black text-[11px] sm:text-xs md:text-sm whitespace-nowrap">
-            <span>{PMX_CONFIG.pmxLab.ctaLabel}</span>
-            <ArrowRight
-              className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </span>
-        </Link>
-        <button
-          type="button"
-          onClick={handleDismiss}
-          aria-label="Dismiss PM-X Lab banner"
-          className="absolute -top-2 -right-1.5 w-6 h-6 min-w-[24px] min-h-[24px] rounded-full bg-white hover:bg-[#FEF08A] text-[#141413] border-2 border-[#141413] shadow-[1.5px_1.5px_0px_0px_#141413] inline-flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
-        >
-          <X className="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
-      </div>
-    </aside>
   );
 }
 
