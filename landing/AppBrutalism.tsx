@@ -21,7 +21,7 @@ const AboutUsPage = lazy(() => import('./AboutUsPage').then(m => ({ default: m.A
 const AiBeginnersLms = lazy(() => import('./AiBeginnersLms'));
 const AdminCaseSimulatorManager = lazy(() => import('./AdminCaseSimulatorManager').then(m => ({ default: m.AdminCaseSimulatorManager })));
 import { DEFAULT_BLOGS, mergeWithDefaultBlogs } from './blogData';
-import { PmxHeader, PmxFooter, GlobalAnnouncementBanner } from './PmxChrome';
+import { PmxHeader, PmxFooter, GlobalAnnouncementBanner, PmxLabCornerBanner } from './PmxChrome';
 import { PMX_CONFIG } from './pmxConfig';
 
 const PageLoader = () => (
@@ -4106,6 +4106,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
+      <PmxLabCornerBanner />
       <Analytics beforeSend={(event) => ({ ...event, url: event.url.split(/[?#]/)[0] })} />
     </BrowserRouter>
   );

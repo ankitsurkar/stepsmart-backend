@@ -175,6 +175,18 @@ export const PMX_CONFIG = {
     status: 'Open for 1:1 consultations',
     expiredStatusCopy: 'Upcoming cohort dates are being refreshed. Book a 1:1 consultation for the next schedule.',
   },
+  pmxLab: {
+    enabled: true,
+    label: 'PM-X Lab',
+    ctaLabel: 'Register',
+    liveLabel: 'Live Now',
+    // Sunday Dec 20, 2026 in IST (Asia/Kolkata, UTC+05:30). Update targetTime once exact IST slot is confirmed.
+    targetDate: '2026-12-20',
+    targetTime: '11:00:00',
+    timeZone: 'Asia/Kolkata',
+    utcOffset: '+05:30',
+    href: '/case-simulator?tab=stones-and-ladders',
+  },
   fees: {
     startingPrice: 15000,
     startingPriceFormatted: '₹15,000',

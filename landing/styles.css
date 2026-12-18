@@ -228,3 +228,58 @@ dialog.pmx-brochure-dialog::backdrop {
   inset: auto 0 0;
   border-block-end: 4px solid #FFF3A7;
 }
+
+/* PM-X Lab floating corner pill shine (modern-web-guidance: motion) */
+.pmx-corner-pill {
+  position: relative;
+  overflow: hidden;
+}
+
+.pmx-corner-pill::after {
+  content: "";
+  position: absolute;
+  inset-block: -40%;
+  inset-inline-start: -45%;
+  inline-size: 38%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.72) 50%,
+    transparent 100%
+  );
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pmx-corner-pill::after {
+    opacity: 1;
+    animation: pmx-pill-shine 4.8s ease-in-out infinite;
+  }
+
+  .pmx-corner-pill:hover::after,
+  .pmx-corner-pill:focus-visible::after {
+    animation: pmx-pill-shine-hover 700ms ease-out 1;
+  }
+}
+
+@keyframes pmx-pill-shine {
+  0%,
+  55% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  85%,
+  100% {
+    transform: translateX(420%) skewX(-20deg);
+  }
+}
+
+@keyframes pmx-pill-shine-hover {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(420%) skewX(-20deg);
+  }
+}
