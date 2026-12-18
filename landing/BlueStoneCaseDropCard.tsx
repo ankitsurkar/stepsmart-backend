@@ -204,7 +204,7 @@ export function BlueStoneCaseDropCard() {
             to="/case-simulator"
             className="text-xs font-bold text-[#188ab2] hover:underline font-mono inline-flex items-center gap-1"
           >
-            <span>Explore all 5 tabs in Live Case Simulator</span>
+            <span>Explore all cases in Live Case Simulator</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>

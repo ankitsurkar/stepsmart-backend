@@ -4055,6 +4055,7 @@ export default function App() {
           <Route path="/chronicle" element={<Navigate to="/case-simulator?tab=ramayana-1" replace />} />
           <Route path="/ramayana-chronicle" element={<CaseSimulatorPage defaultTab="ramayana-1" />} />
           <Route path="/case-simulator" element={<CaseSimulatorPage />} />
+          <Route path="/stones-and-ladders" element={<Navigate to="/case-simulator?tab=stones-and-ladders" replace />} />
           <Route path="/bluestone-rca" element={<BlueStoneRcaPage />} />
           <Route path="/bluestone" element={<Navigate to="/case-simulator?tab=bluestone-rca" replace />} />
           <Route path="/rca" element={<Navigate to="/case-simulator?tab=bluestone-rca" replace />} />

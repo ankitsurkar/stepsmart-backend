@@ -176,6 +176,16 @@ function toTitleCase(slug: string): string {
 export function getSeoForLocation(pathname: string, search: string): SeoData {
   const params = new URLSearchParams(search);
 
+  if (pathname === '/case-simulator' && (params.get('tab') || params.get('case')) === 'stones-and-ladders') {
+    return {
+      title: 'Stones & Ladders | StepSmart Case Simulator',
+      description: 'Explore 20 questions across five layers of your PM transition. Map potential obstacles and practical next steps with Stones & Ladders.',
+      canonical: `${SITE_ORIGIN}/case-simulator?tab=stones-and-ladders`,
+      ogImage: DEFAULT_OG_IMAGE,
+      ogType: 'website',
+    };
+  }
+
   // Resource guide detail — supports both /resources?id=<id> and /resources/<id>.
   if (pathname === '/resources' || pathname.startsWith('/resources/')) {
     const idFromPath = pathname.startsWith('/resources/')

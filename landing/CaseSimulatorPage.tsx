@@ -25,8 +25,9 @@ import { BlueStoneRcaComponent } from './BlueStoneRcaPage';
 import { WhichPmSpinnerPage } from './WhichPmSpinnerPage';
 import { TenThousandMistakeCase } from './TenThousandMistakeCase';
 import { GlobalAnnouncementBanner } from './PmxChrome';
+import StonesAndLadders from './stones/StonesAndLadders';
 
-export type SimulatorTab = '10k-mistake' | 'ramayana-1' | 'ramayana-2' | 'ramayana-3' | 'causeway' | 'bluestone-rca' | 'which-pm';
+export type SimulatorTab = '10k-mistake' | 'ramayana-1' | 'ramayana-2' | 'ramayana-3' | 'causeway' | 'bluestone-rca' | 'which-pm' | 'stones-and-ladders';
 
 interface RubricDimension {
   id: string;
@@ -681,6 +682,7 @@ export function CaseSimulatorPage({ defaultTab }: { defaultTab?: SimulatorTab })
   const [searchParams, setSearchParams] = useSearchParams();
 
   const resolveTabFromParam = (t: string | null): SimulatorTab | null => {
+    if (t === 'stones-and-ladders') return 'stones-and-ladders';
     if (t === 'ramayana-1' || t === 'drop-1' || t === '1') return 'ramayana-1';
     if (t === 'ramayana-2' || t === 'drop-2' || t === '2') return 'ramayana-2';
     if (t === 'ramayana-3' || t === 'drop-3' || t === '3') return 'ramayana-3';
@@ -734,6 +736,7 @@ export function CaseSimulatorPage({ defaultTab }: { defaultTab?: SimulatorTab })
   }, []);
 
   const CASES_LIST = [
+    { id: 'stones-and-ladders' as SimulatorTab, title: 'Stones & Ladders', subtitle: 'Map your PM transition across five layers', icon: '🪜', badge: 'Self-check' },
     { id: '10k-mistake' as SimulatorTab, title: 'The $10,000 Mistake', subtitle: 'Feature Sequencing & Revenue', icon: '💸', badge: 'Easy – Medium' },
     { id: 'bluestone-rca' as SimulatorTab, title: 'BlueStone: Product RCA', subtitle: 'Revenue +5%, Gross Profit -15%', icon: '💎', badge: 'Product RCA' },
     { id: 'causeway' as SimulatorTab, title: 'Ram Setu Causeway', subtitle: 'Stone Estimation Challenge', icon: '🪨', badge: 'Guesstimate' },
@@ -913,6 +916,8 @@ export function CaseSimulatorPage({ defaultTab }: { defaultTab?: SimulatorTab })
       </header>
 
       {/* ── Active Case Views ───────────────────────────────────────────── */}
+      {activeTab === 'stones-and-ladders' && <StonesAndLadders />}
+
       {activeTab === '10k-mistake' && (
         <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
           <TenThousandMistakeCase />
