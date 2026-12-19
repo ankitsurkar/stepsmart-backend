@@ -12,6 +12,7 @@ const ResourcesPage = lazy(() => import('./ResourcesBrutalism').then(m => ({ def
 const LandingPortalDashboard = lazy(() => import('./LandingPortalDashboard').then(m => ({ default: m.LandingPortalDashboard })));
 const AppExecutive = lazy(() => import('./AppExecutive').then(m => ({ default: m.AppExecutive })));
 const PrototypeHeroPage = lazy(() => import('./prototype-hero/PrototypeHeroPage'));
+const LandingV2 = import.meta.env.DEV ? lazy(() => import('./LandingV2')) : null;
 const WhichPmSpinnerPage = lazy(() => import('./WhichPmSpinnerPage').then(m => ({ default: m.WhichPmSpinnerPage })));
 const RamayanaChroniclePage = lazy(() => import('./RamayanaChroniclePage').then(m => ({ default: m.RamayanaChroniclePage })));
 const CaseSimulatorPage = lazy(() => import('./CaseSimulatorPage').then(m => ({ default: m.CaseSimulatorPage })));
@@ -4036,6 +4037,7 @@ export default function App() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<PortalPage />} />
+          {LandingV2 && <Route path="/v2" element={<LandingV2 />} />}
           <Route path="/executive" element={<AppExecutive />} />
           <Route path="/preview" element={<AppExecutive />} />
           <Route path="/prototype-hero" element={<PrototypeHeroPage />} />

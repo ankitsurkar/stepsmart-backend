@@ -1,0 +1,84 @@
+/* The collage uses a fixed 1088px coordinate system, including its SVG arrows. */
+@media (min-width: 1024px) {
+  .v2-diagram-pin .v2-diagram-canvas {
+    width: 1088px;
+    margin-inline: auto;
+    zoom: var(--diagram-scale, 1);
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 610px) and (prefers-reduced-motion: no-preference) {
+  .v2-diagram-track::after {
+    content: "";
+    display: block;
+    height: 138vh;
+  }
+
+  .v2-diagram-pin {
+    position: sticky;
+    top: max(12px, calc(50vh - var(--intro-height, 156px) / 2 - 283px * var(--diagram-scale, 1)));
+  }
+
+  .v2-diagram-pin [data-reveal="middle"] { --progress: var(--middle, 0); }
+  .v2-diagram-pin [data-reveal="mentor"] { --progress: var(--mentor, 0); }
+  .v2-diagram-pin [data-reveal="proof"] { --progress: var(--proof, 0); }
+
+  .v2-diagram-pin [data-reveal] {
+    opacity: calc(.19 + .81 * var(--progress));
+  }
+
+  .v2-diagram-canvas > [data-reveal] {
+    filter: blur(calc(2px * (1 - var(--progress))));
+    translate: 0 calc(8px * (1 - var(--progress)));
+  }
+
+  .v2-diagram-canvas > [data-reveal="mentor"] {
+    transform-origin: left center;
+    scale: calc(.95 + .05 * var(--progress));
+    translate: calc(-10px * (1 - var(--progress))) calc(6px * (1 - var(--progress)));
+  }
+
+  /* Reveal the original dashed curves along their direction of travel. */
+  .v2-diagram-canvas [data-connector="tracker"] { --progress: var(--to-tracker, 0); }
+  .v2-diagram-canvas [data-connector="middle"] { --progress: var(--to-middle, 0); }
+  .v2-diagram-canvas [data-connector="operations"] { --progress: var(--to-operations, 0); }
+  .v2-diagram-canvas [data-connector="mentor"] { --progress: var(--to-mentor, 0); }
+  .v2-diagram-canvas [data-connector="proof"] { --progress: var(--to-proof, 0); }
+
+  .v2-diagram-canvas path[data-connector][stroke-dasharray] {
+    clip-path: inset(-3px calc(100% - (100% + 3px) * var(--progress)) -3px -3px) fill-box;
+  }
+
+  .v2-diagram-canvas path:is([data-connector="tracker"], [data-connector="operations"]) {
+    clip-path: inset(-3px -3px calc(100% - (100% + 3px) * var(--progress)) -3px) fill-box;
+  }
+
+  .v2-diagram-canvas path[data-connector]:not([stroke-dasharray]) {
+    opacity: clamp(0, calc(6 * var(--progress) - 5), 1);
+  }
+
+  .v2-diagram-pin:has(:focus-visible) :is([data-reveal], [data-connector]) {
+    --progress: 1;
+  }
+}
+
+@media (max-width: 1023px) {
+  .v2-diagram-pin [data-start="email"] { order: -2; }
+  .v2-diagram-pin [data-start="tracker"] { order: -1; }
+  .v2-diagram-pin [data-reveal="proof"] { order: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .v2-roadmap-preview {
+      animation: roadmap-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@keyframes roadmap-enter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
