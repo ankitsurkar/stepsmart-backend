@@ -600,6 +600,12 @@ body.is-embedded .nav-tabs-header {
   white-space: nowrap;
 }
 
+.badge-partner {
+  background: #fef08a;
+  color: #111111;
+  border: 1.5px solid #111111;
+}
+
 .badge-linkedin {
   background: #eff6ff;
   color: #0a66c2;
@@ -757,6 +763,13 @@ body.is-embedded .nav-tabs-header {
   background: #f1f5f9;
   color: var(--text-secondary);
   border: 1px solid var(--border-color);
+}
+
+.tag-partner {
+  background: #fef08a;
+  border-color: #111111;
+  color: #111111;
+  font-weight: 700;
 }
 
 .tag-email {

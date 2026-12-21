@@ -143,6 +143,31 @@ def run_daily_pipeline():
         if keep:
             processed_web_jobs.append(enriched)
 
+    # Prepend pinned Stepsmart Hiring Partner jobs if configured
+    partner_jobs_path = os.path.join(os.path.dirname(__file__), 'data', 'partner_jobs.json')
+    if os.path.exists(partner_jobs_path):
+        try:
+            with open(partner_jobs_path, 'r', encoding='utf-8') as pf:
+                partner_jobs = json.load(pf)
+            if isinstance(partner_jobs, list) and partner_jobs:
+                partner_keys = {
+                    (
+                        str(pj.get('company') or '').strip().lower(),
+                        str(pj.get('title') or pj.get('role') or '').strip().lower(),
+                    )
+                    for pj in partner_jobs
+                }
+                filtered_scraped = [
+                    sj for sj in processed_web_jobs
+                    if (
+                        str(sj.get('company') or '').strip().lower(),
+                        str(sj.get('title') or sj.get('role') or '').strip().lower(),
+                    ) not in partner_keys
+                ]
+                processed_web_jobs = partner_jobs + filtered_scraped
+        except Exception as pe:
+            print(f"[PARTNER JOBS WARNING] Could not load partner_jobs.json: {pe}")
+
     # Save strictly JobSpy multi-portal dataset to data/jobs.json
     jobs_json_path = os.path.join(os.path.dirname(__file__), 'data', 'jobs.json')
     os.makedirs(os.path.dirname(jobs_json_path), exist_ok=True)

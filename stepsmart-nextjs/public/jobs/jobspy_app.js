@@ -205,6 +205,7 @@ function applyFilters() {
     const site = (job.site || job.source || '').toUpperCase();
     const desc = (job.job_description || job.text || '').toLowerCase();
     const dateStr = job.date_posted || job.posted_at || '';
+    const tagsStr = Array.isArray(job.tags) ? job.tags.join(' ').toLowerCase() : (job.tag || '').toLowerCase();
 
     // Calculate age in days if possible
     let ageDays = 0;
@@ -252,6 +253,7 @@ function applyFilters() {
                     company.includes(searchVal) ||
                     loc.includes(searchVal) ||
                     site.toLowerCase().includes(searchVal) ||
+                    tagsStr.includes(searchVal) ||
                     desc.includes(searchVal);
       if (!match) return false;
     }
@@ -303,6 +305,7 @@ function renderJobs() {
 
 function getSiteBadgeClass(site) {
   const s = (site || '').toUpperCase();
+  if (s.includes('HIRING PARTNER') || s.includes('STEPSMART')) return 'badge-partner';
   if (s.includes('LINKEDIN')) return 'badge-linkedin';
   if (s.includes('NAUKRI')) return 'badge-naukri';
   if (s.includes('INSTAHYRE')) return 'badge-instahyre';
@@ -351,6 +354,7 @@ function createJobCardHTML(job, idx) {
   const datePosted = job.date_posted || job.posted_at || 'Recent';
   const seniority = job.seniority || (job.seniority_fit === '0-2y' ? 'Associate / APM' : 'Product Manager');
   const email = job.email || job.extracted_email;
+  const customTags = Array.isArray(job.tags) ? job.tags : (job.tag ? [job.tag] : []);
 
   const siteBadgeClass = getSiteBadgeClass(site);
 
@@ -381,6 +385,7 @@ function createJobCardHTML(job, idx) {
 
         <div class="tags-row">
           <span class="tag tag-seniority">${escapeHtml(seniority)}</span>
+          ${customTags.map(t => `<span class="tag ${String(t).toLowerCase().includes('hiring partner') ? 'tag-partner' : ''}">${escapeHtml(String(t))}</span>`).join('')}
           ${email ? `<span class="tag tag-email">✉️ ${escapeHtml(email)}</span>` : ''}
         </div>
       </div>
