@@ -242,36 +242,49 @@ async function listStudents(courseId, event) {
     return res(400, { message: 'courseId query parameter is required' });
   }
 
-  // 1. Get all enrollments for this course
-  let enrollmentsResult;
+  // 1. Get all enrollments for this course (paginated)
+  const enrolledUserIds = new Set();
   try {
-    enrollmentsResult = await ddb.send(new ScanCommand({
-      TableName: ENROLLMENTS_TABLE,
-      FilterExpression: 'courseId = :cid',
-      ExpressionAttributeValues: { ':cid': courseId }
-    }));
+    let exclusiveStartKey;
+    do {
+      const enrollmentsResult = await ddb.send(new ScanCommand({
+        TableName: ENROLLMENTS_TABLE,
+        FilterExpression: 'courseId = :cid',
+        ExpressionAttributeValues: { ':cid': courseId },
+        ...(exclusiveStartKey ? { ExclusiveStartKey: exclusiveStartKey } : {}),
+      }));
+      for (const item of (enrollmentsResult.Items || [])) {
+        if (item.enrollmentId) enrolledUserIds.add(item.enrollmentId);
+        if (item.userId) enrolledUserIds.add(item.userId);
+        if (item.email) enrolledUserIds.add(item.email);
+      }
+      exclusiveStartKey = enrollmentsResult.LastEvaluatedKey;
+    } while (exclusiveStartKey);
   } catch (err) {
     console.error('Failed to fetch enrollments:', err);
     return res(500, { message: 'Failed to load enrolled roster' });
   }
-  const enrolledUserIds = new Set((enrollmentsResult.Items || []).map(item => item.enrollmentId));
-  for (const item of (enrollmentsResult.Items || [])) {
-    if (item.userId) enrolledUserIds.add(item.userId);
-    if (item.email) enrolledUserIds.add(item.email);
-  }
 
-  // 2. Get all Cognito users
+  // 2. Get all Cognito users (paginated across all ListUsers pages)
   const userPoolId = deriveUserPoolId(event);
-  let result;
+  const cognitoUsers = [];
   try {
-    result = await cognito.send(new ListUsersCommand({ UserPoolId: userPoolId }));
+    let paginationToken;
+    do {
+      const result = await cognito.send(new ListUsersCommand({
+        UserPoolId: userPoolId,
+        ...(paginationToken ? { PaginationToken: paginationToken } : {}),
+      }));
+      cognitoUsers.push(...(result.Users || []));
+      paginationToken = result.PaginationToken;
+    } while (paginationToken);
   } catch (err) {
     console.error('Failed to list Cognito users:', err);
     return res(500, { message: 'Failed to fetch Cognito users' });
   }
 
   // 3. Map all users and append enrollment status
-  const students = (result.Users || [])
+  const students = cognitoUsers
     .map((u) => {
       const attrs = {};
       for (const a of u.Attributes || []) attrs[a.Name] = a.Value;
