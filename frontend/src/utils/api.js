@@ -42,8 +42,8 @@ export const getProgress = (courseId, params = {}) =>
 // ─── Courses ─────────────────────────────────────────────────────────────────
 
 // Returns the list of courses the authenticated student is enrolled in.
-export const getMyCourses = () =>
-  api.get('/courses/my');
+export const getMyCourses = (options = {}) =>
+  api.get('/courses/my', options);
 
 // Returns all visible weeks for a course, with quiz questions (no correctIndex for students).
 export const getCourseWeeks = (courseId) =>

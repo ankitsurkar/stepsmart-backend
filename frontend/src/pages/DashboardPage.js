@@ -1,3 +1,4 @@
+import { fetchDashboardCourses } from '../utils/courseAccess';
 import ProductGame, { GAME_BATCH } from '../components/ProductGame';
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -2476,7 +2477,9 @@ export default function DashboardPage() {
     return [];
   });
   // Never authorize the game from the dashboard's URL or synthetic fallback course.
-  const [gameMember, setGameMember] = useState(null);
+  const [enrollment, setEnrollment] = useState(null);
+  const gameAccess = user?.userId && enrollment?.userId === user.userId
+    ? enrollment.status : 'checking';
   const [activeCourse, setActiveCourse] = useState(() => {
     if (clientDashboardCache && clientDashboardCache.username === user?.username) {
       return clientDashboardCache.activeCourse;
@@ -3123,20 +3126,28 @@ export default function DashboardPage() {
       const urlCourseParam = searchParams.get('course') || searchParams.get('cohort');
       const preferredCourseId = urlCourseParam || savedCourseId || activeCourse?.courseId || clientDashboardCache?.activeCourse?.courseId || 'course-001';
 
-      // Parallelize courses, weeks, and progress requests to eliminate waterfall
-      const [coursesResult, initialWeeksResult, initialProgressResult] = await Promise.allSettled([
-        getMyCourses(),
+      // Verify independently so slow lesson or leaderboard requests cannot block launch.
+      const details = Promise.allSettled([
         getCourseWeeks(preferredCourseId),
         getProgress(preferredCourseId, { includeLeaderboard: true, clientDate: todayStr }),
       ]);
-
       let courseList = [];
-      if (coursesResult.status === 'fulfilled') {
-        courseList = coursesResult.value.data.courses || [];
-        setGameMember(courseList.some(c => c.courseId === GAME_BATCH) ? user.username : null);
-      } else {
-        console.error('Failed to fetch courses list, using fallback:', coursesResult.reason);
+      try {
+        courseList = await fetchDashboardCourses(getMyCourses);
+        const game = courseList.find(c => c.courseId === GAME_BATCH);
+        setEnrollment({ userId: user.userId, status: game ? 'confirmed' : 'denied' });
+        if (game && preferredCourseId === GAME_BATCH && !hasCache) {
+          setCourses(courseList);
+          setActiveCourse(game);
+        }
+      } catch {
+        setEnrollment({ userId: user.userId, status: 'unavailable' });
+        if (preferredCourseId === GAME_BATCH) {
+          if (!hasCache) setActiveCourse({ courseId: GAME_BATCH, name: 'The Product Game' });
+          return;
+        }
       }
+      const [initialWeeksResult, initialProgressResult] = await details;
 
       let actualCourse = null;
       let weeksData = [];
@@ -5460,9 +5471,17 @@ export default function DashboardPage() {
 
   function renderCoursesView() {
     if (gameBatch) {
-      return gameMember && gameMember === user?.username
-        ? <ProductGame />
-        : <p>Game access requires confirmed batch enrollment.</p>;
+      if (gameAccess === 'confirmed') return <ProductGame />;
+      if (gameAccess === 'checking') return <p role="status">Checking game access…</p>;
+      if (gameAccess === 'unavailable') {
+        return (
+          <div role="alert">
+            <p>We couldn’t verify your enrollment. Please check your connection and try again.</p>
+            <button type="button" onClick={() => window.location.reload()}>Retry</button>
+          </div>
+        );
+      }
+      return <p>Game access requires confirmed batch enrollment.</p>;
     }
     if (isAiCohort) {
       const activeAiModule = AI_MODULES.find((mod) => mod.id === aiModuleId) || AI_MODULES[0];
@@ -8127,7 +8146,7 @@ export default function DashboardPage() {
     viewSubtitle = '';
   }
 
-  if (loading) {
+  if (loading && !(gameBatch && activeView === 'courses')) {
     const isSidebarAdmin = user && (user.isAdmin || user.username === 'admin');
     return (
       <div style={s.page}>
