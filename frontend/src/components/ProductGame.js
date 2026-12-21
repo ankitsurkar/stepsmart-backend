@@ -18,6 +18,14 @@ export default function ProductGame() {
   const [connecting, setConnecting] = useState(false);
 
   const [frameId, setFrameId] = useState(0);
+  const [hovered, setHovered] = useState(false);
+
+  const displayPlayerName = (() => {
+    const p = (user.profileName || '').trim();
+    if (p && p.toLowerCase() !== 'user') return p;
+    if (user.email) return user.email.split('@')[0];
+    return user.username;
+  })();
 
   // On exit discard the active document, its identity and its save lock.
   // The replacement warms static files only while Courses is mounted.
@@ -117,7 +125,7 @@ export default function ProductGame() {
     event.preventDefault();
     if (exiting) return;
     // Before the first request there is no playable state or unsaved edit.
-    if (connecting) {
+    if (connecting || error) {
       closeGame();
       return;
     }
@@ -142,26 +150,107 @@ export default function ProductGame() {
   }
 
   const button = {
-    background: '#ffda60', color: '#152539', fontWeight: 800, fontSize: '1rem',
-    border: '2px solid #152539', borderRadius: 10, padding: '10px 20px', cursor: 'pointer',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '0.55rem',
+    background: hovered
+      ? 'linear-gradient(180deg, #0f789e 0%, #0c6485 100%)'
+      : 'linear-gradient(180deg, #1388b0 0%, #0f789e 100%)',
+    color: '#ffffff',
+    fontWeight: 600,
+    fontSize: '0.9rem',
+    letterSpacing: '0.01em',
+    border: 'none',
+    borderRadius: '12px',
+    padding: '0.85rem 1.4rem',
+    cursor: 'pointer',
+    boxShadow: '0 4px 12px rgba(2, 122, 155, 0.22)',
+    transition: 'background 0.15s ease, box-shadow 0.15s ease',
   };
 
   return (
-    <section style={{ background: '#fff', padding: '2rem', borderRadius: 16 }}>
-      <h2 style={{ marginTop: 0 }}>The Canteen Challenge</h2>
-      {isAdmin && <p>Admin preview · Choose any playable day. Preview saves are separate from student progress.</p>}
-      <p>Start online. Changes save on this device first. Wait for sync before switching devices.</p>
-      <button type="button" style={button} onClick={() => { setError(''); setExiting(false); setConnecting(true); setPlaying(true); }}>Start Game</button>
-      {!playing && error && <p role="alert">{error}</p>}
+    <section
+      style={{
+        background: '#ffffff',
+        padding: '2rem',
+        borderRadius: '20px',
+        border: '1px solid rgba(20, 49, 86, 0.08)',
+        boxShadow: '0 8px 24px rgba(15, 40, 80, 0.04)',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.65rem', flexWrap: 'wrap' }}>
+        <span
+          style={{
+            fontSize: '0.72rem',
+            fontWeight: 700,
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+            color: 'var(--accent-foreground, #027A9B)',
+            background: 'var(--accent, #e0f2fe)',
+            padding: '0.25rem 0.65rem',
+            borderRadius: '999px',
+          }}
+        >
+          Interactive Simulation
+        </span>
+        {isAdmin && (
+          <span
+            style={{
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              letterSpacing: '0.04em',
+              textTransform: 'uppercase',
+              color: '#0f172a',
+              background: '#f1f5f9',
+              padding: '0.25rem 0.65rem',
+              borderRadius: '999px',
+            }}
+          >
+            Admin Preview
+          </span>
+        )}
+      </div>
+      <h2 style={{ marginTop: 0, marginBottom: '0.5rem', fontSize: '1.5rem', fontWeight: 700, color: '#0f172a' }}>
+        The Canteen Challenge
+      </h2>
+      {isAdmin && (
+        <p style={{ margin: '0 0 0.4rem', color: 'var(--muted-foreground, #475569)', fontSize: '0.92rem' }}>
+          Choose any playable day. Preview saves are separate from student progress.
+        </p>
+      )}
+      <p style={{ margin: '0 0 1.35rem', color: 'var(--muted-foreground, #475569)', fontSize: '0.92rem' }}>
+        Start online. Changes save on this device first — wait for sync before switching devices.
+      </p>
+      <button
+        type="button"
+        style={button}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onClick={() => { setError(''); setExiting(false); setConnecting(true); setPlaying(true); }}
+      >
+        <span aria-hidden="true">▶</span>
+        <span>Start Game</span>
+      </button>
+      {!playing && error && (
+        <p role="alert" style={{ marginTop: '1rem', color: '#dc2626', fontSize: '0.875rem', fontWeight: 500 }}>
+          {error}
+        </p>
+      )}
       <dialog ref={dialog} aria-label="The Product Game" onCancel={exit}
         style={{ margin: 0, padding: 0, border: 0, width: '100%', maxWidth: 'none',
           height: '100%', maxHeight: 'none', display: playing ? 'flex' : 'none', flexDirection: 'column', background: '#101715' }}>
-        <header style={{ padding: 8, display: 'flex', alignItems: 'center', gap: 8, color: 'white' }}>
-          <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {isAdmin && 'Admin preview · '}{user.profileName || user.email || user.username}
+        <header style={{ padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 12, color: 'white', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+          <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.9rem', fontWeight: 600 }}>
+            {isAdmin && 'Admin preview · '}{displayPlayerName}
           </span>
-          {error && <span role="alert">{error}</span>}
-          <button type="button" style={button} disabled={exiting} onClick={exit}>
+          {error && <span role="alert" style={{ color: '#fca5a5', fontSize: '0.85rem' }}>{error}</span>}
+          <button
+            type="button"
+            style={{ ...button, padding: '0.55rem 1.05rem', borderRadius: '10px', fontSize: '0.85rem', boxShadow: 'none' }}
+            disabled={exiting}
+            onClick={exit}
+          >
             {exiting ? 'Checking save…' : 'Exit to course'}
           </button>
         </header>
