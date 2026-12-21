@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 
 export const GAME_BATCH = 'course-game-pilot';
 const GAME_ORIGIN = 'https://preview.d3dlv0xp5yp67p.amplifyapp.com';
-const GAME_URL = GAME_ORIGIN + '/?pilot=' + (window.location.hostname === 'stepsmart.net' ? 'apex' : 'www');
+const GAME_URL = GAME_ORIGIN + '/?preload=1&pilot=' + (window.location.hostname === 'stepsmart.net' ? 'apex' : 'www');
 const API = 'https://hm9hgj1b5b.execute-api.eu-north-1.amazonaws.com/pilot';
 
 export default function ProductGame() {
@@ -17,18 +17,23 @@ export default function ProductGame() {
   const [playing, setPlaying] = useState(false);
   const [connecting, setConnecting] = useState(false);
 
-  // Establish connections while the pilot course is visible. No student data
-  // or game state is requested until Start Game.
+  const [frameId, setFrameId] = useState(0);
+
+  // On exit discard the active document, its identity and its save lock.
+  // The replacement warms static files only while Courses is mounted.
+  function closeGame() {
+    setPlaying(false);
+    setFrameId(id => id + 1);
+    setError('');
+  }
+
   useEffect(() => {
-    const links = [GAME_ORIGIN, new URL(API).origin].map(origin => {
-      const link = document.createElement('link');
-      link.rel = 'preconnect';
-      link.href = origin;
-      if (origin !== GAME_ORIGIN) link.crossOrigin = 'anonymous';
-      document.head.appendChild(link);
-      return link;
-    });
-    return () => links.forEach(link => link.remove());
+    const link = document.createElement('link');
+    link.rel = 'preconnect';
+    link.href = new URL(API).origin;
+    link.crossOrigin = 'anonymous';
+    document.head.appendChild(link);
+    return () => link.remove();
   }, []);
 
   useEffect(() => {
@@ -40,7 +45,7 @@ export default function ProductGame() {
     const controller = new AbortController();
     const startup = setTimeout(() => setError('Game unavailable. Exit and try again.'), 15000);
     function accountChanged() {
-      setPlaying(false);
+      closeGame();
       setError('Your session changed. Refresh StepSmart before playing again.');
     }
     function storage(event) {
@@ -69,9 +74,14 @@ export default function ProductGame() {
     // it once, within this launch only. Reconnects and retries read fresh state.
     const started = performance.now();
     let initial = gameApi('/state');
+    function startFrame() {
+      frame.current.contentWindow.postMessage({ type: 'pilot-start' }, GAME_ORIGIN);
+    }
     async function request(event) {
-      if (event.origin !== GAME_ORIGIN || event.source !== frame.current?.contentWindow ||
-          event.data?.type !== 'pilot-request' || !event.ports[0]) return;
+      if (event.origin !== GAME_ORIGIN || event.source !== frame.current?.contentWindow) return;
+      // A quick click can precede the frame's message listener.
+      if (event.data?.type === 'pilot-ready') return startFrame();
+      if (event.data?.type !== 'pilot-request' || !event.ports[0]) return;
       clearTimeout(startup);
       setConnecting(false);
       setError('');
@@ -90,7 +100,7 @@ export default function ProductGame() {
     }
     window.addEventListener('storage', storage);
     window.addEventListener('message', request);
-    frame.current.src = GAME_URL;
+    startFrame();
     modal.showModal();
     return () => {
       active = false;
@@ -108,8 +118,7 @@ export default function ProductGame() {
     if (exiting) return;
     // Before the first request there is no playable state or unsaved edit.
     if (connecting) {
-      setPlaying(false);
-      setError('');
+      closeGame();
       return;
     }
     setExiting(true);
@@ -121,8 +130,7 @@ export default function ProductGame() {
         ? 'Changes are saved on this device only. Reopen here to sync before switching devices. Exit now?'
         : 'Saving could not be confirmed. Recent changes may be lost. Exit anyway?';
       if (status === 'ready' || window.confirm(warning)) {
-        setPlaying(false);
-        setError('');
+        closeGame();
       } else {
         port1.postMessage('resume');
       }
@@ -145,28 +153,26 @@ export default function ProductGame() {
       <p>Start online. Changes save on this device first. Wait for sync before switching devices.</p>
       <button type="button" style={button} onClick={() => { setError(''); setExiting(false); setConnecting(true); setPlaying(true); }}>Start Game</button>
       {!playing && error && <p role="alert">{error}</p>}
-      {playing && (
-        <dialog ref={dialog} aria-label="The Product Game" onCancel={exit}
-          style={{ margin: 0, padding: 0, border: 0, width: '100%', maxWidth: 'none',
-            height: '100%', maxHeight: 'none', display: 'flex', flexDirection: 'column', background: '#101715' }}>
-          <header style={{ padding: 8, display: 'flex', alignItems: 'center', gap: 8, color: 'white' }}>
-            <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {isAdmin && 'Admin preview · '}{user.profileName || user.email || user.username}
-            </span>
-            {error && <span role="alert">{error}</span>}
-            <button type="button" style={button} disabled={exiting} onClick={exit}>
-              {exiting ? 'Checking save…' : 'Exit to course'}
-            </button>
-          </header>
-          {connecting && !error && (
-            <div role="status" style={{ flex: 1, display: 'grid', placeItems: 'center', color: '#a8d7b2' }}>
-              Opening the game and loading your progress…
-            </div>
-          )}
-          <iframe title="The Product Game" ref={frame} referrerPolicy="no-referrer"
-            style={{ border: 0, width: '100%', flex: connecting ? 0 : 1, minHeight: 0 }} />
-        </dialog>
-      )}
+      <dialog ref={dialog} aria-label="The Product Game" onCancel={exit}
+        style={{ margin: 0, padding: 0, border: 0, width: '100%', maxWidth: 'none',
+          height: '100%', maxHeight: 'none', display: playing ? 'flex' : 'none', flexDirection: 'column', background: '#101715' }}>
+        <header style={{ padding: 8, display: 'flex', alignItems: 'center', gap: 8, color: 'white' }}>
+          <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {isAdmin && 'Admin preview · '}{user.profileName || user.email || user.username}
+          </span>
+          {error && <span role="alert">{error}</span>}
+          <button type="button" style={button} disabled={exiting} onClick={exit}>
+            {exiting ? 'Checking save…' : 'Exit to course'}
+          </button>
+        </header>
+        {connecting && !error && (
+          <div role="status" style={{ flex: 1, display: 'grid', placeItems: 'center', color: '#a8d7b2' }}>
+            Opening the game and loading your progress…
+          </div>
+        )}
+        <iframe key={user.userId + '-' + frameId} title="The Product Game" src={GAME_URL} ref={frame} referrerPolicy="no-referrer"
+          style={{ border: 0, width: '100%', flex: connecting ? 0 : 1, minHeight: 0 }} />
+      </dialog>
     </section>
   );
 }
