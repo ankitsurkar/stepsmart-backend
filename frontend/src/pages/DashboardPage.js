@@ -7,7 +7,7 @@ import { getMyCourses, getCourseWeeks, getProgress, submitGymAnswer, adminSaveGy
 import AssignmentUpload from '../components/AssignmentUpload';
 import PeerSessionsTab from '../components/PeerSessionsTab';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Home, Book, Briefcase, Clock, ClipboardList, Calendar, Folder, Users, Settings, Bell, Trophy, HelpCircle, Bookmark, CheckCircle2, Copy, Filter, Flame, Zap, Play, ChevronLeft, ChevronRight, Check, ExternalLink } from 'lucide-react';
+import { Lock, Home, Book, Briefcase, Clock, ClipboardList, Calendar, Folder, Users, Settings, Bell, Trophy, HelpCircle, Bookmark, CheckCircle2, Copy, Filter, Flame, Zap, Play, ChevronLeft, ChevronRight, Check, ExternalLink } from 'lucide-react';
 import { addDays, subDays, startOfMonth as startOfMonthFn, endOfMonth, eachDayOfInterval, startOfWeek, endOfWeek, getDaysInMonth, getDate, isSameMonth, isSameDay, getDay, addMonths } from 'date-fns';
 import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
 import { toast } from 'sonner';
@@ -2436,6 +2436,14 @@ function savePersistedDashboardCache(username, cache) {
 
 // Module-level cache to persist data across client-side SPA navigation
 let clientDashboardCache = null;
+const dashboardReads = new Map();
+function readOnce(username, resource, load) {
+  const key = JSON.stringify([username, resource]);
+  if (!dashboardReads.has(key)) {
+    dashboardReads.set(key, Promise.resolve().then(load).finally(() => dashboardReads.delete(key)));
+  }
+  return dashboardReads.get(key);
+}
 
 export default function DashboardPage() {
   const { isAdmin, logout, updateDisplayName, updateProfile, user, loading: authLoading } = useAuth();
@@ -2551,20 +2559,46 @@ export default function DashboardPage() {
     }
   });
 
-  const [activeView, setActiveView] = useState(() => getInitialDashboardView(searchParams));
+  const [requestedView, setActiveView] = useState(() => getInitialDashboardView(searchParams));
+  const isTabLocked = id => gameBatch && (id === 'jobs' || id === 'interview');
+  // Apply the same restriction to deep links and browser history before rendering.
+  const activeView = isTabLocked(requestedView) ? 'courses' : requestedView;
+  const tabAccess = id => isTabLocked(id)
+    ? { disabled: true, title: 'Locked for The Product Game' }
+    : {};
 
   // Returning home from the game must show the newly confirmed reward.
+  const courseLoad = useRef(0);
+  // Cache only successful course content. Membership and progress stay live.
+  const weekCache = useRef(new Map());
+  async function courseWeeks(courseId) {
+    const cache = weekCache.current;
+    const key = JSON.stringify([user.username, courseId]);
+    const hit = cache.get(key);
+    cache.delete(key);
+    if (hit && hit.expires > Date.now()) {
+      cache.set(key, hit);
+      return { data: structuredClone(hit.data) };
+    }
+    const result = await readOnce(user.username, ['weeks', courseId], () => getCourseWeeks(courseId));
+    cache.set(key, { data: structuredClone(result.data), expires: Date.now() + 30000 });
+    if (cache.size > 5) cache.delete(cache.keys().next().value);
+    return result;
+  }
+  const [standings, setStandings] = useState(null);
   const previousView = useRef(activeView);
   useEffect(() => {
-    const returning = previousView.current !== 'dashboard' && activeView === 'dashboard';
+    const returning = previousView.current === 'courses' && activeView === 'dashboard';
     previousView.current = activeView;
-    if (!gameBatch || !returning) return;
+    if (!gameBatch || activeView !== 'dashboard' || !gameMember || gameMember !== user?.username) return;
     let active = true;
-    getProgress(GAME_BATCH, { includeLeaderboard: true })
-      .then(({ data }) => { if (active) setLeaderboard(data.leaderboard || []); })
-      .catch(() => { if (active) setLeaderboard([]); });
+    readOnce(gameMember, ['standings', returning], () => getProgress(GAME_BATCH, {
+      includeLeaderboard: true, standingsOnly: true, refreshGame: returning,
+    })).then(({ data }) => {
+      if (active) setStandings({ owner: gameMember, rows: data.leaderboard || [] });
+    }).catch(() => { if (active) setStandings(null); });
     return () => { active = false; };
-  }, [activeView, gameBatch]);
+  }, [activeView, gameBatch, gameMember, user?.username]);
 
   // AI Beginners Cohort states
   const isAiCohort = Boolean(
@@ -3111,6 +3145,7 @@ export default function DashboardPage() {
   }, [searchParams]);
 
   async function loadData() {
+    const generation = ++courseLoad.current;
     const hasCache = clientDashboardCache && clientDashboardCache.username === user?.username;
     if (!hasCache) {
       setLoading(true);
@@ -3123,13 +3158,13 @@ export default function DashboardPage() {
       const urlCourseParam = searchParams.get('course') || searchParams.get('cohort');
       const preferredCourseId = urlCourseParam || savedCourseId || activeCourse?.courseId || clientDashboardCache?.activeCourse?.courseId || 'course-001';
 
-      // Parallelize courses, weeks, and progress requests to eliminate waterfall
-      const [coursesResult, initialWeeksResult, initialProgressResult] = await Promise.allSettled([
-        getMyCourses(),
-        getCourseWeeks(preferredCourseId),
-        getProgress(preferredCourseId, { includeLeaderboard: true, clientDate: todayStr }),
+      const coursesRequest = readOnce(user.username, 'courses', getMyCourses);
+      const initialData = Promise.allSettled([
+        courseWeeks(preferredCourseId),
+        readOnce(user.username, ['progress', preferredCourseId, todayStr], () =>
+          getProgress(preferredCourseId, { includeLeaderboard: preferredCourseId !== GAME_BATCH, clientDate: todayStr })),
       ]);
-
+      const [coursesResult] = await Promise.allSettled([coursesRequest]);
       let courseList = [];
       if (coursesResult.status === 'fulfilled') {
         courseList = coursesResult.value.data.courses || [];
@@ -3138,6 +3173,9 @@ export default function DashboardPage() {
         console.error('Failed to fetch courses list, using fallback:', coursesResult.reason);
       }
 
+      // A course switch can supersede the content request while enrollment
+      // is still pending. Keep the enrollment result for the selected course.
+      if (generation !== courseLoad.current) return;
       let actualCourse = null;
       let weeksData = [];
       let suppData = null;
@@ -3154,6 +3192,11 @@ export default function DashboardPage() {
           try { localStorage.setItem('stepsmart_selected_course_id', actualCourse.courseId); } catch (_) {}
         }
 
+        // The authenticated roster is sufficient to mount the pilot launcher.
+        if (actualCourse.courseId === GAME_BATCH) setLoading(false);
+        const [initialWeeksResult, initialProgressResult] =
+          actualCourse.courseId === preferredCourseId ? await initialData : [];
+        if (generation !== courseLoad.current) return;
         // If the resolved course matches what we pre-fetched in parallel, use the results immediately
         if (actualCourse.courseId === preferredCourseId && initialWeeksResult.status === 'fulfilled' && initialProgressResult.status === 'fulfilled') {
           weeksData = initialWeeksResult.value.data?.weeks || [];
@@ -3162,8 +3205,8 @@ export default function DashboardPage() {
         } else {
           // In the rare event the active course was different, fetch for the actual course
           const [weeksRes, progressRes] = await Promise.all([
-            getCourseWeeks(actualCourse.courseId).catch(() => ({ data: { weeks: [] } })),
-            getProgress(actualCourse.courseId, { includeLeaderboard: true, clientDate: todayStr }).catch(() => ({ data: {} })),
+            courseWeeks(actualCourse.courseId).catch(() => ({ data: { weeks: [] } })),
+            getProgress(actualCourse.courseId, { includeLeaderboard: actualCourse.courseId !== GAME_BATCH, clientDate: todayStr }).catch(() => ({ data: {} })),
           ]);
           weeksData = weeksRes?.data?.weeks || [];
           suppData = weeksRes?.data?.supplementalContent || null;
@@ -3203,6 +3246,8 @@ export default function DashboardPage() {
         setCourses(courseList);
         actualCourse = syntheticCourse;
         setActiveCourse(syntheticCourse);
+        const [initialWeeksResult, initialProgressResult] = await initialData;
+        if (generation !== courseLoad.current) return;
 
         if (initialWeeksResult.status === 'fulfilled' && initialProgressResult.status === 'fulfilled') {
           weeksData = initialWeeksResult.value.data.weeks || [];
@@ -3210,8 +3255,8 @@ export default function DashboardPage() {
           progressData = initialProgressResult.value.data || {};
         } else {
           const [weeksRes, progressRes] = await Promise.all([
-            getCourseWeeks(preferredCourseId),
-            getProgress(preferredCourseId, { includeLeaderboard: true, clientDate: todayStr }),
+            courseWeeks(preferredCourseId),
+            getProgress(preferredCourseId, { includeLeaderboard: preferredCourseId !== GAME_BATCH, clientDate: todayStr }),
           ]);
           weeksData = weeksRes.data.weeks || [];
           suppData = weeksRes.data.supplementalContent || null;
@@ -3232,6 +3277,7 @@ export default function DashboardPage() {
         }
       }
 
+      if (generation !== courseLoad.current) return;
       setWeeks(weeksData);
 
       const nextProgressMap = {};
@@ -3359,11 +3405,12 @@ export default function DashboardPage() {
         setError('Failed to load your courses. Please refresh.');
       }
     } finally {
-      setLoading(false);
+      if (generation === courseLoad.current) setLoading(false);
     }
   }
 
   async function loadCourse(courseId, courseList) {
+    const generation = ++courseLoad.current;
     try {
       const todayStr = toDateKey(new Date());
       const currentSelectedCourse = (courseList || courses || []).find(c => c.courseId === courseId) || activeCourse || (courseList && courseList[0]) || (courses && courses[0]);
@@ -3374,8 +3421,8 @@ export default function DashboardPage() {
       );
 
       const [weeksRes, progressRes] = await Promise.all([
-        getCourseWeeks(courseId).catch(() => ({ data: { weeks: [] } })),
-        getProgress(courseId, { includeLeaderboard: true, clientDate: todayStr }).catch(() => ({ data: {} })),
+        courseWeeks(courseId).catch(() => ({ data: { weeks: [] } })),
+        getProgress(courseId, { includeLeaderboard: courseId !== GAME_BATCH, clientDate: todayStr }).catch(() => ({ data: {} })),
       ]);
 
       let weeksData = weeksRes?.data?.weeks || [];
@@ -3410,6 +3457,7 @@ export default function DashboardPage() {
           };
         }
       }
+      if (generation !== courseLoad.current) return;
       setWeeks(weeksData);
 
       const nextProgressMap = {};
@@ -3538,7 +3586,7 @@ export default function DashboardPage() {
     if (typeof window !== 'undefined' && course?.courseId) {
       try { localStorage.setItem('stepsmart_selected_course_id', course.courseId); } catch (_) {}
     }
-    setLoading(true);
+    setLoading(course.courseId !== GAME_BATCH);
     setError('');
 
     try {
@@ -3636,7 +3684,8 @@ export default function DashboardPage() {
 
   const displayName = getDisplayName(user);
   // Ignore cached activity scores and responses from a previously selected course.
-  let rawLeaderboard = (leaderboard || [])
+  const visibleBoard = gameBatch ? (standings?.owner === user?.username ? standings?.rows : []) : leaderboard;
+  let rawLeaderboard = (visibleBoard || [])
     .filter(entry => gameBatch === Number.isFinite(entry.gamePoints))
     .map(entry => gameBatch ? { ...entry, totalPoints: entry.gamePoints } : { ...entry });
   let userEntry = rawLeaderboard.find(entry => entry.isCurrentUser);
@@ -8506,6 +8555,7 @@ export default function DashboardPage() {
                   <button
                     key={item.id}
                     type="button"
+                    {...tabAccess(item.id)}
                     onClick={() => handleTabClick(item.id)}
                     style={{
                       border: 'none',
@@ -8518,11 +8568,12 @@ export default function DashboardPage() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '0.35rem',
-                      cursor: 'pointer',
+                      cursor: isTabLocked(item.id) ? 'not-allowed' : 'pointer',
+                      opacity: isTabLocked(item.id) ? 0.7 : 1,
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    <SidebarIcon kind={item.icon} />
+                    {isTabLocked(item.id) ? <Lock size={18} aria-label="Locked" /> : <SidebarIcon kind={item.icon} />}
                     <span>{isAiCohort && aiLang === 'hindi' ? (item.labelHi || item.label) : item.label}</span>
                   </button>
                 );
@@ -8545,13 +8596,15 @@ export default function DashboardPage() {
                   type="button"
                   style={{
                     ...s.navButton,
+                    ...(isTabLocked(item.id) ? { cursor: 'not-allowed', opacity: 0.7 } : {}),
                     ...(activeView === item.id ? s.navButtonActive : {}),
                   }}
+                  {...tabAccess(item.id)}
                   onClick={() => handleTabClick(item.id)}
                 >
                   {activeView === item.id && <span style={s.navActiveRail} />}
                   <span style={s.navButtonIcon}>
-                    <SidebarIcon kind={item.icon} />
+                    {isTabLocked(item.id) ? <Lock size={18} aria-label="Locked" /> : <SidebarIcon kind={item.icon} />}
                   </span>
                   {isAiCohort && aiLang === 'hindi' ? (item.labelHi || item.label) : item.label}
                 </button>

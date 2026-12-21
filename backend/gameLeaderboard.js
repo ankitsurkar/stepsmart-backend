@@ -28,31 +28,59 @@ async function gameLeaderboard({ issuer, students, currentUserId, read }) {
     roster.set('LMS#' + GAME_BATCH + '#' + hash, student);
   }
   const calendar = 'BATCH#' + GAME_BATCH;
-  const keys = [{ pk: calendar, sk: 'CALENDAR' }, ...Array.from(roster.keys(), pk => ({ pk, sk: 'CURRENT' }))];
   const records = new Map();
-  for (let i = 0; i < keys.length; i += 100) {
-    let request = { [TABLE]: {
-      Keys: keys.slice(i, i + 100), ConsistentRead: true,
-      ProjectionExpression: 'pk, sk, startDate, #tz, #state.#ledger',
-      ExpressionAttributeNames: { '#state': 'state', '#tz': 'timeZone', '#ledger': 'ledger' },
-    } };
-    for (let attempt = 0; ; attempt++) {
-      const result = await read(request);
-      for (const row of result.Responses[TABLE]) records.set(row.pk, row);
-      request = result.UnprocessedKeys;
-      if (!request?.[TABLE]?.Keys?.length) break;
-      if (attempt >= 3) throw Error('Incomplete game leaderboard read');
-      await wait(50 * 2 ** attempt);
+  async function batch(keys, projection, names) {
+    for (let i = 0; i < keys.length; i += 100) {
+      let request = { [TABLE]: {
+        Keys: keys.slice(i, i + 100), ConsistentRead: true,
+        ProjectionExpression: projection,
+        ExpressionAttributeNames: names,
+      } };
+      for (let attempt = 0; ; attempt++) {
+        const result = await read(request);
+        for (const row of result.Responses[TABLE]) records.set(row.pk, row);
+        request = result.UnprocessedKeys;
+        if (!request?.[TABLE]?.Keys?.length) break;
+        if (attempt >= 3) throw Error('Incomplete game leaderboard read');
+        await wait(50 * 2 ** attempt);
+      }
     }
   }
+  await batch([{ pk: calendar, sk: 'CALENDAR' }, ...Array.from(roster.keys(), pk => ({ pk, sk: 'SCORE' }))],
+    'pk, sk, startDate, #tz, #total', { '#tz': 'timeZone', '#total': 'total' });
   const config = records.get(calendar);
   const start = Date.parse(config?.startDate + 'T00:00:00+05:30');
   if (config?.timeZone !== 'Asia/Kolkata' || !Number.isFinite(start)) throw Error('Invalid game calendar');
+  // Older players migrate on their next save. A calendar change also
+  // invalidates totals until that player's next write.
+  const legacy = [];
+  for (const pk of roster.keys()) {
+    const row = records.get(pk);
+    if (row?.startDate !== config.startDate || !Number.isSafeInteger(row.total)) {
+      records.delete(pk);
+      legacy.push({ pk, sk: 'CURRENT' });
+    }
+  }
+  await batch(legacy, 'pk, sk, #state.#ledger', { '#state': 'state', '#ledger': 'ledger' });
   return Array.from(roster, ([pk, { userId, displayName }]) => {
-    const score = gamePoints(records.get(pk)?.state?.ledger, start);
+    const score = records.get(pk)?.total ?? gamePoints(records.get(pk)?.state?.ledger, start);
     return { userId, displayName, score, totalPoints: score, isCurrentUser: userId === currentUserId, gamePoints: score };
   }).sort((a, b) => b.score - a.score || a.displayName.localeCompare(b.displayName) || a.userId.localeCompare(b.userId))
     .map((entry, i) => ({ ...entry, rank: i + 1 }));
 }
 
-module.exports = { GAME_BATCH, gamePoints, gameLeaderboard };
+// One warm Lambda serves one pilot cohort. Share the work, never a viewer's flags.
+function standingsCache() {
+  let cached;
+  return async function standings(issuer, userId, load, fresh = false) {
+    const now = Date.now();
+    if (!cached || cached.issuer !== issuer || fresh || cached.expires <= now) {
+      const pending = Promise.resolve().then(load);
+      cached = { issuer, pending, expires: now + 30000 };
+      pending.catch(() => { if (cached?.pending === pending) cached = undefined; });
+    }
+    return (await cached.pending).map(row => ({ ...row, isCurrentUser: row.userId === userId }));
+  };
+}
+
+module.exports = { GAME_BATCH, gamePoints, gameLeaderboard, standingsCache };

@@ -1,5 +1,5 @@
 const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
-const { GAME_BATCH, gameLeaderboard } = require('./gameLeaderboard');
+const { GAME_BATCH, gameLeaderboard, standingsCache } = require('./gameLeaderboard');
 const { DynamoDBDocumentClient, BatchGetCommand, QueryCommand, GetCommand, UpdateCommand, ScanCommand, PutCommand, DeleteCommand } = require('@aws-sdk/lib-dynamodb');
 const { CognitoIdentityProviderClient, ListUsersCommand } = require('@aws-sdk/client-cognito-identity-provider');
 const { SSMClient, GetParameterCommand } = require('@aws-sdk/client-ssm');
@@ -563,7 +563,14 @@ function getOrCreateEntry(entries, userId, profiles, currentUserId, item) {
   return entry;
 }
 
-async function getGameStandings(userId, event) {
+const cachedStandings = standingsCache();
+function getGameStandings(userId, event) {
+  const issuer = event.requestContext.authorizer.claims.iss;
+  return cachedStandings(issuer, userId, () => loadGameStandings(event),
+    event.queryStringParameters?.refreshGame === 'true');
+}
+
+async function loadGameStandings(event) {
   const issuer = event.requestContext.authorizer.claims.iss;
   const profiles = await listUsersBySub(deriveUserPoolId(event));
   const students = [];
@@ -584,7 +591,7 @@ async function getGameStandings(userId, event) {
     cursor = page.LastEvaluatedKey;
   } while (cursor);
   return gameLeaderboard({
-    issuer, students, currentUserId: userId,
+    issuer, students,
     read: RequestItems => ddb.send(new BatchGetCommand({ RequestItems })),
   });
 }
@@ -878,6 +885,9 @@ async function getProgressForCourse(courseId, userId, event) {
   if (!courseId) return res(400, { message: 'Missing courseId path parameter' });
 
   const includeLeaderboard = event.queryStringParameters?.includeLeaderboard === 'true';
+  if (courseId === GAME_BATCH && includeLeaderboard && event.queryStringParameters?.standingsOnly === 'true') {
+    return res(200, { leaderboard: await getGameStandings(userId, event) });
+  }
   
   const [result, gymProgressResult, gymQuestionsResult] = await Promise.all([
     ddb.send(new QueryCommand({
