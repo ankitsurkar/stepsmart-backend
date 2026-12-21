@@ -2596,18 +2596,26 @@ export default function DashboardPage() {
   }, [needsGameDetails, reads]);
 
   const [gameBoard, setGameBoard] = useState();
+  const [boardAttempt, retryBoard] = React.useReducer(count => count + 1, 0);
   useEffect(() => {
     if (!needsGameDetails || activeView !== 'dashboard') return;
     let active = true;
-    reads.read('standings', () => getProgress(GAME_BATCH, {
-      includeLeaderboard: true, standingsOnly: true, refreshGame: rewardPending.current,
-    }), 10000).then(({ data }) => {
+    reads.read('standings', async () => {
+      const response = await getProgress(GAME_BATCH, {
+        includeLeaderboard: true, standingsOnly: true, refreshGame: rewardPending.current,
+      });
+      const rows = response.data?.leaderboard;
+      if (!Array.isArray(rows) || rows.some(row => !Number.isFinite(row?.gamePoints))) {
+        throw new Error('Invalid game standings');
+      }
+      return response;
+    }, 10000).then(({ data }) => {
       if (!active) return;
       rewardPending.current = false;
-      setGameBoard({ owner: user.userId, rows: data.leaderboard || [] });
+      setGameBoard({ owner: user.userId, rows: data.leaderboard });
     }).catch(() => { if (active) setGameBoard(null); });
     return () => { active = false; };
-  }, [needsGameDetails, activeView, reads, user?.userId]);
+  }, [needsGameDetails, activeView, reads, user?.userId, boardAttempt]);
 
   function readUpdatedProgress(courseId) {
     return reads.read('updated:' + courseId, () =>
@@ -5514,7 +5522,18 @@ export default function DashboardPage() {
             }}>
               <div style={s.railHeaderTitle}>{aiLang === 'hindi' && isAiCohort ? 'शीर्ष साथी (Top Peers)' : 'Top Peers'}</div>
               <div style={s.railHeaderSub}>{aiLang === 'hindi' && isAiCohort ? 'सहपाठियों के मुकाबले अपनी प्रगति ट्रैक करें।' : 'Track your performance against the cohort.'}</div>
-              <div style={s.empty}>{gameBatch ? (gameBoard === undefined ? 'Loading scores…' : 'Game standings are currently unavailable.') : aiLang === 'hindi' && isAiCohort ? 'प्रैक्टिस और असाइनमेंट पूरे होने के बाद लीडरबोर्ड पॉइंट्स दिखाई देंगे।' : 'Leaderboard points will appear after lessons and assignments are completed.'}</div>
+              <div style={s.empty}>{gameBatch ? (
+                <div role="status">
+                  {gameBoard === null ? (
+                    <>Couldn’t load scores. <button type="button" onClick={() => {
+                      setGameBoard(undefined);
+                      retryBoard();
+                    }}>Try again</button></>
+                  ) : gameBoard?.owner === user.userId
+                    ? 'No players to show yet. Enrolled players start with 0 points.'
+                    : 'Loading scores…'}
+                </div>
+              ) : aiLang === 'hindi' && isAiCohort ? 'प्रैक्टिस और असाइनमेंट पूरे होने के बाद लीडरबोर्ड पॉइंट्स दिखाई देंगे।' : 'Leaderboard points will appear after lessons and assignments are completed.'}</div>
             </div>
           ) : (
             <DashboardLeaderboard

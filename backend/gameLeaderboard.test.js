@@ -26,6 +26,14 @@ const args = {
   issuer: 'https://example.test/pool', currentUserId: 'a',
   students: [{ userId: 'a', displayName: 'A' }, { userId: 'b', displayName: 'B' }],
 };
+test('enrolled players appear with zero points before anyone plays', async () => {
+  const rows = await gameLeaderboard({ ...args, read: async request => ({
+    Responses: { [table]: request[table].Keys.some(key => key.sk === 'CALENDAR') ? [calendar] : [] },
+  }) });
+  assert.deepEqual(rows.map(row => [row.userId, row.gamePoints, row.isCurrentUser]),
+    [['a', 0, true], ['b', 0, false]]);
+});
+
 test('rank only enrolled game players and retry unprocessed keys', async () => {
   let reads = 0;
   const rows = await gameLeaderboard({ ...args, read: async request => {
