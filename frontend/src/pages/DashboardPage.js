@@ -2161,7 +2161,7 @@ function calculateGymStreak(username) {
   return streak;
 }
 
-function DashboardLeaderboard({ me, rows, displayName, isCompact, isAiCohort, aiLang }) {
+function DashboardLeaderboard({ gameBatch, me, rows, displayName, isCompact, isAiCohort, aiLang }) {
   const AVATAR_GRADIENTS = [
     'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
     'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)',
@@ -2191,7 +2191,7 @@ function DashboardLeaderboard({ me, rows, displayName, isCompact, isAiCohort, ai
           {rows.length} {aiLang === 'hindi' && isAiCohort ? 'सदस्य' : (rows.length === 1 ? 'Peer' : 'Peers')}
         </span>
       </div>
-      <div style={s.railHeaderSub}>{aiLang === 'hindi' && isAiCohort ? 'सहपाठियों के मुकाबले अपनी प्रगति और AI XP पॉइंट्स ट्रैक करें।' : 'Track your performance and AI XP against the cohort.'}</div>
+      <div style={s.railHeaderSub}>{gameBatch ? 'Earn 70 points per completed game day, plus up to 30 for finishing on time (IST).' : aiLang === 'hindi' && isAiCohort ? 'सहपाठियों के मुकाबले अपनी प्रगति और AI XP पॉइंट्स ट्रैक करें।' : 'Track your performance and AI XP against the cohort.'}</div>
 
       <div
         className="no-scrollbar"
@@ -2553,6 +2553,19 @@ export default function DashboardPage() {
 
   const [activeView, setActiveView] = useState(() => getInitialDashboardView(searchParams));
 
+  // Returning home from the game must show the newly confirmed reward.
+  const previousView = useRef(activeView);
+  useEffect(() => {
+    const returning = previousView.current !== 'dashboard' && activeView === 'dashboard';
+    previousView.current = activeView;
+    if (!gameBatch || !returning) return;
+    let active = true;
+    getProgress(GAME_BATCH, { includeLeaderboard: true })
+      .then(({ data }) => { if (active) setLeaderboard(data.leaderboard || []); })
+      .catch(() => { if (active) setLeaderboard([]); });
+    return () => { active = false; };
+  }, [activeView, gameBatch]);
+
   // AI Beginners Cohort states
   const isAiCohort = Boolean(
     (activeCourse?.name && activeCourse.name.toLowerCase().includes('ai')) ||
@@ -2627,6 +2640,7 @@ export default function DashboardPage() {
   };
 
   async function enrichAdminLeaderboardAndSubmissions(targetCourseId, baseLeaderboard, isTargetAi, allCoursesList) {
+    if (targetCourseId === GAME_BATCH) return baseLeaderboard;
     if (!(isAdmin || user?.isAdmin || user?.username === 'admin') || !targetCourseId) return baseLeaderboard;
     try {
       const [stuRes, progRes] = await Promise.all([
@@ -3621,7 +3635,10 @@ export default function DashboardPage() {
     : 0;
 
   const displayName = getDisplayName(user);
-  let rawLeaderboard = (leaderboard || []).map(entry => ({ ...entry }));
+  // Ignore cached activity scores and responses from a previously selected course.
+  let rawLeaderboard = (leaderboard || [])
+    .filter(entry => gameBatch === Number.isFinite(entry.gamePoints))
+    .map(entry => gameBatch ? { ...entry, totalPoints: entry.gamePoints } : { ...entry });
   let userEntry = rawLeaderboard.find(entry => entry.isCurrentUser);
 
   if (isAiCohort && rawLeaderboard.length === 0) {
@@ -5412,10 +5429,11 @@ export default function DashboardPage() {
             }}>
               <div style={s.railHeaderTitle}>{aiLang === 'hindi' && isAiCohort ? 'शीर्ष साथी (Top Peers)' : 'Top Peers'}</div>
               <div style={s.railHeaderSub}>{aiLang === 'hindi' && isAiCohort ? 'सहपाठियों के मुकाबले अपनी प्रगति ट्रैक करें।' : 'Track your performance against the cohort.'}</div>
-              <div style={s.empty}>{aiLang === 'hindi' && isAiCohort ? 'प्रैक्टिस और असाइनमेंट पूरे होने के बाद लीडरबोर्ड पॉइंट्स दिखाई देंगे।' : 'Leaderboard points will appear after lessons and assignments are completed.'}</div>
+              <div style={s.empty}>{gameBatch ? 'Game standings are currently unavailable.' : aiLang === 'hindi' && isAiCohort ? 'प्रैक्टिस और असाइनमेंट पूरे होने के बाद लीडरबोर्ड पॉइंट्स दिखाई देंगे।' : 'Leaderboard points will appear after lessons and assignments are completed.'}</div>
             </div>
           ) : (
             <DashboardLeaderboard
+              gameBatch={gameBatch}
               me={myLeaderboardEntry}
               rows={leaderboardRows}
               displayName={displayName}

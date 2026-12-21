@@ -1,5 +1,6 @@
 const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
-const { DynamoDBDocumentClient, QueryCommand, GetCommand, UpdateCommand, ScanCommand, PutCommand, DeleteCommand } = require('@aws-sdk/lib-dynamodb');
+const { GAME_BATCH, gameLeaderboard } = require('./gameLeaderboard');
+const { DynamoDBDocumentClient, BatchGetCommand, QueryCommand, GetCommand, UpdateCommand, ScanCommand, PutCommand, DeleteCommand } = require('@aws-sdk/lib-dynamodb');
 const { CognitoIdentityProviderClient, ListUsersCommand } = require('@aws-sdk/client-cognito-identity-provider');
 const { SSMClient, GetParameterCommand } = require('@aws-sdk/client-ssm');
 const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
@@ -562,6 +563,32 @@ function getOrCreateEntry(entries, userId, profiles, currentUserId, item) {
   return entry;
 }
 
+async function getGameStandings(userId, event) {
+  const issuer = event.requestContext.authorizer.claims.iss;
+  const profiles = await listUsersBySub(deriveUserPoolId(event));
+  const students = [];
+  let cursor;
+  do {
+    const page = await ddb.send(new ScanCommand({
+      TableName: ENROLLMENTS_TABLE,
+      FilterExpression: 'courseId = :course',
+      ExpressionAttributeValues: { ':course': GAME_BATCH },
+      ProjectionExpression: 'enrollmentId',
+      ExclusiveStartKey: cursor,
+      ConsistentRead: true,
+    }));
+    for (const { enrollmentId } of page.Items || []) {
+      const profile = profiles.get(enrollmentId);
+      if (profile) students.push({ userId: enrollmentId, displayName: makeDisplayName(profile, enrollmentId) });
+    }
+    cursor = page.LastEvaluatedKey;
+  } while (cursor);
+  return gameLeaderboard({
+    issuer, students, currentUserId: userId,
+    read: RequestItems => ddb.send(new BatchGetCommand({ RequestItems })),
+  });
+}
+
 // Builds the complete leaderboard for a course.
 // Returns an array of student ranking objects sorted by totalPoints descending.
 async function buildLeaderboard(courseId, currentUserId, event) {
@@ -893,6 +920,7 @@ async function getProgressForCourse(courseId, userId, event) {
     lastSeen: item.lastSeen || null,
   }));
 
+  const isAiCohort = String(courseId).toLowerCase().includes('ai');
   const gymProgress = (gymProgressResult.Items || []).map((item) => {
     const rawAns = item.answer;
     const cleanAns = (typeof rawAns === 'object' && rawAns !== null)
@@ -916,7 +944,6 @@ async function getProgressForCourse(courseId, userId, event) {
 
   let rawGymItems = gymQuestionsResult.Items || [];
   const existingDates = new Set(rawGymItems.map((q) => q.date));
-  const isAiCohort = String(courseId).toLowerCase().includes('ai');
   if (isAiCohort) {
     const aiItems = AI_GYM_CHALLENGES.filter((q) => !existingDates.has(q.date));
     rawGymItems = [...rawGymItems, ...aiItems];
@@ -940,6 +967,11 @@ async function getProgressForCourse(courseId, userId, event) {
   }
 
   try {
+    // Never reuse LMS activity totals for the game, including legacy cached rows.
+    if (courseId === GAME_BATCH) {
+      const leaderboard = await getGameStandings(userId, event);
+      return res(200, { progress, leaderboard, gymProgress, gymQuestions, gymStreak });
+    }
     const cacheKey = { pk: `COURSE#${courseId}`, sk: 'LEADERBOARD' };
     const cachedItemRes = await ddb.send(new GetCommand({
       TableName: COURSES_TABLE,
