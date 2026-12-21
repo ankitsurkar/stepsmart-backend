@@ -1,3 +1,4 @@
+import { clearEnrollment } from '../utils/enrollmentCache';
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Amplify } from 'aws-amplify';
 import {
@@ -75,20 +76,20 @@ export function AuthProvider({ children }) {
   const newPasswordMissingAttrsRef = useRef([]);
 
   async function loadAuthenticatedUser({ forceRefresh = false, freshLogin = false } = {}) {
-    const currentUser = await getCurrentUser();
-    const [session, profile] = await Promise.all([
+    const [currentUser, session] = await Promise.all([
+      getCurrentUser(),
       fetchAuthSession(forceRefresh ? { forceRefresh: true } : undefined),
-      freshLogin ? null : fetchUserAttributes(),
     ]);
-    // A new ID token already contains the readable profile attributes.
-    // Keep explicit profile reads for restored sessions and profile edits.
     const claims = session.tokens?.idToken?.payload;
-    const attributes = profile || (claims?.sub === currentUser.userId && claims?.email
-      ? claims
-      : await fetchUserAttributes());
+    // Restored sessions already contain the profile used by the dashboard.
+    const attributes = !forceRefresh && claims?.sub === currentUser.userId && claims?.email
+      ? claims : await fetchUserAttributes();
+    if (freshLogin) clearEnrollment();
     const groups = session.tokens?.idToken?.payload?.['cognito:groups'] || [];
     const nextUser = {
       ...currentUser,
+      enrollmentKey: claims?.sub === currentUser.userId && claims?.auth_time
+        ? JSON.stringify([claims.iss, claims.sub, claims.auth_time, groups]) : null,
       profileName: attributes?.name || '',
       email: attributes?.email || '',
       website: attributes?.website || '',
@@ -209,6 +210,7 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
+    clearEnrollment();
     await signOut();
     setUser(null);
     setIsAdmin(false);

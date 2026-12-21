@@ -1,9 +1,11 @@
+import { withReadDeadline } from './readDeadline';
+
 // A cached course can be displayed before the server confirms membership.
 // Only a successful, well-formed response can confirm or deny access.
 export async function fetchDashboardCourses(getCourses) {
   for (let attempt = 0; ; attempt++) {
     try {
-      const response = await getCourses({ timeout: 6000 });
+      const response = await withReadDeadline(getCourses({ timeout: 6000 }), 6500);
       if (!Array.isArray(response.data?.courses) ||
           response.data.courses.some(course => !course?.courseId)) {
         throw new Error('Invalid course list');

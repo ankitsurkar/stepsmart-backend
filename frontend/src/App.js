@@ -5,9 +5,10 @@ import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import DashboardErrorBoundary from './components/DashboardErrorBoundary';
-import LearnPage from './pages/LearnPage';
-import AdminPage from './pages/AdminPage';
 import { Toaster } from 'sonner';
+
+const LearnPage = React.lazy(() => import('./pages/LearnPage'));
+const AdminPage = React.lazy(() => import('./pages/AdminPage'));
 
 // basename="/learn" strips the /learn prefix from all URLs before React Router processes them.
 // A request to stepsmart.net/learn/dashboard is seen by React Router as /dashboard.
@@ -35,6 +36,7 @@ export default function App() {
     <AuthProvider>
       <Toaster richColors position="top-right" />
       <BrowserRouter basename="/learn">
+        <React.Suspense fallback={<div role="status">Loading…</div>}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
 
@@ -70,6 +72,7 @@ export default function App() {
           {/* Default redirect — unknown paths go to dashboard (which redirects to login if unauth) */}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
+        </React.Suspense>
       </BrowserRouter>
     </AuthProvider>
   );

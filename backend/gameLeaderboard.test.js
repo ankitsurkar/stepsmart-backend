@@ -37,11 +37,118 @@ test('rank only enrolled game players and retry unprocessed keys', async () => {
       assert.notEqual(a.pk, b.pk);
       return { Responses: { [table]: [calendar] }, UnprocessedKeys: { [table]: { ...spec, Keys: [b] } } };
     }
+    if (reads === 3) {
+      assert.deepEqual(spec.Keys.map(key => key.sk), ['CURRENT']);
+      return { Responses: { [table]: [] } };
+    }
     assert.equal(spec.Keys.length, 1);
-    return { Responses: { [table]: [{ ...spec.Keys[0], state: { ledger: [award('m01', '2026-12-21T09:00:00Z')] } }] } };
+    return { Responses: { [table]: [{ ...spec.Keys[0], startDate: calendar.startDate, days: { '01': 100 }, total: 100 }] } };
   } });
   assert.deepEqual(rows.map(r => [r.userId, r.rank, r.totalPoints, r.isCurrentUser]), [['b', 1, 100, false], ['a', 2, 0, true]]);
 });
 test('missing calendar cannot silently produce fake zero standings', async () => {
   await assert.rejects(gameLeaderboard({ ...args, read: async () => ({ Responses: { [table]: [] } }) }), /calendar/);
+});
+
+test('read precomputed totals, falling back to completion times after a calendar change', async () => {
+  const rows = await gameLeaderboard({ ...args, read: async req => {
+    if (req[table].Keys[0].sk === 'CURRENT') {
+      return { Responses: { [table]: [{ ...req[table].Keys[0], state: { ledger: [award('m01', '2026-12-20T12:00:00Z')] } }] } };
+    }
+    const [, a, b] = req[table].Keys;
+    return { Responses: { [table]: [calendar,
+      { ...a, startDate: calendar.startDate, total: 190, days: { '01': 90, '02': 100 } },
+      { ...b, state: { gameScore: { startDate: '2026-12-20', total: 100 },
+        ledger: [award('m01', '2026-12-20T12:00:00Z')] } },
+    ] } };
+  } });
+  assert.deepEqual(rows.map(r => r.totalPoints), [190, 0]);
+  assert.deepEqual(rows.map(r => r.days), [{ '01': 90, '02': 100 }, {}]);
+});
+
+const { createStandingsCache } = require('./gameLeaderboard');
+test('40 requests share a rebuild, personalize independently and expire after 30 seconds', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: start });
+  let reads = 0, builds = 0, writes = 0, shared;
+  const ops = {
+    read: async () => { reads++; return shared; },
+    build: async () => { builds++; return [{ userId: 'a', isCurrentUser: true }, { userId: 'b' }]; },
+    write: async row => { shared = row; writes++; },
+  };
+  const get = createStandingsCache();
+  const results = await Promise.all(Array.from({ length: 40 }, (_, i) => get(i % 2 ? 'a' : 'b', ops)));
+  assert.deepEqual([reads, builds, writes], [1, 1, 1]);
+  assert.equal(results[0][0].isCurrentUser, false);
+  assert.equal(results[1][0].isCurrentUser, true);
+  assert.ok(!('isCurrentUser' in shared.rows[0]));
+  t.mock.timers.tick(29999);
+  await get('a', ops);
+  await createStandingsCache()('b', ops);
+  assert.deepEqual([reads, builds, writes], [2, 1, 1]);
+  t.mock.timers.tick(1);
+  await get('a', ops);
+  assert.deepEqual([reads, builds, writes], [3, 2, 2]);
+});
+test('failed leaderboard builds are retryable', async () => {
+  const get = createStandingsCache();
+  const ops = { read: async () => null, build: async () => { throw Error('incomplete'); }, write: async () => {} };
+  await assert.rejects(get('a', ops), /incomplete/);
+  assert.deepEqual(await get('a', { ...ops, build: async () => [] }), []);
+});
+
+test('one new reward refreshes only its owner and persists the updated matrix', async () => {
+  let stored;
+  const builds = [];
+  const ops = {
+    read: async () => stored,
+    write: async value => { stored = value; },
+    build: async roster => {
+      builds.push(roster?.map(row => row.userId));
+      return (roster || args.students).map(student => {
+        const score = roster ? 100 : student.userId === 'b' ? 90 : 0;
+        return { ...student, score, totalPoints: score, gamePoints: score, days: score ? { '01': score } : {} };
+      }).sort((a,b) => b.score - a.score).map((row,i) => ({ ...row, rank: i + 1 }));
+    },
+  };
+  const get = createStandingsCache();
+  await get('a', ops);
+  const initialTime = stored.updatedAt;
+  await get('a', { ...ops, force: true });
+  const rows = await createStandingsCache()('b', ops);
+  assert.deepEqual(builds, [undefined, ['a']]);
+  assert.equal(stored.updatedAt, initialTime);
+  assert.deepEqual(rows.map(r => [r.userId, r.rank, r.days['01'], r.isCurrentUser]),
+    [['a', 1, 100, false], ['b', 2, 90, true]]);
+});
+
+test('materialized game board survives cold reads and merges a concurrent revision', async () => {
+  const get = createStandingsCache();
+  let stored, builds = 0, reads = 0;
+  const ops = {
+    read: async () => { reads++; return stored; },
+    build: async roster => {
+      builds++;
+      if (roster) {
+        assert.deepEqual(roster.map(row => row.userId), ['a']);
+        return [{ ...roster[0], score: 100 }];
+      }
+      return [{ userId: 'b', score: 90, rank: 1 }, { userId: 'a', score: 0, rank: 2 }];
+    },
+    write: async (next, previous) => {
+      if (previous && builds === 2) {
+        stored = { ...previous, revision: 'other', rows: [{ ...previous.rows[0], score: 95 }, previous.rows[1]] };
+        throw Object.assign(Error(), { name: 'ConditionalCheckFailedException' });
+      }
+      assert.equal(previous?.revision, stored?.revision);
+      stored = next;
+    },
+  };
+  await get(null, { ...ops, rebuild: true });
+  const cold = createStandingsCache();
+  await cold('a', ops);
+  await cold('a', ops);
+  assert.deepEqual([reads, builds], [2, 1]);
+  const updated = await cold('a', { ...ops, force: true });
+  assert.deepEqual(updated.map(r => [r.userId, r.score, r.rank]), [['a', 100, 1], ['b', 95, 2]]);
+  assert.ok(stored.rows.every(row => !('isCurrentUser' in row)));
 });

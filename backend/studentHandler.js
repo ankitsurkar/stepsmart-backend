@@ -1,5 +1,5 @@
 const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
-const { GAME_BATCH, gameLeaderboard } = require('./gameLeaderboard');
+const { GAME_BATCH, gameLeaderboard, createStandingsCache } = require('./gameLeaderboard');
 const { DynamoDBDocumentClient, BatchGetCommand, QueryCommand, GetCommand, UpdateCommand, ScanCommand, PutCommand, DeleteCommand } = require('@aws-sdk/lib-dynamodb');
 const { CognitoIdentityProviderClient, ListUsersCommand } = require('@aws-sdk/client-cognito-identity-provider');
 const { SSMClient, GetParameterCommand } = require('@aws-sdk/client-ssm');
@@ -563,10 +563,38 @@ function getOrCreateEntry(entries, userId, profiles, currentUserId, item) {
   return entry;
 }
 
-async function getGameStandings(userId, event) {
-  const issuer = event.requestContext.authorizer.claims.iss;
-  const profiles = await listUsersBySub(deriveUserPoolId(event));
-  const students = [];
+const cachedStandings = createStandingsCache();
+async function getGameStandings(userId, event, rebuild = false) {
+  const Key = { pk: `COURSE#${GAME_BATCH}`, sk: 'GAME_BOARD_V2' };
+  return cachedStandings(userId, {
+    rebuild,
+    read: async () => (await ddb.send(new GetCommand({ TableName: COURSES_TABLE, Key, ConsistentRead: true }))).Item,
+    force: event.queryStringParameters?.refreshGame === 'true',
+    build: roster => buildGameStandings(event, roster),
+    write: ({ updatedAt, rosterAt, rows, revision }, previous) => ddb.send(new UpdateCommand({
+      TableName: COURSES_TABLE, Key,
+      UpdateExpression: 'SET #rows = :rows, updatedAt = :time, rosterAt = :rosterAt, #revision = :revision',
+      ConditionExpression: previous?.revision != null ? '#revision = :old' : 'attribute_not_exists(#revision)',
+      ExpressionAttributeNames: { '#rows': 'rows', '#revision': 'revision' },
+      ExpressionAttributeValues: {
+        ':rows': rows, ':time': updatedAt, ':rosterAt': rosterAt, ':revision': revision,
+        ...(previous?.revision != null ? { ':old': previous.revision } : {}),
+      },
+    })),
+  });
+}
+
+// Separate non-HTTP entry point for a scheduled refresh or roster change.
+// The issuer must match the authenticated game partition keys.
+exports.refreshGameStandings = async () => {
+  const iss = process.env.GAME_ISSUER;
+  if (!iss) throw Error('Missing GAME_ISSUER');
+  const rows = await getGameStandings(null, { requestContext: { authorizer: { claims: { iss } } } }, true);
+  return { count: rows.length };
+};
+
+async function gameEnrollmentIds() {
+  const ids = new Set();
   let cursor;
   do {
     const page = await ddb.send(new ScanCommand({
@@ -577,14 +605,24 @@ async function getGameStandings(userId, event) {
       ExclusiveStartKey: cursor,
       ConsistentRead: true,
     }));
-    for (const { enrollmentId } of page.Items || []) {
-      const profile = profiles.get(enrollmentId);
-      if (profile) students.push({ userId: enrollmentId, displayName: makeDisplayName(profile, enrollmentId) });
-    }
+    for (const { enrollmentId } of page.Items || []) ids.add(enrollmentId);
     cursor = page.LastEvaluatedKey;
   } while (cursor);
+  return ids;
+}
+
+async function buildGameStandings(event, students) {
+  const issuer = event.requestContext.authorizer.claims.iss;
+  if (!students) {
+    const [profiles, ids] = await Promise.all([
+      listUsersBySub(deriveUserPoolId(event)), gameEnrollmentIds(),
+    ]);
+    students = Array.from(ids, userId => ({
+      userId, displayName: makeDisplayName(profiles.get(userId), userId),
+    }));
+  }
   return gameLeaderboard({
-    issuer, students, currentUserId: userId,
+    issuer, students,
     read: RequestItems => ddb.send(new BatchGetCommand({ RequestItems })),
   });
 }
@@ -878,6 +916,9 @@ async function getProgressForCourse(courseId, userId, event) {
   if (!courseId) return res(400, { message: 'Missing courseId path parameter' });
 
   const includeLeaderboard = event.queryStringParameters?.includeLeaderboard === 'true';
+  if (courseId === GAME_BATCH && includeLeaderboard && event.queryStringParameters?.standingsOnly === 'true') {
+    return res(200, { leaderboard: await getGameStandings(userId, event) });
+  }
   
   const [result, gymProgressResult, gymQuestionsResult] = await Promise.all([
     ddb.send(new QueryCommand({

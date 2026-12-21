@@ -1,3 +1,5 @@
+import { hasRecentEnrollment, rememberEnrollment, clearEnrollment } from '../utils/enrollmentCache';
+import { createDashboardReads } from '../utils/dashboardReads';
 import { fetchDashboardCourses } from '../utils/courseAccess';
 import ProductGame, { GAME_BATCH } from '../components/ProductGame';
 import React, { useEffect, useState, useRef } from 'react';
@@ -2162,7 +2164,20 @@ function calculateGymStreak(username) {
   return streak;
 }
 
+const GameStandings = React.lazy(() => import('../components/GameStandings'));
+
 function DashboardLeaderboard({ gameBatch, me, rows, displayName, isCompact, isAiCohort, aiLang }) {
+  if (gameBatch) {
+    return (
+      <section style={{ ...s.dashboardRight, width: isCompact ? '100%' : '320px', minWidth: 0, flexShrink: 0 }}>
+        <div style={s.railHeaderTitle}>Game standings</div>
+        <p style={s.railHeaderSub}>Each completed day earns 70 points plus up to 30 for finishing on time (IST).</p>
+        <React.Suspense fallback={<p role="status">Loading scores…</p>}>
+          <GameStandings rows={rows} />
+        </React.Suspense>
+      </section>
+    );
+  }
   const AVATAR_GRADIENTS = [
     'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
     'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)',
@@ -2192,7 +2207,7 @@ function DashboardLeaderboard({ gameBatch, me, rows, displayName, isCompact, isA
           {rows.length} {aiLang === 'hindi' && isAiCohort ? 'सदस्य' : (rows.length === 1 ? 'Peer' : 'Peers')}
         </span>
       </div>
-      <div style={s.railHeaderSub}>{gameBatch ? 'Earn 70 points per completed game day, plus up to 30 for finishing on time (IST).' : aiLang === 'hindi' && isAiCohort ? 'सहपाठियों के मुकाबले अपनी प्रगति और AI XP पॉइंट्स ट्रैक करें।' : 'Track your performance and AI XP against the cohort.'}</div>
+      <div style={s.railHeaderSub}>{aiLang === 'hindi' && isAiCohort ? 'सहपाठियों के मुकाबले अपनी प्रगति और AI XP पॉइंट्स ट्रैक करें।' : 'Track your performance and AI XP against the cohort.'}</div>
 
       <div
         className="no-scrollbar"
@@ -2477,10 +2492,18 @@ export default function DashboardPage() {
     return [];
   });
   // Never authorize the game from the dashboard's URL or synthetic fallback course.
-  const [enrollment, setEnrollment] = useState(null);
+  const [warmGame] = useState(() => {
+    if (!hasRecentEnrollment(user?.enrollmentKey, GAME_BATCH)) return false;
+    let selected = searchParams.get('course') || searchParams.get('cohort');
+    try { selected ||= localStorage.getItem('stepsmart_selected_course_id'); } catch { /* optional */ }
+    return (selected || clientDashboardCache?.activeCourse?.courseId) === GAME_BATCH;
+  });
+  const [enrollment, setEnrollment] = useState(() => warmGame
+    ? { userId: user.userId, status: 'cached' } : null);
   const gameAccess = user?.userId && enrollment?.userId === user.userId
     ? enrollment.status : 'checking';
   const [activeCourse, setActiveCourse] = useState(() => {
+    if (warmGame) return { courseId: GAME_BATCH, name: 'The Product Game' };
     if (clientDashboardCache && clientDashboardCache.username === user?.username) {
       return clientDashboardCache.activeCourse;
     }
@@ -2556,18 +2579,48 @@ export default function DashboardPage() {
 
   const [activeView, setActiveView] = useState(() => getInitialDashboardView(searchParams));
 
-  // Returning home from the game must show the newly confirmed reward.
-  const previousView = useRef(activeView);
+  // This cache lives only for the active account. Keep enrollment and game saves live.
+  const reads = React.useMemo(() => createDashboardReads(), [user?.userId]);
+  const rewardPending = useRef(false);
+  const onGameReward = React.useCallback(() => {
+    rewardPending.current = true;
+    reads.clear();
+  }, [reads]);
+  const needsGameDetails = gameBatch && gameAccess === 'confirmed' && activeView !== 'courses';
   useEffect(() => {
-    const returning = previousView.current !== 'dashboard' && activeView === 'dashboard';
-    previousView.current = activeView;
-    if (!gameBatch || !returning) return;
+    if (!needsGameDetails) return;
     let active = true;
-    getProgress(GAME_BATCH, { includeLeaderboard: true })
-      .then(({ data }) => { if (active) setLeaderboard(data.leaderboard || []); })
-      .catch(() => { if (active) setLeaderboard([]); });
+    loadCourse(GAME_BATCH, courses, () => active);
     return () => { active = false; };
-  }, [activeView, gameBatch]);
+  }, [needsGameDetails, reads]);
+
+  const [gameBoard, setGameBoard] = useState();
+  useEffect(() => {
+    if (!needsGameDetails || activeView !== 'dashboard') return;
+    let active = true;
+    reads.read('standings', () => getProgress(GAME_BATCH, {
+      includeLeaderboard: true, standingsOnly: true, refreshGame: rewardPending.current,
+    }), 10000).then(({ data }) => {
+      if (!active) return;
+      rewardPending.current = false;
+      setGameBoard({ owner: user.userId, rows: data.leaderboard || [] });
+    }).catch(() => { if (active) setGameBoard(null); });
+    return () => { active = false; };
+  }, [needsGameDetails, activeView, reads, user?.userId]);
+
+  function readUpdatedProgress(courseId) {
+    return reads.read('updated:' + courseId, () =>
+      getProgress(courseId, { includeLeaderboard: courseId !== GAME_BATCH }));
+  }
+
+  function dashboardDetails(courseId, date) {
+    const game = courseId === GAME_BATCH;
+    return [
+      reads.read('weeks:' + courseId, () => getCourseWeeks(courseId), game ? 60000 : 30000),
+      reads.read('progress:' + courseId + ':' + date,
+        () => getProgress(courseId, { includeLeaderboard: !game, clientDate: date }), game ? 10000 : 0),
+    ];
+  }
 
   // AI Beginners Cohort states
   const isAiCohort = Boolean(
@@ -2647,8 +2700,8 @@ export default function DashboardPage() {
     if (!(isAdmin || user?.isAdmin || user?.username === 'admin') || !targetCourseId) return baseLeaderboard;
     try {
       const [stuRes, progRes] = await Promise.all([
-        adminGetStudents(targetCourseId).catch(() => ({ data: { students: [] } })),
-        adminGetAllProgress(targetCourseId).catch(() => ({ data: { progress: [], gymSubmissions: [] } })),
+        reads.read('students:' + targetCourseId, () => adminGetStudents(targetCourseId)).catch(() => ({ data: { students: [] } })),
+        reads.read('allProgress:' + targetCourseId, () => adminGetAllProgress(targetCourseId)).catch(() => ({ data: { progress: [], gymSubmissions: [] } })),
       ]);
 
       const stList = stuRes?.data?.students || [];
@@ -2825,7 +2878,8 @@ export default function DashboardPage() {
           score: 25,
           type: 'ai-gym-response',
         });
-        const progRes = await getProgress(activeCourse.courseId, { includeLeaderboard: true });
+        reads.clear();
+        const progRes = await readUpdatedProgress(activeCourse.courseId);
         if (progRes?.data?.leaderboard) {
           setLeaderboard(progRes.data.leaderboard);
           enrichAdminLeaderboardAndSubmissions(activeCourse.courseId, progRes.data.leaderboard, isAiCohort, courses);
@@ -2900,7 +2954,8 @@ export default function DashboardPage() {
       }
 
       try {
-        const progRes = await getProgress(activeCourse.courseId, { includeLeaderboard: true });
+        reads.clear();
+        const progRes = await readUpdatedProgress(activeCourse.courseId);
         if (progRes?.data?.leaderboard) {
           setLeaderboard(progRes.data.leaderboard);
           enrichAdminLeaderboardAndSubmissions(activeCourse.courseId, progRes.data.leaderboard, isAiCohort, courses);
@@ -3012,7 +3067,7 @@ export default function DashboardPage() {
   const isCompact = isMobile || isTablet;
   const [loading, setLoading] = useState(() => {
     const hasCache = clientDashboardCache && clientDashboardCache.username === user?.username;
-    return !hasCache;
+    return !hasCache && !warmGame;
   });
   const [error, setError] = useState('');
   // Tracks whether we've done the initial data load so profile updates
@@ -3115,7 +3170,7 @@ export default function DashboardPage() {
 
   async function loadData() {
     const hasCache = clientDashboardCache && clientDashboardCache.username === user?.username;
-    if (!hasCache) {
+    if (!hasCache && !warmGame) {
       setLoading(true);
     }
     setError('');
@@ -3127,27 +3182,36 @@ export default function DashboardPage() {
       const preferredCourseId = urlCourseParam || savedCourseId || activeCourse?.courseId || clientDashboardCache?.activeCourse?.courseId || 'course-001';
 
       // Verify independently so slow lesson or leaderboard requests cannot block launch.
-      const details = Promise.allSettled([
-        getCourseWeeks(preferredCourseId),
-        getProgress(preferredCourseId, { includeLeaderboard: true, clientDate: todayStr }),
-      ]);
+      const details = preferredCourseId === GAME_BATCH
+        ? null : Promise.allSettled(dashboardDetails(preferredCourseId, todayStr));
+      async function courseDetails(id) {
+        const [weeks, progress] = details && id === preferredCourseId
+          ? await details : await Promise.allSettled(dashboardDetails(id, todayStr));
+        if (weeks.status === 'rejected') throw weeks.reason;
+        if (progress.status === 'rejected') throw progress.reason;
+        return [weeks.value, progress.value];
+      }
       let courseList = [];
       try {
-        courseList = await fetchDashboardCourses(getMyCourses);
+        courseList = await fetchDashboardCourses(options =>
+          reads.read('enrollment', () => getMyCourses(options), 0, false));
+        rememberEnrollment(user.enrollmentKey, courseList);
         const game = courseList.find(c => c.courseId === GAME_BATCH);
         setEnrollment({ userId: user.userId, status: game ? 'confirmed' : 'denied' });
-        if (game && preferredCourseId === GAME_BATCH && !hasCache) {
-          setCourses(courseList);
-          setActiveCourse(game);
-        }
+
       } catch {
+        clearEnrollment();
         setEnrollment({ userId: user.userId, status: 'unavailable' });
         if (preferredCourseId === GAME_BATCH) {
           if (!hasCache) setActiveCourse({ courseId: GAME_BATCH, name: 'The Product Game' });
           return;
         }
       }
-      const [initialWeeksResult, initialProgressResult] = await details;
+      if (!courseList.length && preferredCourseId === GAME_BATCH) {
+        setCourses([]);
+        setActiveCourse({ courseId: GAME_BATCH, name: 'The Product Game' });
+        return;
+      }
 
       let actualCourse = null;
       let weeksData = [];
@@ -3165,21 +3229,13 @@ export default function DashboardPage() {
           try { localStorage.setItem('stepsmart_selected_course_id', actualCourse.courseId); } catch (_) {}
         }
 
-        // If the resolved course matches what we pre-fetched in parallel, use the results immediately
-        if (actualCourse.courseId === preferredCourseId && initialWeeksResult.status === 'fulfilled' && initialProgressResult.status === 'fulfilled') {
-          weeksData = initialWeeksResult.value.data?.weeks || [];
-          suppData = initialWeeksResult.value.data?.supplementalContent || null;
-          progressData = initialProgressResult.value.data || {};
-        } else {
-          // In the rare event the active course was different, fetch for the actual course
-          const [weeksRes, progressRes] = await Promise.all([
-            getCourseWeeks(actualCourse.courseId).catch(() => ({ data: { weeks: [] } })),
-            getProgress(actualCourse.courseId, { includeLeaderboard: true, clientDate: todayStr }).catch(() => ({ data: {} })),
-          ]);
-          weeksData = weeksRes?.data?.weeks || [];
-          suppData = weeksRes?.data?.supplementalContent || null;
-          progressData = progressRes?.data || {};
-        }
+        // The Courses tab needs only verified membership. Other tabs request
+        // their data through needsGameDetails, including on a direct visit.
+        if (actualCourse.courseId === GAME_BATCH) return;
+        const [weeksRes, progressRes] = await courseDetails(actualCourse.courseId);
+        weeksData = weeksRes.data?.weeks || [];
+        suppData = weeksRes.data?.supplementalContent || null;
+        progressData = progressRes.data || {};
 
         const isActualCourseAi = Boolean(
           actualCourse?.name?.toLowerCase().includes('ai') ||
@@ -3215,19 +3271,10 @@ export default function DashboardPage() {
         actualCourse = syntheticCourse;
         setActiveCourse(syntheticCourse);
 
-        if (initialWeeksResult.status === 'fulfilled' && initialProgressResult.status === 'fulfilled') {
-          weeksData = initialWeeksResult.value.data.weeks || [];
-          suppData = initialWeeksResult.value.data.supplementalContent || null;
-          progressData = initialProgressResult.value.data || {};
-        } else {
-          const [weeksRes, progressRes] = await Promise.all([
-            getCourseWeeks(preferredCourseId),
-            getProgress(preferredCourseId, { includeLeaderboard: true, clientDate: todayStr }),
-          ]);
-          weeksData = weeksRes.data.weeks || [];
-          suppData = weeksRes.data.supplementalContent || null;
-          progressData = progressRes.data || {};
-        }
+        const [weeksRes, progressRes] = await courseDetails(preferredCourseId);
+        weeksData = weeksRes.data?.weeks || [];
+        suppData = weeksRes.data?.supplementalContent || null;
+        progressData = progressRes.data || {};
       }
 
       if (!suppData) {
@@ -3299,7 +3346,7 @@ export default function DashboardPage() {
           locC.completed && locC.answer && !nextGymProgress.some(p => p.date === locC.date)
         );
         const targetCourseId = actualCourse?.courseId || activeCourse?.courseId;
-        if (missingOnServer.length > 0 && targetCourseId) {
+        if (missingOnServer.length > 0 && targetCourseId && targetCourseId !== GAME_BATCH) {
           Promise.all(missingOnServer.map(async (m) => {
             try {
               await submitGymAnswer(targetCourseId, m.date, {
@@ -3314,7 +3361,7 @@ export default function DashboardPage() {
               console.warn('Auto-sync gym answer error:', e);
             }
           })).then(() => {
-            getProgress(targetCourseId, { includeLeaderboard: true }).then(res => {
+            readUpdatedProgress(targetCourseId).then(res => {
               if (res.data?.leaderboard) {
                 setLeaderboard(res.data.leaderboard);
                 enrichAdminLeaderboardAndSubmissions(targetCourseId, res.data.leaderboard, isActualCourseAi, courseList);
@@ -3374,7 +3421,7 @@ export default function DashboardPage() {
     }
   }
 
-  async function loadCourse(courseId, courseList) {
+  async function loadCourse(courseId, courseList, isActive = () => true) {
     try {
       const todayStr = toDateKey(new Date());
       const currentSelectedCourse = (courseList || courses || []).find(c => c.courseId === courseId) || activeCourse || (courseList && courseList[0]) || (courses && courses[0]);
@@ -3384,10 +3431,12 @@ export default function DashboardPage() {
         currentSelectedCourse?.title?.toLowerCase().includes('ai')
       );
 
+      const [weeksRequest, progressRequest] = dashboardDetails(courseId, todayStr);
       const [weeksRes, progressRes] = await Promise.all([
-        getCourseWeeks(courseId).catch(() => ({ data: { weeks: [] } })),
-        getProgress(courseId, { includeLeaderboard: true, clientDate: todayStr }).catch(() => ({ data: {} })),
+        weeksRequest.catch(() => ({ data: { weeks: [] } })),
+        progressRequest.catch(() => ({ data: {} })),
       ]);
+      if (!isActive()) return;
 
       let weeksData = weeksRes?.data?.weeks || [];
       if (weeksData.length === 0 && isCourseAi) {
@@ -3477,7 +3526,7 @@ export default function DashboardPage() {
           locC.completed && locC.answer && !nextGymProgress.some(p => p.date === locC.date)
         );
         const targetCourseId = courseId || currentSelectedCourse?.courseId || activeCourse?.courseId;
-        if (missingOnServer.length > 0 && targetCourseId) {
+        if (missingOnServer.length > 0 && targetCourseId && targetCourseId !== GAME_BATCH) {
           Promise.all(missingOnServer.map(async (m) => {
             try {
               await submitGymAnswer(targetCourseId, m.date, {
@@ -3492,7 +3541,7 @@ export default function DashboardPage() {
               console.warn('Auto-sync gym answer error:', e);
             }
           })).then(() => {
-            getProgress(targetCourseId, { includeLeaderboard: true }).then(res => {
+            readUpdatedProgress(targetCourseId).then(res => {
               if (res.data?.leaderboard) {
                 setLeaderboard(res.data.leaderboard);
                 enrichAdminLeaderboardAndSubmissions(targetCourseId, res.data.leaderboard, isCourseAi, courseList || courses);
@@ -3549,6 +3598,16 @@ export default function DashboardPage() {
     if (typeof window !== 'undefined' && course?.courseId) {
       try { localStorage.setItem('stepsmart_selected_course_id', course.courseId); } catch (_) {}
     }
+    if (course.courseId === GAME_BATCH) {
+      setWeeks([]);
+      setProgressMap({});
+      setLeaderboard([]);
+      setSupplementalContent(null);
+      setGymProgress([]);
+      setGymQuestions([]);
+      setGymStreak(0);
+      return;
+    }
     setLoading(true);
     setError('');
 
@@ -3567,6 +3626,7 @@ export default function DashboardPage() {
         console.error("Failed to clear persisted cache", e);
       }
     }
+    reads.clear();
     clientDashboardCache = null; // Clear cache on sign out
     await logout();
     navigate('/login', { replace: true });
@@ -3590,6 +3650,7 @@ export default function DashboardPage() {
         localStorage.setItem(`settings_whatsapp_${user.username}`, whatsappNotifications ? 'true' : 'false');
         try { localStorage.removeItem(`dashboard_cache_${user.username}`); } catch {}
       }
+      reads.clear();
       clientDashboardCache = null;
       const nextName = displayNameInput.trim();
       setLeaderboard((prev) => prev.map((row) => (
@@ -3630,7 +3691,11 @@ export default function DashboardPage() {
     setCalendarMonth(startOfMonthFn(todayZoned));
     setSelectedCalendarDate(toDateKey(todayZoned));
   }
-  if (error) return <div style={s.error}>{error}</div>;
+  if (error) return (
+    <div style={s.error} role="alert">
+      {error} <button type="button" onClick={loadData}>Retry</button>
+    </div>
+  );
 
   const weekGroups = buildWeekGroups(weeks);
   const recordedSessionGroups = buildRecordedSessionGroups(weeks);
@@ -3647,7 +3712,8 @@ export default function DashboardPage() {
 
   const displayName = getDisplayName(user);
   // Ignore cached activity scores and responses from a previously selected course.
-  let rawLeaderboard = (leaderboard || [])
+  const visibleBoard = gameBatch ? (gameBoard?.owner === user.userId ? gameBoard.rows : []) : leaderboard;
+  let rawLeaderboard = (visibleBoard || [])
     .filter(entry => gameBatch === Number.isFinite(entry.gamePoints))
     .map(entry => gameBatch ? { ...entry, totalPoints: entry.gamePoints } : { ...entry });
   let userEntry = rawLeaderboard.find(entry => entry.isCurrentUser);
@@ -3668,14 +3734,14 @@ export default function DashboardPage() {
   }
 
   // Always show the complete list of cohort peers sorted by XP descending
-  const leaderboardRows = rawLeaderboard
+  const leaderboardRows = gameBatch ? rawLeaderboard : rawLeaderboard
     .sort((a, b) => {
       const ptsDiff = (b.totalPoints || 0) - (a.totalPoints || 0);
       if (ptsDiff !== 0) return ptsDiff;
       return (a.displayName || '').localeCompare(b.displayName || '');
     });
 
-  leaderboardRows.forEach((entry, idx) => {
+  if (!gameBatch) leaderboardRows.forEach((entry, idx) => {
     entry.rank = idx + 1;
   });
 
@@ -5440,7 +5506,7 @@ export default function DashboardPage() {
             }}>
               <div style={s.railHeaderTitle}>{aiLang === 'hindi' && isAiCohort ? 'शीर्ष साथी (Top Peers)' : 'Top Peers'}</div>
               <div style={s.railHeaderSub}>{aiLang === 'hindi' && isAiCohort ? 'सहपाठियों के मुकाबले अपनी प्रगति ट्रैक करें।' : 'Track your performance against the cohort.'}</div>
-              <div style={s.empty}>{gameBatch ? 'Game standings are currently unavailable.' : aiLang === 'hindi' && isAiCohort ? 'प्रैक्टिस और असाइनमेंट पूरे होने के बाद लीडरबोर्ड पॉइंट्स दिखाई देंगे।' : 'Leaderboard points will appear after lessons and assignments are completed.'}</div>
+              <div style={s.empty}>{gameBatch ? (gameBoard === undefined ? 'Loading scores…' : 'Game standings are currently unavailable.') : aiLang === 'hindi' && isAiCohort ? 'प्रैक्टिस और असाइनमेंट पूरे होने के बाद लीडरबोर्ड पॉइंट्स दिखाई देंगे।' : 'Leaderboard points will appear after lessons and assignments are completed.'}</div>
             </div>
           ) : (
             <DashboardLeaderboard
@@ -5471,7 +5537,9 @@ export default function DashboardPage() {
 
   function renderCoursesView() {
     if (gameBatch) {
-      if (gameAccess === 'confirmed') return <ProductGame />;
+      if (gameAccess === 'confirmed' || gameAccess === 'cached') {
+        return <ProductGame key={user.userId} onReward={onGameReward} />;
+      }
       if (gameAccess === 'checking') return <p role="status">Checking game access…</p>;
       if (gameAccess === 'unavailable') {
         return (

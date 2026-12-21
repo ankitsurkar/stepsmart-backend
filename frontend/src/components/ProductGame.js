@@ -8,7 +8,7 @@ const GAME_ORIGIN = 'https://preview.d3dlv0xp5yp67p.amplifyapp.com';
 const GAME_URL = GAME_ORIGIN + '/?preload=1&pilot=' + (window.location.hostname === 'stepsmart.net' ? 'apex' : 'www');
 const API = 'https://hm9hgj1b5b.execute-api.eu-north-1.amazonaws.com/pilot';
 
-export default function ProductGame() {
+export default function ProductGame({ onReward }) {
   const { user, isAdmin } = useAuth();
   const frame = useRef(null);
   const [exiting, setExiting] = useState(false);
@@ -77,7 +77,12 @@ export default function ProductGame() {
           signal: controller.signal,
           redirect: 'error',
         });
-        return { status: response.status, result: await response.json() };
+        const result = await response.json();
+        if (response.ok && path.endsWith('/complete') && run === 'pilot' &&
+            (result.replayed || result.state?.gameScore?.days?.[path.split('/')[2].padStart(2, '0')])) {
+          onReward?.();
+        }
+        return { status: response.status, result };
       } catch {
         return { status: 503 };
       } finally {
@@ -89,7 +94,20 @@ export default function ProductGame() {
     // Overlap the first authenticated read with the iframe download. Consume
     // it once, within this launch only. Reconnects and retries read fresh state.
     const started = performance.now();
-    let initial = gameApi('/state');
+    const pendingReads = new Map();
+    function requestGame(path, body, run) {
+      if (path !== '/state' || body !== undefined) {
+        pendingReads.clear();
+        return gameApi(path, body, run);
+      }
+      if (pendingReads.has(run)) return pendingReads.get(run);
+      const pending = gameApi(path, body, run).finally(() => {
+        if (pendingReads.get(run) === pending) pendingReads.delete(run);
+      });
+      pendingReads.set(run, pending);
+      return pending;
+    }
+    let initial = requestGame('/state');
     function startFrame() {
       frame.current.contentWindow.postMessage({ type: 'pilot-start' }, GAME_ORIGIN);
     }
@@ -108,7 +126,7 @@ export default function ProductGame() {
       const pending = firstRead && initial;
       initial = null;
       try {
-        const reply = await (pending || gameApi(path, body, run));
+        const reply = await (pending || requestGame(path, body, run));
         if (active && reply) port.postMessage(reply);
       } finally {
         port.close();
@@ -127,7 +145,7 @@ export default function ProductGame() {
       document.body.style.overflow = previous;
       modal.close();
     };
-  }, [playing, user.userId]);
+  }, [playing, user.userId, onReward]);
 
   function exit(event) {
     event.preventDefault();
