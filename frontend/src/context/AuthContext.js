@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Amplify } from 'aws-amplify';
 import {
   signIn,
@@ -72,11 +72,12 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);   // true while checking persisted session
+  const newPasswordMissingAttrsRef = useRef([]);
 
-  async function loadAuthenticatedUser() {
+  async function loadAuthenticatedUser(forceRefresh = false) {
     const currentUser = await getCurrentUser();
     const [session, attributes] = await Promise.all([
-      fetchAuthSession(),
+      fetchAuthSession(forceRefresh ? { forceRefresh: true } : undefined),
       fetchUserAttributes(),
     ]);
     const groups = session.tokens?.idToken?.payload?.['cognito:groups'] || [];
@@ -122,6 +123,7 @@ export function AuthProvider({ children }) {
       // Cognito sets new accounts to FORCE_CHANGE_PASSWORD.
       // The SRP challenge succeeds, but signIn is not yet complete.
       if (result.nextStep?.signInStep === 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED') {
+        newPasswordMissingAttrsRef.current = result.nextStep?.missingAttributes || [];
         return { requiresNewPassword: true };
       }
 
@@ -135,15 +137,16 @@ export function AuthProvider({ children }) {
   // Called immediately after login() returns { requiresNewPassword: true }.
   async function completeNewPassword(newPassword, email) {
     try {
-      const fallbackName = (email || '').split('@')[0] || 'User';
+      const missing = newPasswordMissingAttrsRef.current || [];
+      const fallbackName = (email || '').split('@')[0] || 'Student';
+      const options = missing.includes('name')
+        ? { userAttributes: { name: fallbackName } }
+        : undefined;
       await confirmSignIn({
         challengeResponse: newPassword,
-        options: {
-          userAttributes: {
-            name: fallbackName,
-          },
-        },
+        ...(options ? { options } : {}),
       });
+      newPasswordMissingAttrsRef.current = [];
       await loadAuthenticatedUser();
       return { success: true };
     } catch (err) {
@@ -192,7 +195,7 @@ export function AuthProvider({ children }) {
           website: (linkedinUrl || '').trim(),
         },
       });
-      await loadAuthenticatedUser();
+      await loadAuthenticatedUser(true);
       return { success: true };
     } catch (err) {
       return { error: getFriendlyErrorMessage(err) };

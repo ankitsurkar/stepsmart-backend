@@ -474,9 +474,16 @@ function laterDate(a, b) {
   return a > b ? a : b;
 }
 
+function cleanDisplayName(value) {
+  const trimmed = String(value || '').trim();
+  return trimmed && trimmed.toLowerCase() !== 'user' ? trimmed : '';
+}
+
 function makeDisplayName(profile, userId, item) {
-  if (item?.studentName && item.studentName.trim()) return item.studentName.trim();
-  if (profile?.name && profile.name.trim()) return profile.name.trim();
+  const fromItem = cleanDisplayName(item?.studentName);
+  if (fromItem) return fromItem;
+  const fromProfile = cleanDisplayName(profile?.name);
+  if (fromProfile) return fromProfile;
   if (item?.studentEmail && item.studentEmail.trim()) return item.studentEmail.trim().split('@')[0];
   if (profile?.email && profile.email.trim()) return profile.email.trim().split('@')[0];
   if (userId && !userId.includes('-') && !userId.startsWith('student_')) return userId;
@@ -504,7 +511,7 @@ function makeLeaderboardEntry(userId, profile, currentUserId, item) {
 // Bolt Optimization⚡: In-memory TTL cache for Cognito User Pool scans to prevent hitting AWS rate limits.
 let userProfilesCache = null;
 let userProfilesCacheTimestamp = 0;
-const USER_PROFILES_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes TTL
+const USER_PROFILES_CACHE_TTL_MS = 60 * 1000; // 1 minute TTL
 
 async function listUsersBySub(userPoolId) {
   if (!userPoolId) return new Map();
@@ -600,6 +607,21 @@ async function buildLeaderboard(courseId, currentUserId, event) {
   for (const item of (enrollmentsResult.Items || [])) {
     if (item.userId) enrolledUserIds.add(item.userId);
     if (item.email) enrolledUserIds.add(item.email);
+  }
+
+  const claims = event?.requestContext?.authorizer?.claims;
+  if (claims?.sub && claims?.name) {
+    const existing = userProfiles.get(claims.sub);
+    if (existing) existing.name = claims.name;
+    else {
+      userProfiles.set(claims.sub, {
+        sub: claims.sub,
+        username: claims['cognito:username'] || '',
+        name: claims.name,
+        email: claims.email || '',
+        website: claims.website || '',
+      });
+    }
   }
 
   const profilesByLookup = new Map();

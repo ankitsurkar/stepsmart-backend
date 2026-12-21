@@ -1500,8 +1500,10 @@ function buildAssignments(weeks) {
 }
 
 function getDisplayName(user) {
-  if (user?.profileName?.trim()) return user.profileName.trim();
-  if (user?.name?.trim()) return user.name.trim();
+  const profileName = user?.profileName?.trim();
+  if (profileName && profileName.toLowerCase() !== 'user') return profileName;
+  const name = user?.name?.trim();
+  if (name && name.toLowerCase() !== 'user') return name;
   const loginId = user?.signInDetails?.loginId || '';
   if (loginId.includes('@')) return loginId.split('@')[0];
   if (loginId) return loginId;
@@ -3552,13 +3554,26 @@ export default function DashboardPage() {
 
     try {
       const result = await updateProfile(displayNameInput, linkedinUrlInput);
+      if (result.error) {
+        setSettingsMessage(result.error);
+        return;
+      }
       if (user) {
         localStorage.setItem(`settings_linkedin_${user.username}`, linkedinUrlInput);
         localStorage.setItem(`settings_timezone_${user.username}`, timezoneInput);
         localStorage.setItem(`settings_email_${user.username}`, emailNotifications ? 'true' : 'false');
         localStorage.setItem(`settings_whatsapp_${user.username}`, whatsappNotifications ? 'true' : 'false');
+        try { localStorage.removeItem(`dashboard_cache_${user.username}`); } catch {}
       }
-      setSettingsMessage(result.error || 'Profile settings saved.');
+      clientDashboardCache = null;
+      const nextName = displayNameInput.trim();
+      setLeaderboard((prev) => prev.map((row) => (
+        row.isCurrentUser ? { ...row, displayName: nextName } : row
+      )));
+      if (activeCourse?.courseId) {
+        loadCourse(activeCourse.courseId, courses).catch(() => {});
+      }
+      setSettingsMessage('Profile settings saved.');
     } catch (err) {
       setSettingsMessage('Failed to save profile settings.');
     } finally {

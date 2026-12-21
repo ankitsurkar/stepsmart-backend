@@ -54,7 +54,7 @@ export default function LoginPage() {
     if (newPassword !== confirmPassword) { setError('Passwords do not match.'); return; }
     if (newPassword.length < 8) { setError('Password must be at least 8 characters.'); return; }
     setSubmitting(true);
-    const result = await completeNewPassword(newPassword);
+    const result = await completeNewPassword(newPassword, email);
     setSubmitting(false);
     if (result.error) { setError(result.error); return; }
     navigate('/dashboard', { replace: true });

@@ -55,8 +55,9 @@ function laterDate(a, b) {
 }
 
 function makeDisplayName(profile, userId) {
-  if (profile?.name) return profile.name;
-  if (profile?.email) return profile.email;
+  const name = String(profile?.name || '').trim();
+  if (name && name.toLowerCase() !== 'user') return name;
+  if (profile?.email) return profile.email.split('@')[0];
   return `Student ${String(userId || '').slice(-6) || 'Unknown'}`;
 }
 
