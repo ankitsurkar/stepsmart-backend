@@ -74,12 +74,18 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);   // true while checking persisted session
   const newPasswordMissingAttrsRef = useRef([]);
 
-  async function loadAuthenticatedUser(forceRefresh = false) {
+  async function loadAuthenticatedUser({ forceRefresh = false, freshLogin = false } = {}) {
     const currentUser = await getCurrentUser();
-    const [session, attributes] = await Promise.all([
+    const [session, profile] = await Promise.all([
       fetchAuthSession(forceRefresh ? { forceRefresh: true } : undefined),
-      fetchUserAttributes(),
+      freshLogin ? null : fetchUserAttributes(),
     ]);
+    // A new ID token already contains the readable profile attributes.
+    // Keep explicit profile reads for restored sessions and profile edits.
+    const claims = session.tokens?.idToken?.payload;
+    const attributes = profile || (claims?.sub === currentUser.userId && claims?.email
+      ? claims
+      : await fetchUserAttributes());
     const groups = session.tokens?.idToken?.payload?.['cognito:groups'] || [];
     const nextUser = {
       ...currentUser,
@@ -127,7 +133,7 @@ export function AuthProvider({ children }) {
         return { requiresNewPassword: true };
       }
 
-      await loadAuthenticatedUser();
+      await loadAuthenticatedUser({ freshLogin: true });
       return { success: true };
     } catch (err) {
       return { error: getFriendlyErrorMessage(err) };
@@ -147,7 +153,7 @@ export function AuthProvider({ children }) {
         ...(options ? { options } : {}),
       });
       newPasswordMissingAttrsRef.current = [];
-      await loadAuthenticatedUser();
+      await loadAuthenticatedUser({ freshLogin: true });
       return { success: true };
     } catch (err) {
       return { error: getFriendlyErrorMessage(err) };
@@ -195,7 +201,7 @@ export function AuthProvider({ children }) {
           website: (linkedinUrl || '').trim(),
         },
       });
-      await loadAuthenticatedUser(true);
+      await loadAuthenticatedUser({ forceRefresh: true });
       return { success: true };
     } catch (err) {
       return { error: getFriendlyErrorMessage(err) };

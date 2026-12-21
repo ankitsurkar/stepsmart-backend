@@ -50,7 +50,7 @@ export default function ProductGame() {
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     let active = true;
-    const controller = new AbortController();
+    const requests = new Set();
     const startup = setTimeout(() => setError('Game unavailable. Exit and try again.'), 15000);
     function accountChanged() {
       closeGame();
@@ -60,6 +60,11 @@ export default function ProductGame() {
       if (!event.key || event.key.endsWith('.LastAuthUser')) accountChanged();
     }
     async function gameApi(path, body, run) {
+      // Bound each attempt, including body download. The game retries a 503
+      // with its original request ID, so a lost acknowledgement is safe.
+      const controller = new AbortController();
+      requests.add(controller);
+      const deadline = setTimeout(() => controller.abort(), 6000);
       try {
         const session = await fetchAuthSession();
         if (!active) return;
@@ -75,6 +80,9 @@ export default function ProductGame() {
         return { status: response.status, result: await response.json() };
       } catch {
         return { status: 503 };
+      } finally {
+        clearTimeout(deadline);
+        requests.delete(controller);
       }
     }
 
@@ -113,7 +121,7 @@ export default function ProductGame() {
     return () => {
       active = false;
       clearTimeout(startup);
-      controller.abort();
+      for (const request of requests) request.abort();
       window.removeEventListener('storage', storage);
       window.removeEventListener('message', request);
       document.body.style.overflow = previous;
