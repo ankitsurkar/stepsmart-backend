@@ -219,8 +219,8 @@ export default function ProductGame() {
           Choose any playable day. Preview saves are separate from student progress.
         </p>
       )}
-      <p style={{ margin: '0 0 1.35rem', color: 'var(--muted-foreground, #475569)', fontSize: '0.92rem' }}>
-        Start online. Changes save on this device first — wait for sync before switching devices.
+      <p style={{ margin: '0 0 1.35rem', color: 'var(--muted-foreground, #475569)', fontSize: '0.95rem', lineHeight: 1.6, maxWidth: '680px' }}>
+        A 30-day product management simulation set in a college canteen. Complete daily missions to map how the system really works, uncover hidden bottlenecks, and design and test your own solution.
       </p>
       <button
         type="button"
