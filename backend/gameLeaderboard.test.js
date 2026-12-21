@@ -152,3 +152,17 @@ test('materialized game board survives cold reads and merges a concurrent revisi
   assert.deepEqual(updated.map(r => [r.userId, r.score, r.rank]), [['a', 100, 1], ['b', 95, 2]]);
   assert.ok(stored.rows.every(row => !('isCurrentUser' in row)));
 });
+test('a migrated roster needs only one batch and no ledgers', async () => {
+  let calls = 0;
+  const rows = await gameLeaderboard({ ...args, read: async request => {
+    calls++;
+    const { Keys, ProjectionExpression } = request[table];
+    assert.deepEqual(Keys.map(key => key.sk), ['CALENDAR', 'SCORE', 'SCORE']);
+    assert.doesNotMatch(ProjectionExpression, /ledger/);
+    return { Responses: { [table]: [calendar, ...Keys.slice(1).map((key, index) => ({
+      ...key, startDate: calendar.startDate, total: index * 90, days: index ? { "01": 90 } : {},
+    }))] } };
+  } });
+  assert.equal(calls, 1);
+  assert.deepEqual(rows.map(row => row.totalPoints), [90, 0]);
+});

@@ -2581,6 +2581,7 @@ export default function DashboardPage() {
 
   // This cache lives only for the active account. Keep enrollment and game saves live.
   const reads = React.useMemo(() => createDashboardReads(), [user?.userId]);
+  const selectionVersion = useRef(0);
   const rewardPending = useRef(false);
   const onGameReward = React.useCallback(() => {
     rewardPending.current = true;
@@ -3169,6 +3170,7 @@ export default function DashboardPage() {
   }, [searchParams]);
 
   async function loadData() {
+    const selection = selectionVersion.current;
     const hasCache = clientDashboardCache && clientDashboardCache.username === user?.username;
     if (!hasCache && !warmGame) {
       setLoading(true);
@@ -3207,6 +3209,7 @@ export default function DashboardPage() {
           return;
         }
       }
+      if (selection !== selectionVersion.current) return;
       if (!courseList.length && preferredCourseId === GAME_BATCH) {
         setCourses([]);
         setActiveCourse({ courseId: GAME_BATCH, name: 'The Product Game' });
@@ -3290,6 +3293,7 @@ export default function DashboardPage() {
         }
       }
 
+      if (selection !== selectionVersion.current) return;
       setWeeks(weeksData);
 
       const nextProgressMap = {};
@@ -3417,11 +3421,12 @@ export default function DashboardPage() {
         setError('Failed to load your courses. Please refresh.');
       }
     } finally {
-      setLoading(false);
+      if (selection === selectionVersion.current) setLoading(false);
     }
   }
 
   async function loadCourse(courseId, courseList, isActive = () => true) {
+    const selection = selectionVersion.current;
     try {
       const todayStr = toDateKey(new Date());
       const currentSelectedCourse = (courseList || courses || []).find(c => c.courseId === courseId) || activeCourse || (courseList && courseList[0]) || (courses && courses[0]);
@@ -3470,6 +3475,7 @@ export default function DashboardPage() {
           };
         }
       }
+      if (selection !== selectionVersion.current) return;
       setWeeks(weeksData);
 
       const nextProgressMap = {};
@@ -3594,11 +3600,13 @@ export default function DashboardPage() {
 
   async function handleSelectCourse(course) {
     if (!course || course.courseId === activeCourse?.courseId) return;
+    const selection = ++selectionVersion.current;
     setActiveCourse(course);
     if (typeof window !== 'undefined' && course?.courseId) {
       try { localStorage.setItem('stepsmart_selected_course_id', course.courseId); } catch (_) {}
     }
     if (course.courseId === GAME_BATCH) {
+      setLoading(false);
       setWeeks([]);
       setProgressMap({});
       setLeaderboard([]);
@@ -3614,7 +3622,7 @@ export default function DashboardPage() {
     try {
       await loadCourse(course.courseId, courses);
     } finally {
-      setLoading(false);
+      if (selection === selectionVersion.current) setLoading(false);
     }
   }
 
