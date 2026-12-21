@@ -1,9 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+import { fetchAuthSession } from 'aws-amplify/auth';
+import { useAuth } from '../context/AuthContext';
+
 export const GAME_BATCH = 'course-game-pilot';
-const GAME_URL = 'https://preview.d3dlv0xp5yp67p.amplifyapp.com/';
+const GAME_ORIGIN = 'https://preview.d3dlv0xp5yp67p.amplifyapp.com';
+const GAME_URL = GAME_ORIGIN + '/?pilot=' + (window.location.hostname === 'stepsmart.net' ? 'apex' : 'www');
+const API = 'https://hm9hgj1b5b.execute-api.eu-north-1.amazonaws.com/pilot';
 
 export default function ProductGame() {
+  const { user } = useAuth();
+  const frame = useRef(null);
+  const [exiting, setExiting] = useState(false);
+  const [error, setError] = useState('');
   const dialog = useRef(null);
   const [playing, setPlaying] = useState(false);
 
@@ -12,12 +21,81 @@ export default function ProductGame() {
     const modal = dialog.current;
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    let active = true;
+    const controller = new AbortController();
+    const startup = setTimeout(() => setError('Game unavailable. Exit and try again.'), 15000);
+    function accountChanged() {
+      setPlaying(false);
+      setError('Your session changed. Refresh StepSmart before playing again.');
+    }
+    function storage(event) {
+      if (!event.key || event.key.endsWith('.LastAuthUser')) accountChanged();
+    }
+    async function request(event) {
+      if (event.origin !== GAME_ORIGIN || event.source !== frame.current?.contentWindow ||
+          event.data?.type !== 'pilot-request' || !event.ports[0]) return;
+      clearTimeout(startup);
+      setError('');
+      const port = event.ports[0];
+      const { path, body } = event.data;
+      try {
+        const session = await fetchAuthSession();
+        if (!active) return;
+        const token = session.tokens?.idToken;
+        if (!token || token.payload.sub !== user.userId) return accountChanged();
+        const response = await fetch(API, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token.toString(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path, body }),
+          signal: controller.signal,
+          redirect: 'error',
+        });
+        const result = await response.json();
+        if (active) port.postMessage({ status: response.status, result });
+      } catch {
+        if (active) port.postMessage({ status: 503 });
+      } finally {
+        port.close();
+      }
+    }
+    window.addEventListener('storage', storage);
+    window.addEventListener('message', request);
+    frame.current.src = GAME_URL;
     modal.showModal();
     return () => {
+      active = false;
+      clearTimeout(startup);
+      controller.abort();
+      window.removeEventListener('storage', storage);
+      window.removeEventListener('message', request);
       document.body.style.overflow = previous;
       modal.close();
     };
-  }, [playing]);
+  }, [playing, user.userId]);
+
+  function exit(event) {
+    event.preventDefault();
+    if (exiting) return;
+    setExiting(true);
+    const { port1, port2 } = new MessageChannel();
+    const timer = setTimeout(() => finish('unsafe'), 8000);
+    function finish(status) {
+      clearTimeout(timer);
+      const warning = status === 'pending'
+        ? 'Changes are saved on this device only. Reopen here to sync before switching devices. Exit now?'
+        : 'Saving could not be confirmed. Recent changes may be lost. Exit anyway?';
+      if (status === 'ready' || window.confirm(warning)) {
+        setPlaying(false);
+        setError('');
+      } else {
+        port1.postMessage('resume');
+      }
+      setExiting(false);
+      port1.close();
+    }
+    port1.onmessage = e => finish(e.data);
+    frame.current.contentWindow.postMessage({ type: 'pilot-exit' }, GAME_ORIGIN, [port2]);
+  }
 
   const button = {
     background: '#ffda60', color: '#152539', fontWeight: 800, fontSize: '1rem',
@@ -27,16 +105,23 @@ export default function ProductGame() {
   return (
     <section style={{ background: '#fff', padding: '2rem', borderRadius: 16 }}>
       <h2 style={{ marginTop: 0 }}>The Canteen Challenge</h2>
-      <p>Use the same browser and device to continue your game. Progress is saved locally.</p>
-      <button type="button" style={button} onClick={() => setPlaying(true)}>Start Game</button>
+      <p>Start online. Changes save on this device first. Wait for sync before switching devices.</p>
+      <button type="button" style={button} onClick={() => { setError(''); setExiting(false); setPlaying(true); }}>Start Game</button>
+      {!playing && error && <p role="alert">{error}</p>}
       {playing && (
-        <dialog ref={dialog} aria-label="The Product Game" onCancel={() => setPlaying(false)}
+        <dialog ref={dialog} aria-label="The Product Game" onCancel={exit}
           style={{ margin: 0, padding: 0, border: 0, width: '100%', maxWidth: 'none',
             height: '100%', maxHeight: 'none', display: 'flex', flexDirection: 'column', background: '#101715' }}>
-          <header style={{ padding: 8, textAlign: 'right' }}>
-            <button type="button" style={button} onClick={() => setPlaying(false)}>Exit to course</button>
+          <header style={{ padding: 8, display: 'flex', alignItems: 'center', gap: 8, color: 'white' }}>
+            <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {user.profileName || user.email || user.username}
+            </span>
+            {error && <span role="alert">{error}</span>}
+            <button type="button" style={button} disabled={exiting} onClick={exit}>
+              {exiting ? 'Checking save…' : 'Exit to course'}
+            </button>
           </header>
-          <iframe title="The Product Game" src={GAME_URL} referrerPolicy="no-referrer"
+          <iframe title="The Product Game" ref={frame} referrerPolicy="no-referrer"
             style={{ border: 0, width: '100%', flex: 1, minHeight: 0 }} />
         </dialog>
       )}
