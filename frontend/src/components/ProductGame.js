@@ -15,6 +15,21 @@ export default function ProductGame() {
   const [error, setError] = useState('');
   const dialog = useRef(null);
   const [playing, setPlaying] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+
+  // Establish connections while the pilot course is visible. No student data
+  // or game state is requested until Start Game.
+  useEffect(() => {
+    const links = [GAME_ORIGIN, new URL(API).origin].map(origin => {
+      const link = document.createElement('link');
+      link.rel = 'preconnect';
+      link.href = origin;
+      if (origin !== GAME_ORIGIN) link.crossOrigin = 'anonymous';
+      document.head.appendChild(link);
+      return link;
+    });
+    return () => links.forEach(link => link.remove());
+  }, []);
 
   useEffect(() => {
     if (!playing) return;
@@ -31,14 +46,7 @@ export default function ProductGame() {
     function storage(event) {
       if (!event.key || event.key.endsWith('.LastAuthUser')) accountChanged();
     }
-    async function request(event) {
-      if (event.origin !== GAME_ORIGIN || event.source !== frame.current?.contentWindow ||
-          event.data?.type !== 'pilot-request' || !event.ports[0]) return;
-      clearTimeout(startup);
-      setError('');
-      const port = event.ports[0];
-      // The game echoes its original save scope. Only the server chooses the role.
-      const { path, body, run } = event.data;
+    async function gameApi(path, body, run) {
       try {
         const session = await fetchAuthSession();
         if (!active) return;
@@ -51,10 +59,31 @@ export default function ProductGame() {
           signal: controller.signal,
           redirect: 'error',
         });
-        const result = await response.json();
-        if (active) port.postMessage({ status: response.status, result });
+        return { status: response.status, result: await response.json() };
       } catch {
-        if (active) port.postMessage({ status: 503 });
+        return { status: 503 };
+      }
+    }
+
+    // Overlap the first authenticated read with the iframe download. Consume
+    // it once, within this launch only. Reconnects and retries read fresh state.
+    const started = performance.now();
+    let initial = gameApi('/state');
+    async function request(event) {
+      if (event.origin !== GAME_ORIGIN || event.source !== frame.current?.contentWindow ||
+          event.data?.type !== 'pilot-request' || !event.ports[0]) return;
+      clearTimeout(startup);
+      setConnecting(false);
+      setError('');
+      const port = event.ports[0];
+      const { path, body, run } = event.data;
+      const firstRead = path === '/state' && body === undefined && run === undefined &&
+        performance.now() - started < 15000;
+      const pending = firstRead && initial;
+      initial = null;
+      try {
+        const reply = await (pending || gameApi(path, body, run));
+        if (active && reply) port.postMessage(reply);
       } finally {
         port.close();
       }
@@ -77,6 +106,12 @@ export default function ProductGame() {
   function exit(event) {
     event.preventDefault();
     if (exiting) return;
+    // Before the first request there is no playable state or unsaved edit.
+    if (connecting) {
+      setPlaying(false);
+      setError('');
+      return;
+    }
     setExiting(true);
     const { port1, port2 } = new MessageChannel();
     const timer = setTimeout(() => finish('unsafe'), 8000);
@@ -108,7 +143,7 @@ export default function ProductGame() {
       <h2 style={{ marginTop: 0 }}>The Canteen Challenge</h2>
       {isAdmin && <p>Admin preview · Choose any playable day. Preview saves are separate from student progress.</p>}
       <p>Start online. Changes save on this device first. Wait for sync before switching devices.</p>
-      <button type="button" style={button} onClick={() => { setError(''); setExiting(false); setPlaying(true); }}>Start Game</button>
+      <button type="button" style={button} onClick={() => { setError(''); setExiting(false); setConnecting(true); setPlaying(true); }}>Start Game</button>
       {!playing && error && <p role="alert">{error}</p>}
       {playing && (
         <dialog ref={dialog} aria-label="The Product Game" onCancel={exit}
@@ -123,8 +158,13 @@ export default function ProductGame() {
               {exiting ? 'Checking save…' : 'Exit to course'}
             </button>
           </header>
+          {connecting && !error && (
+            <div role="status" style={{ flex: 1, display: 'grid', placeItems: 'center', color: '#a8d7b2' }}>
+              Opening the game and loading your progress…
+            </div>
+          )}
           <iframe title="The Product Game" ref={frame} referrerPolicy="no-referrer"
-            style={{ border: 0, width: '100%', flex: 1, minHeight: 0 }} />
+            style={{ border: 0, width: '100%', flex: connecting ? 0 : 1, minHeight: 0 }} />
         </dialog>
       )}
     </section>
