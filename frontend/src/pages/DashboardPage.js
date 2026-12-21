@@ -1,3 +1,4 @@
+import ProductGame, { GAME_BATCH } from '../components/ProductGame';
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import * as Tooltip from '@radix-ui/react-tooltip';
@@ -2472,6 +2473,8 @@ export default function DashboardPage() {
     }
     return [];
   });
+  // Never authorize the game from the dashboard's URL or synthetic fallback course.
+  const [gameMember, setGameMember] = useState(null);
   const [activeCourse, setActiveCourse] = useState(() => {
     if (clientDashboardCache && clientDashboardCache.username === user?.username) {
       return clientDashboardCache.activeCourse;
@@ -2479,6 +2482,7 @@ export default function DashboardPage() {
     return null;
   });
   
+  const gameBatch = activeCourse?.courseId === GAME_BATCH;
   const [supplementalContent, setSupplementalContent] = useState(() => {
     if (clientDashboardCache && clientDashboardCache.username === user?.username) {
       return clientDashboardCache.supplementalContent;
@@ -3113,6 +3117,7 @@ export default function DashboardPage() {
       let courseList = [];
       if (coursesResult.status === 'fulfilled') {
         courseList = coursesResult.value.data.courses || [];
+        setGameMember(courseList.some(c => c.courseId === GAME_BATCH) ? user.username : null);
       } else {
         console.error('Failed to fetch courses list, using fallback:', coursesResult.reason);
       }
@@ -5421,6 +5426,11 @@ export default function DashboardPage() {
   }
 
   function renderCoursesView() {
+    if (gameBatch) {
+      return gameMember && gameMember === user?.username
+        ? <ProductGame />
+        : <p>Game access requires confirmed batch enrollment.</p>;
+    }
     if (isAiCohort) {
       const activeAiModule = AI_MODULES.find((mod) => mod.id === aiModuleId) || AI_MODULES[0];
       const activeModuleSlides = activeAiModule.slides || MODULE_0_SLIDES;
@@ -8023,7 +8033,7 @@ export default function DashboardPage() {
   if (activeView === 'courses') {
     viewEyebrow = 'My Courses';
     viewTitle = activeCourse?.name || 'My Courses';
-    viewSubtitle = isAiCohort
+    viewSubtitle = gameBatch ? 'The Product Game' : isAiCohort
       ? 'Module 0: 14 Interactive Presentation Slides & Daily Hands-On Experiments'
       : (activeCourse?.description || 'Browse your course videos and live sessions grouped by week.');
   }

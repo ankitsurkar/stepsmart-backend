@@ -1,3 +1,4 @@
+import { GAME_BATCH } from '../components/ProductGame';
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -10079,6 +10080,13 @@ export default function AdminPage() {
             </div>
 
             <form onSubmit={handleCreateBatchSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {!coursesList.some(course => course.courseId === GAME_BATCH) && (
+                <button type="button" onClick={() => {
+                  setNewCourseId(GAME_BATCH);
+                  setNewBatchName('The Product Game');
+                  setNewBatchDesc('The Canteen Challenge');
+                }}>Use Product Game pilot settings</button>
+              )}
               {createBatchError && (
                 <div style={{ padding: '0.6rem 0.8rem', backgroundColor: '#fee2e2', color: '#991b1b', borderRadius: '6px', fontSize: '0.85rem' }}>
                   {createBatchError}
@@ -10131,7 +10139,9 @@ export default function AdminPage() {
                   }}
                 />
                 <span style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.2rem', display: 'block' }}>
-                  Must follow format course-xxx (e.g. course-003)
+                  {newCourseId.trim() === GAME_BATCH
+                    ? 'Only this batch will show Start Game instead of videos.'
+                    : 'Must follow format course-xxx (e.g. course-003)'}
                 </span>
               </div>
 
