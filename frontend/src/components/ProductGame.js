@@ -9,7 +9,7 @@ const GAME_URL = GAME_ORIGIN + '/?pilot=' + (window.location.hostname === 'steps
 const API = 'https://hm9hgj1b5b.execute-api.eu-north-1.amazonaws.com/pilot';
 
 export default function ProductGame() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const frame = useRef(null);
   const [exiting, setExiting] = useState(false);
   const [error, setError] = useState('');
@@ -37,7 +37,8 @@ export default function ProductGame() {
       clearTimeout(startup);
       setError('');
       const port = event.ports[0];
-      const { path, body } = event.data;
+      // The game echoes its original save scope. Only the server chooses the role.
+      const { path, body, run } = event.data;
       try {
         const session = await fetchAuthSession();
         if (!active) return;
@@ -46,7 +47,7 @@ export default function ProductGame() {
         const response = await fetch(API, {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + token.toString(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ path, body }),
+          body: JSON.stringify({ path, body, run }),
           signal: controller.signal,
           redirect: 'error',
         });
@@ -105,6 +106,7 @@ export default function ProductGame() {
   return (
     <section style={{ background: '#fff', padding: '2rem', borderRadius: 16 }}>
       <h2 style={{ marginTop: 0 }}>The Canteen Challenge</h2>
+      {isAdmin && <p>Admin preview · Choose any playable day. Preview saves are separate from student progress.</p>}
       <p>Start online. Changes save on this device first. Wait for sync before switching devices.</p>
       <button type="button" style={button} onClick={() => { setError(''); setExiting(false); setPlaying(true); }}>Start Game</button>
       {!playing && error && <p role="alert">{error}</p>}
@@ -114,7 +116,7 @@ export default function ProductGame() {
             height: '100%', maxHeight: 'none', display: 'flex', flexDirection: 'column', background: '#101715' }}>
           <header style={{ padding: 8, display: 'flex', alignItems: 'center', gap: 8, color: 'white' }}>
             <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {user.profileName || user.email || user.username}
+              {isAdmin && 'Admin preview · '}{user.profileName || user.email || user.username}
             </span>
             {error && <span role="alert">{error}</span>}
             <button type="button" style={button} disabled={exiting} onClick={exit}>
