@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { fetchAuthSession } from 'aws-amplify/auth';
+import { sendGameRequest } from './gameRequest';
 import { useAuth } from '../context/AuthContext';
 
 export const GAME_BATCH = 'course-game-pilot';
@@ -12,6 +12,7 @@ const API = 'https://hm9hgj1b5b.execute-api.eu-north-1.amazonaws.com/pilot';
 export default function ProductGame({ onReward }) {
   const { user, isAdmin } = useAuth();
   const frame = useRef(null);
+  const unsaved = useRef(false);
   const [exiting, setExiting] = useState(false);
   const [error, setError] = useState('');
   const dialog = useRef(null);
@@ -32,6 +33,7 @@ export default function ProductGame({ onReward }) {
   // On exit discard the active document, its identity and its save lock.
   // The replacement warms static files only while Courses is mounted.
   function closeGame() {
+    unsaved.current = false;
     setPlaying(false);
     setRetryAt(0);
     setFrameId(id => id + 1);
@@ -68,33 +70,18 @@ export default function ProductGame({ onReward }) {
       if (!event.key || event.key.endsWith('.LastAuthUser')) accountChanged();
     }
     async function gameApi(path, body, run) {
-      // Bound each attempt, including body download. The game retries a 503
-      // with its original request ID, so a lost acknowledgement is safe.
       const controller = new AbortController();
       requests.add(controller);
-      const deadline = setTimeout(() => controller.abort(), 6000);
       try {
-        const session = await fetchAuthSession();
+        const reply = await sendGameRequest(API, user.userId, { path, body, run }, controller);
         if (!active) return;
-        const token = session.tokens?.idToken;
-        if (!token || token.payload.sub !== user.userId) return accountChanged();
-        const response = await fetch(API, {
-          method: 'POST',
-          headers: { Authorization: 'Bearer ' + token.toString(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ path, body, run }),
-          signal: controller.signal,
-          redirect: 'error',
-        });
-        const result = await response.json();
-        if (response.ok && path.endsWith('/complete') && run === 'pilot' &&
+        const { status, result } = reply;
+        if (status === 200 && path.endsWith('/complete') && run === 'pilot' &&
             (result.replayed || result.state?.gameScore?.days?.[path.split('/')[2].padStart(2, '0')])) {
           onReward?.();
         }
-        return { status: response.status, result };
-      } catch {
-        return { status: 503 };
+        return reply;
       } finally {
-        clearTimeout(deadline);
         requests.delete(controller);
       }
     }
@@ -121,6 +108,10 @@ export default function ProductGame({ onReward }) {
     }
     async function request(event) {
       if (event.origin !== GAME_ORIGIN || event.source !== frame.current?.contentWindow) return;
+      if (event.data?.type === 'pilot-unsaved') {
+        unsaved.current = event.data.pending === true;
+        return;
+      }
       // A quick click can precede the frame's message listener.
       if (event.data?.type === 'pilot-ready') return startFrame();
       if (event.data?.type !== 'pilot-request' || !event.ports[0]) return;
@@ -140,6 +131,12 @@ export default function ProductGame({ onReward }) {
         port.close();
       }
     }
+    function warnOnLeave(event) {
+      if (!unsaved.current) return;
+      event.preventDefault();
+      event.returnValue = '';
+    }
+    window.addEventListener('beforeunload', warnOnLeave);
     window.addEventListener('storage', storage);
     window.addEventListener('message', request);
     if (!retryAt) startFrame();
@@ -148,6 +145,7 @@ export default function ProductGame({ onReward }) {
       active = false;
       clearTimeout(startup);
       for (const request of requests) request.abort();
+      window.removeEventListener('beforeunload', warnOnLeave);
       window.removeEventListener('storage', storage);
       window.removeEventListener('message', request);
       document.body.style.overflow = previous;
@@ -171,7 +169,14 @@ export default function ProductGame({ onReward }) {
       const warning = status === 'pending'
         ? 'Changes are saved on this device only. Reopen here to sync before switching devices. Exit now?'
         : 'Saving could not be confirmed. Recent changes may be lost. Exit anyway?';
-      if (status === 'ready' || window.confirm(warning)) {
+      if (status === 'exported') {
+        if (window.confirm('Your draft has not synced. Have you verified the download and want to leave with only that backup?')) {
+          closeGame();
+        } else port1.postMessage('resume');
+      } else if (status === 'unsaved' || (status !== 'ready' && unsaved.current)) {
+        port1.postMessage('resume');
+        window.alert('Your changes are still in this tab. Reconnect and wait for Saved, or download your draft before leaving.');
+      } else if (status === 'ready' || window.confirm(warning)) {
         closeGame();
       } else {
         port1.postMessage('resume');

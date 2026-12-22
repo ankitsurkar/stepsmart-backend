@@ -35,7 +35,7 @@ test.each(['preload', 'automatic retry', 'manual retry'])('keep the game open af
     }
     const ready = frame();
     const request = origin => window.dispatchEvent(new MessageEvent('message', {
-      source: ready.contentWindow, origin, ports: [{}],
+      source: ready.contentWindow, origin, ports: [{ postMessage: jest.fn(), close: jest.fn() }],
       data: { type: 'pilot-request', path: '/state' },
     }));
     act(() => { request('https://example.com'); });
@@ -44,9 +44,63 @@ test.each(['preload', 'automatic retry', 'manual retry'])('keep the game open af
     act(() => jest.advanceTimersByTime(60000));
     expect(frame()).toBe(ready);
     expect(host.textContent).not.toMatch(/Opening the game|Reopening|Retry connection/);
+    const setPending = pending => window.dispatchEvent(new MessageEvent('message', {
+      source: ready.contentWindow, origin: new URL(ready.src).origin, data: { type: 'pilot-unsaved', pending },
+    }));
+    setPending(true);
+    expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(false);
+    setPending(false);
+    expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(true);
   } finally {
     act(() => root.unmount());
     host.remove();
     jest.useRealTimers();
   }
+});
+
+describe('game request budgets and errors', () => {
+  const { sendGameRequest } = require('./gameRequest');
+  const auth = require('aws-amplify/auth');
+  const oldFetch = global.fetch;
+  const session = { tokens: { idToken: { payload: { sub: 'student' } } } };
+  const send = () => sendGameRequest('/pilot', 'student', { path: '/state' }, new AbortController());
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.spyOn(auth, 'fetchAuthSession').mockResolvedValue(session);
+    global.fetch = jest.fn();
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+    global.fetch = oldFetch;
+  });
+
+  test('slow session refresh still allows 15 seconds for the entire response', async () => {
+    auth.fetchAuthSession.mockImplementation(() => new Promise(resolve => setTimeout(() => resolve(session), 9000)));
+    global.fetch.mockImplementation(async (_, { signal }) => ({
+      ok: true, status: 200,
+      json: () => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('abort')))),
+    }));
+    const reply = send();
+    await act(async () => { jest.advanceTimersByTime(9000); });
+    jest.advanceTimersByTime(14999);
+    expect(global.fetch.mock.calls[0][1].signal.aborted).toBe(false);
+    jest.advanceTimersByTime(1);
+    expect(await reply).toMatchObject({ status: 504, result: { code: 'TimeoutError' } });
+  });
+
+  test('keep API failures distinguishable from network errors', async () => {
+    global.fetch.mockResolvedValueOnce({ status: 403, json: async () => ({ message: 'Denied' }) })
+      .mockResolvedValueOnce({ status: 401, json: async () => { throw new SyntaxError(); } })
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    expect(await send()).toMatchObject({ status: 403, result: { error: 'Denied' } });
+    expect(await send()).toMatchObject({ status: 401, result: { code: 'HTTP_401' } });
+    expect(await send()).toMatchObject({ status: 503, result: { code: 'TypeError', error: 'Failed to fetch' } });
+  });
+
+  test('never send a save with another student’s token', async () => {
+    auth.fetchAuthSession.mockResolvedValue({ tokens: { idToken: { payload: { sub: 'other' } } } });
+    expect(await send()).toMatchObject({ status: 401 });
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
 });
