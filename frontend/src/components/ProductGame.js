@@ -4,7 +4,7 @@ import { sendGameRequest } from './gameRequest';
 import { useAuth } from '../context/AuthContext';
 
 export const GAME_BATCH = 'course-game-pilot';
-const GAME_ORIGIN = 'https://preview.d3dlv0xp5yp67p.amplifyapp.com';
+const GAME_ORIGIN = 'https://game.stepsmart.net';
 const PILOT = window.location.hostname === 'stepsmart.net' ? 'apex' : 'www';
 const GAME_URL = GAME_ORIGIN + '/?preload=1&pilot=' + PILOT;
 const API = 'https://hm9hgj1b5b.execute-api.eu-north-1.amazonaws.com/pilot';
