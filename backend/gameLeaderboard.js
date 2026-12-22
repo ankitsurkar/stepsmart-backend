@@ -14,7 +14,7 @@ function dailyPoints(ledger, start) {
     const elapsed = Math.floor((Date.parse(at) - start) / DAY);
     if (!day || !Number.isFinite(elapsed) || elapsed < Number(day) - 1) continue;
     const late = elapsed - (Number(day) - 1);
-    const points = late === 0 ? 100 : late === 1 ? 90 : late <= 3 ? 80 : 70;
+    const points = late === 0 ? 100 : late === 1 ? 90 : late <= 2 ? 80 : 70;
     days.set(day, Math.max(days.get(day) || 0, points));
   }
   return Object.fromEntries(days);

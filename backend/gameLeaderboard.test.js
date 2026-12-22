@@ -7,7 +7,7 @@ const calendar = { pk: 'BATCH#' + GAME_BATCH, sk: 'CALENDAR', startDate: '2026-1
 const award = (missionId, at) => ({ missionId, at, xp: 999 });
 for (const [date, expected] of [
   ['21T18:29:59.999Z', 100], ['21T18:30:00Z', 90], ['22T18:30:00Z', 80],
-  ['23T18:30:00Z', 80], ['24T18:30:00Z', 70],
+  ['23T18:29:59.999Z', 80], ['23T18:30:00Z', 70], ['24T18:30:00Z', 70],
 ]) {
   test('Day 1 at ' + date + ' scores ' + expected, () => {
     assert.equal(gamePoints([award('m01', '2026-12-' + date)], start), expected);
