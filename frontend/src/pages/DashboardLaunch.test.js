@@ -15,6 +15,43 @@ jest.mock('../components/ProductGame', () => ({
 jest.mock('../components/AssignmentUpload', () => () => null);
 jest.mock('../components/PeerSessionsTab', () => () => null);
 
+test('unknown course avoids speculative lesson and progress requests for the default course', async () => {
+  const { clearStandings } = require('../utils/standingsCache');
+  clearEnrollment();
+  clearStandings();
+  localStorage.removeItem('stepsmart_selected_course_id');
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  let enroll;
+  getMyCourses.mockImplementation(() => new Promise(resolve => { enroll = resolve; }));
+  getCourseWeeks.mockClear().mockResolvedValue({ data: { weeks: [] } });
+  getProgress.mockClear().mockImplementation(async (id, params) => ({
+    data: params.standingsOnly ? { leaderboard: [
+      { userId: 'abc', displayName: 'New student', rank: 1, gamePoints: 0 },
+    ] } : {},
+  }));
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={['/dashboard?view=dashboard']}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <DashboardPage />
+      </MemoryRouter>
+    ));
+    expect(getCourseWeeks).not.toHaveBeenCalled();
+    expect(getProgress).not.toHaveBeenCalled();
+    await act(async () => enroll({ data: { courses: [{ courseId: 'course-game-pilot' }] } }));
+    expect(getProgress.mock.calls[0][1].standingsOnly).toBe(true);
+    expect(container.textContent).toContain('New student');
+  } finally {
+    act(() => root.unmount());
+    localStorage.removeItem('stepsmart_selected_course_id');
+    clearStandings();
+    clearEnrollment();
+    delete global.IS_REACT_ACT_ENVIRONMENT;
+  }
+});
+
 test('warm refresh mounts the game before enrollment resolves and removes it on denial', async () => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   const container = document.createElement('div');
@@ -47,3 +84,86 @@ jest.mock('date-fns-tz', () => ({
   toZonedTime: value => new Date(value),
   formatInTimeZone: (value, zone, pattern) => require('date-fns').format(value, pattern),
 }));
+
+test.each(['offline', 'success', 'denied'])('cached rankings appear before enrollment resolves and handle %s', async outcome => {
+  const { saveStandings, clearStandings, readStandings } = require('../utils/standingsCache');
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  const courses = [{ courseId: 'course-game-pilot' }];
+  const row = { rank: 1, userId: 'a', displayName: 'Cached student', gamePoints: 70 };
+  rememberEnrollment('session1', courses);
+  saveStandings('session1', [row]);
+  expect(readStandings('another-session')).toBeUndefined();
+  let enroll, reject, update;
+  getMyCourses.mockImplementation(() => new Promise(resolve => { enroll = resolve; }));
+  getCourseWeeks.mockResolvedValue({ data: { weeks: [] } });
+  getProgress.mockImplementation((id, params) => params.standingsOnly
+    ? new Promise((resolve, fail) => { update = resolve; reject = fail; }) : Promise.resolve({ data: {} }));
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={['/dashboard?view=dashboard&course=course-game-pilot']}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <DashboardPage />
+      </MemoryRouter>
+    ));
+    expect(container.textContent).toContain('Cached student');
+    await act(async () => enroll({ data: { courses } }));
+    expect(container.textContent).toContain('Cached student');
+    if (outcome === 'offline') {
+      await act(async () => reject(new Error('offline')));
+      expect(container.textContent).toContain('Cached student');
+    } else if (outcome === 'denied') {
+      await act(async () => reject({ response: { status: 403 } }));
+      expect(container.textContent).not.toContain('Cached student');
+      expect(readStandings('session1')).toBeUndefined();
+    } else {
+      const fresh = { ...row, displayName: 'Updated student', gamePoints: 100 };
+      await act(async () => update({ data: { leaderboard: [fresh] } }));
+      expect(container.textContent).toContain('Updated student');
+      expect(readStandings('session1').rows[0].gamePoints).toBe(100);
+    }
+  } finally {
+    act(() => root.unmount());
+    clearStandings();
+    clearEnrollment();
+    delete global.IS_REACT_ACT_ENVIRONMENT;
+  }
+});
+
+test('first visit overlaps standings with enrollment and reuses the response after confirmation', async () => {
+  const { clearStandings, readStandings } = require('../utils/standingsCache');
+  clearEnrollment();
+  clearStandings();
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  let enroll;
+  getMyCourses.mockImplementation(() => new Promise(resolve => { enroll = resolve; }));
+  getCourseWeeks.mockResolvedValue({ data: { weeks: [] } });
+  const row = { userId: 'abc', displayName: 'First student', rank: 1, gamePoints: 100 };
+  getProgress.mockClear().mockImplementation(async (id, params) => ({
+    data: params.standingsOnly ? { leaderboard: [row] } : {},
+  }));
+  const boardReads = () => getProgress.mock.calls.filter(([, params]) => params.standingsOnly);
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={['/dashboard?view=dashboard&course=course-game-pilot']}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <DashboardPage />
+      </MemoryRouter>
+    ));
+    expect(boardReads()).toHaveLength(1);
+    expect(boardReads()[0][1].compactStandings).toBe(true);
+    expect(container.textContent).not.toContain('First student');
+    expect(readStandings('session1')).toBeUndefined();
+    await act(async () => enroll({ data: { courses: [{ courseId: 'course-game-pilot' }] } }));
+    expect(container.textContent).toContain('First student');
+    expect(boardReads()).toHaveLength(1);
+  } finally {
+    act(() => root.unmount());
+    clearStandings();
+    clearEnrollment();
+    delete global.IS_REACT_ACT_ENVIRONMENT;
+  }
+});

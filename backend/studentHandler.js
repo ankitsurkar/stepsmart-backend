@@ -1,5 +1,5 @@
 const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
-const { GAME_BATCH, gameLeaderboard, createStandingsCache } = require('./gameLeaderboard');
+const { GAME_BATCH, gameLeaderboard, createStandingsCache, dashboardStandings, buildColdStandings } = require('./gameLeaderboard');
 const { DynamoDBDocumentClient, BatchGetCommand, QueryCommand, GetCommand, UpdateCommand, ScanCommand, PutCommand, DeleteCommand } = require('@aws-sdk/lib-dynamodb');
 const { CognitoIdentityProviderClient, ListUsersCommand } = require('@aws-sdk/client-cognito-identity-provider');
 const { SSMClient, GetParameterCommand } = require('@aws-sdk/client-ssm');
@@ -564,10 +564,12 @@ function getOrCreateEntry(entries, userId, profiles, currentUserId, item) {
 }
 
 const cachedStandings = createStandingsCache();
-async function getGameStandings(userId, event, rebuild = false) {
+function standingsOperations(event, rebuild = false) {
   const Key = { pk: `COURSE#${GAME_BATCH}`, sk: 'GAME_BOARD_V2' };
-  return cachedStandings(userId, {
+  return {
     rebuild,
+    compact: event.queryStringParameters?.compactStandings === 'true',
+    preferCached: event.queryStringParameters?.preferCached === 'true',
     read: async () => (await ddb.send(new GetCommand({ TableName: COURSES_TABLE, Key, ConsistentRead: true }))).Item,
     force: event.queryStringParameters?.refreshGame === 'true',
     build: roster => buildGameStandings(event, roster),
@@ -581,7 +583,11 @@ async function getGameStandings(userId, event, rebuild = false) {
         ...(previous?.revision != null ? { ':old': previous.revision } : {}),
       },
     })),
-  });
+  };
+}
+
+function getGameStandings(userId, event, rebuild = false) {
+  return cachedStandings(userId, standingsOperations(event, rebuild));
 }
 
 // Separate non-HTTP entry point for a scheduled refresh or roster change.
@@ -613,17 +619,13 @@ async function gameEnrollmentIds() {
 
 async function buildGameStandings(event, students) {
   const issuer = event.requestContext.authorizer.claims.iss;
-  if (!students) {
-    const [profiles, ids] = await Promise.all([
-      listUsersBySub(deriveUserPoolId(event)), gameEnrollmentIds(),
-    ]);
-    students = Array.from(ids, userId => ({
-      userId, displayName: makeDisplayName(profiles.get(userId), userId),
-    }));
-  }
-  return gameLeaderboard({
-    issuer, students,
-    read: RequestItems => ddb.send(new BatchGetCommand({ RequestItems })),
+  const read = RequestItems => ddb.send(new BatchGetCommand({ RequestItems }));
+  if (students) return gameLeaderboard({ issuer, students, read });
+  return buildColdStandings({
+    issuer, read,
+    loadIds: gameEnrollmentIds,
+    loadProfiles: () => listUsersBySub(deriveUserPoolId(event)),
+    nameFor: makeDisplayName,
   });
 }
 
@@ -917,7 +919,7 @@ async function getProgressForCourse(courseId, userId, event) {
 
   const includeLeaderboard = event.queryStringParameters?.includeLeaderboard === 'true';
   if (courseId === GAME_BATCH && includeLeaderboard && event.queryStringParameters?.standingsOnly === 'true') {
-    return res(200, { leaderboard: await getGameStandings(userId, event) });
+    return res(200, await dashboardStandings(userId, standingsOperations(event), cachedStandings));
   }
   
   const [result, gymProgressResult, gymQuestionsResult] = await Promise.all([

@@ -1,3 +1,5 @@
+import GameStandings from '../components/GameStandings';
+import { clearStandings, readStandings, saveStandings, validStandings } from '../utils/standingsCache';
 import { hasRecentEnrollment, rememberEnrollment, clearEnrollment } from '../utils/enrollmentCache';
 import { createDashboardReads } from '../utils/dashboardReads';
 import { fetchDashboardCourses } from '../utils/courseAccess';
@@ -2164,7 +2166,6 @@ function calculateGymStreak(username) {
   return streak;
 }
 
-const GameStandings = React.lazy(() => import('../components/GameStandings'));
 
 function DashboardLeaderboard({ gameBatch, me, rows, displayName, isCompact, isAiCohort, aiLang }) {
   if (gameBatch) {
@@ -2172,9 +2173,7 @@ function DashboardLeaderboard({ gameBatch, me, rows, displayName, isCompact, isA
       <section style={{ ...s.dashboardRight, width: isCompact ? '100%' : '320px', minWidth: 0, flexShrink: 0 }}>
         <div style={s.railHeaderTitle}>Game standings</div>
         <p style={s.railHeaderSub}>Each completed day earns 70 points plus up to 30 for finishing on time (IST).</p>
-        <React.Suspense fallback={<p role="status">Loading scores…</p>}>
-          <GameStandings rows={rows} />
-        </React.Suspense>
+        <GameStandings rows={rows} />
       </section>
     );
   }
@@ -2580,7 +2579,7 @@ export default function DashboardPage() {
   const [activeView, setActiveView] = useState(() => getInitialDashboardView(searchParams));
 
   // This cache lives only for the active account. Keep enrollment and game saves live.
-  const reads = React.useMemo(() => createDashboardReads(), [user?.userId]);
+  const reads = React.useMemo(() => createDashboardReads(), [user?.userId, user?.enrollmentKey]);
   const selectionVersion = useRef(0);
   const rewardPending = useRef(false);
   const onGameReward = React.useCallback(() => {
@@ -2595,27 +2594,53 @@ export default function DashboardPage() {
     return () => { active = false; };
   }, [needsGameDetails, reads]);
 
-  const [gameBoard, setGameBoard] = useState();
+  const fetchBoard = React.useCallback((cached, force) => {
+    const key = force ? 'standings:reward' : cached ? 'standings:preview' : 'standings';
+    return reads.read(key, async () => {
+      const response = await getProgress(GAME_BATCH, {
+        includeLeaderboard: true, standingsOnly: true, refreshGame: force,
+        preferCached: cached, compactStandings: true,
+      });
+      if (!validStandings(response.data?.leaderboard)) throw new Error('Invalid game standings');
+      return response;
+    }, force ? 0 : 10000);
+  }, [reads]);
+
+  const boardOwner = user?.enrollmentKey || user?.userId;
+  const [gameBoard, setGameBoard] = useState(() => readStandings(user?.enrollmentKey));
   const [boardAttempt, retryBoard] = React.useReducer(count => count + 1, 0);
   useEffect(() => {
     if (!needsGameDetails || activeView !== 'dashboard') return;
     let active = true;
-    reads.read('standings', async () => {
-      const response = await getProgress(GAME_BATCH, {
-        includeLeaderboard: true, standingsOnly: true, refreshGame: rewardPending.current,
-      });
-      const rows = response.data?.leaderboard;
-      if (!Array.isArray(rows) || rows.some(row => !Number.isFinite(row?.gamePoints))) {
-        throw new Error('Invalid game standings');
+    const owner = user?.enrollmentKey;
+    async function refreshBoard() {
+      const force = rewardPending.current;
+      const preferCached = !force && !readStandings(owner);
+      function show(data) {
+        setGameBoard({ owner: boardOwner, rows: data.leaderboard });
+        saveStandings(owner, data.leaderboard, data.boardUpdatedAt);
       }
-      return response;
-    }, 10000).then(({ data }) => {
+      const { data } = await fetchBoard(preferCached, force);
       if (!active) return;
+      show(data);
+      if (data.refreshNeeded) {
+        const fresh = await fetchBoard(false, false);
+        if (!active) return;
+        show(fresh.data);
+      }
       rewardPending.current = false;
-      setGameBoard({ owner: user.userId, rows: data.leaderboard });
-    }).catch(() => { if (active) setGameBoard(null); });
+    }
+    refreshBoard().catch(error => {
+      if (!active) return;
+      if ([401, 403].includes(error.response?.status)) {
+        clearStandings();
+        setGameBoard(null);
+      } else {
+        setGameBoard(previous => previous?.owner === boardOwner ? previous : null);
+      }
+    });
     return () => { active = false; };
-  }, [needsGameDetails, activeView, reads, user?.userId, boardAttempt]);
+  }, [needsGameDetails, activeView, fetchBoard, boardOwner, user?.enrollmentKey, boardAttempt]);
 
   function readUpdatedProgress(courseId) {
     return reads.read('updated:' + courseId, () =>
@@ -3189,10 +3214,20 @@ export default function DashboardPage() {
       const todayStr = toDateKey(new Date());
       const savedCourseId = typeof window !== 'undefined' ? localStorage.getItem('stepsmart_selected_course_id') : null;
       const urlCourseParam = searchParams.get('course') || searchParams.get('cohort');
-      const preferredCourseId = urlCourseParam || savedCourseId || activeCourse?.courseId || clientDashboardCache?.activeCourse?.courseId || 'course-001';
+      const knownCourseId = urlCourseParam || savedCourseId || activeCourse?.courseId || clientDashboardCache?.activeCourse?.courseId;
+      const preferredCourseId = knownCourseId || 'course-001';
+
+      // The standings endpoint independently enforces enrollment. Overlap the
+      // first read with course discovery, but publish only after confirmation.
+      function preloadStandings() {
+        if (activeView === 'dashboard' && !rewardPending.current && !readStandings(user?.enrollmentKey)) {
+          fetchBoard(true, false).catch(() => {}); // the effect owns errors and retries
+        }
+      }
+      if (knownCourseId === GAME_BATCH) preloadStandings();
 
       // Verify independently so slow lesson or leaderboard requests cannot block launch.
-      const details = preferredCourseId === GAME_BATCH
+      const details = !knownCourseId || preferredCourseId === GAME_BATCH
         ? null : Promise.allSettled(dashboardDetails(preferredCourseId, todayStr));
       async function courseDetails(id) {
         const [weeks, progress] = details && id === preferredCourseId
@@ -3207,9 +3242,17 @@ export default function DashboardPage() {
           reads.read('enrollment', () => getMyCourses(options), 0, false));
         rememberEnrollment(user.enrollmentKey, courseList);
         const game = courseList.find(c => c.courseId === GAME_BATCH);
+        if (!game) {
+          clearStandings();
+          setGameBoard(null);
+        }
         setEnrollment({ userId: user.userId, status: game ? 'confirmed' : 'denied' });
 
-      } catch {
+      } catch (error) {
+        if ([401, 403].includes(error.response?.status)) {
+          clearStandings();
+          setGameBoard(null);
+        }
         clearEnrollment();
         setEnrollment({ userId: user.userId, status: 'unavailable' });
         if (preferredCourseId === GAME_BATCH) {
@@ -3242,7 +3285,10 @@ export default function DashboardPage() {
 
         // The Courses tab needs only verified membership. Other tabs request
         // their data through needsGameDetails, including on a direct visit.
-        if (actualCourse.courseId === GAME_BATCH) return;
+        if (actualCourse.courseId === GAME_BATCH) {
+          if (knownCourseId !== GAME_BATCH) preloadStandings();
+          return;
+        }
         const [weeksRes, progressRes] = await courseDetails(actualCourse.courseId);
         weeksData = weeksRes.data?.weeks || [];
         suppData = weeksRes.data?.supplementalContent || null;
@@ -3728,7 +3774,9 @@ export default function DashboardPage() {
 
   const displayName = getDisplayName(user);
   // Ignore cached activity scores and responses from a previously selected course.
-  const visibleBoard = gameBatch ? (gameBoard?.owner === user.userId ? gameBoard.rows : []) : leaderboard;
+  const showBoard = gameBoard?.owner === boardOwner &&
+    (gameAccess === 'confirmed' || gameAccess === 'cached');
+  const visibleBoard = gameBatch ? (showBoard ? gameBoard.rows : []) : leaderboard;
   let rawLeaderboard = (visibleBoard || [])
     .filter(entry => gameBatch === Number.isFinite(entry.gamePoints))
     .map(entry => gameBatch ? { ...entry, totalPoints: entry.gamePoints } : { ...entry });
@@ -5529,7 +5577,7 @@ export default function DashboardPage() {
                       setGameBoard(undefined);
                       retryBoard();
                     }}>Try again</button></>
-                  ) : gameBoard?.owner === user.userId
+                  ) : showBoard
                     ? 'No players to show yet. Enrolled players start with 0 points.'
                     : 'Loading scores…'}
                 </div>

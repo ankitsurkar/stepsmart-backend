@@ -1,3 +1,4 @@
+import { clearStandings } from '../utils/standingsCache';
 import { clearEnrollment } from '../utils/enrollmentCache';
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Amplify } from 'aws-amplify';
@@ -84,7 +85,7 @@ export function AuthProvider({ children }) {
     // Restored sessions already contain the profile used by the dashboard.
     const attributes = !forceRefresh && claims?.sub === currentUser.userId && claims?.email
       ? claims : await fetchUserAttributes();
-    if (freshLogin) clearEnrollment();
+    if (freshLogin) { clearEnrollment(); clearStandings(); }
     const groups = session.tokens?.idToken?.payload?.['cognito:groups'] || [];
     const nextUser = {
       ...currentUser,
@@ -210,6 +211,7 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
+    clearStandings();
     clearEnrollment();
     await signOut();
     setUser(null);

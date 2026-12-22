@@ -24,7 +24,7 @@ function gamePoints(ledger, start) {
   return Object.values(dailyPoints(ledger, start)).reduce((sum, value) => sum + value, 0);
 }
 
-async function gameLeaderboard({ issuer, students, currentUserId, read }) {
+async function scoreRows({ issuer, students, currentUserId, read }) {
   if (!issuer) throw Error('Missing Cognito issuer');
   const roster = new Map();
   for (const student of students) {
@@ -66,7 +66,7 @@ async function gameLeaderboard({ issuer, students, currentUserId, read }) {
     }
   }
   await batch(legacy, 'pk, sk, #state.#ledger, #state.gameScore', { '#state': 'state', '#ledger': 'ledger' });
-  return rankRows(Array.from(roster, ([pk, { userId, displayName }]) => {
+  return Array.from(roster, ([pk, { userId, displayName }]) => {
     const row = records.get(pk);
     const summary = row?.state?.gameScore;
     const days = row?.days ?? dailyPoints(row?.state?.ledger, start);
@@ -74,7 +74,24 @@ async function gameLeaderboard({ issuer, students, currentUserId, read }) {
       summary.total >= 0 ? summary.total : null;
     const score = row?.total ?? legacyTotal ?? Object.values(days).reduce((sum, points) => sum + points, 0);
     return { userId, displayName, days, score, totalPoints: score, isCurrentUser: userId === currentUserId, gamePoints: score };
-  }));
+  });
+}
+
+async function gameLeaderboard(options) {
+  return rankRows(await scoreRows(options));
+}
+
+// Only enrollment IDs are needed to fetch scores. Resolve display names in
+// parallel, then use them for deterministic tie-breaking before publishing.
+async function buildColdStandings({ issuer, loadIds, loadProfiles, nameFor, read }) {
+  const [profiles, rows] = await Promise.all([
+    loadProfiles(),
+    loadIds().then(ids => scoreRows({
+      issuer, read, students: Array.from(ids, userId => ({ userId })),
+    })),
+  ]);
+  for (const row of rows) row.displayName = nameFor(profiles.get(row.userId), row.userId);
+  return rankRows(rows);
 }
 
 function compareRows(a, b) {
@@ -105,6 +122,42 @@ function replaceScore(rows, index, { isCurrentUser, ...student }) {
 // Only the game cohort uses this snapshot. Personalize a copy after the caller
 // has passed the normal enrollment check. Never cache a rejected rebuild.
 const BOARD_TTL = 30_000;
+// Only callers without a local display copy need this fast path. The client
+// requests a normal refresh separately so the first response never waits on
+// a roster scan when a recent persisted board is available.
+async function dashboardStandings(userId, ops, getStandings) {
+  const result = await loadDashboardStandings(userId, ops, getStandings);
+  if (!ops.compact) return result;
+  return {
+    ...result,
+    leaderboard: result.leaderboard.map(({ userId, displayName, rank, gamePoints, isCurrentUser }) =>
+      ({ userId, displayName, rank, gamePoints, isCurrentUser })),
+  };
+}
+
+async function loadDashboardStandings(userId, ops, getStandings) {
+  if (ops.preferCached && !ops.force) {
+    const saved = await ops.read();
+    const age = Date.now() - saved?.updatedAt;
+    if (Array.isArray(saved?.rows) && age >= 0 && age < 300000) {
+      return {
+        leaderboard: saved.rows.map(row => ({ ...row, isCurrentUser: row.userId === userId })),
+        boardUpdatedAt: saved.updatedAt,
+        refreshNeeded: age >= BOARD_TTL,
+      };
+    }
+    // Reuse the first read on a miss. Conflict retries must read again.
+    const read = ops.read;
+    let first = true;
+    ops = { ...ops, read: async () => {
+      if (!first) return read();
+      first = false;
+      return saved;
+    } };
+  }
+  return { leaderboard: await getStandings(userId, ops) };
+}
+
 function createStandingsCache() {
   let snapshot;
   const pending = new Map();
@@ -162,4 +215,4 @@ function createStandingsCache() {
   };
 }
 
-module.exports = { GAME_BATCH, gamePoints, gameLeaderboard, createStandingsCache };
+module.exports = { GAME_BATCH, gamePoints, gameLeaderboard, createStandingsCache, dashboardStandings, buildColdStandings };
