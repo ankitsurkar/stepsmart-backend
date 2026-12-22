@@ -167,3 +167,30 @@ test('first visit overlaps standings with enrollment and reuses the response aft
     delete global.IS_REACT_ACT_ENVIRONMENT;
   }
 });
+
+test.each([
+  ['course-001', 'interview', 'Filter Interview Questions'],
+  ['course-ai-001', 'courses', 'Module 0'],
+  ['course-ai-001', 'prompts', 'व्यस्त सप्ताह का रियलिस्टिक शेड्यूल प्लानर'],
+])('direct refresh of %s loads %s materials on demand', async (courseId, view, expected) => {
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  getMyCourses.mockResolvedValue({ data: { courses: [{ courseId, name: courseId }] } });
+  getCourseWeeks.mockResolvedValue({ data: { weeks: [] } });
+  getProgress.mockResolvedValue({ data: {} });
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={[`/dashboard?view=${view}&course=${courseId}`]}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <DashboardPage />
+      </MemoryRouter>
+    ));
+    expect(container.textContent).toContain(expected);
+  } finally {
+    act(() => root.unmount());
+    clearEnrollment();
+    localStorage.clear();
+    delete global.IS_REACT_ACT_ENVIRONMENT;
+  }
+});

@@ -9,8 +9,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { useAuth } from '../context/AuthContext';
 import { getMyCourses, getCourseWeeks, getProgress, submitGymAnswer, adminSaveGymQuestion, adminGetStudents, adminGetAllProgress } from '../utils/api';
-import AssignmentUpload from '../components/AssignmentUpload';
-import PeerSessionsTab from '../components/PeerSessionsTab';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Home, Book, Briefcase, Clock, ClipboardList, Calendar, Folder, Users, Settings, Bell, Trophy, HelpCircle, Bookmark, CheckCircle2, Copy, Filter, Flame, Zap, Play, ChevronLeft, ChevronRight, Check, ExternalLink } from 'lucide-react';
 import { addDays, subDays, startOfMonth as startOfMonthFn, endOfMonth, eachDayOfInterval, startOfWeek, endOfWeek, getDaysInMonth, getDate, isSameMonth, isSameDay, getDay, addMonths } from 'date-fns';
@@ -18,19 +16,26 @@ import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
 import { toast } from 'sonner';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
-import { INTERVIEW_CATEGORIES, INTERVIEW_COMPANIES, ALL_INTERVIEW_QUESTIONS } from '../utils/interviewQuestions';
 import { BATCH_2_PRODUCT_DESIGN_CASE_STUDY } from '../utils/batch2GymQuestions';
 import {
-  AI_MODULES,
-  MODULE_0_SLIDES,
   TODAY_GYM_DAY,
   INITIAL_GYM_CHALLENGES,
   WEEKLY_REMINDERS,
-  getSlideBullets,
   getCurrentWeekGymDaysIST,
-  getTodayIstDateString,
-  AI_PROMPT_LIBRARY
-} from '../utils/aiCohortData';
+} from '../utils/aiGymData';
+
+const AssignmentUpload = React.lazy(() => import('../components/AssignmentUpload'));
+const PeerSessionsTab = React.lazy(() => import('../components/PeerSessionsTab'));
+
+// Keep large reference datasets out of the dashboard and game launch bundle.
+function lazyData(load) {
+  return React.lazy(async () => {
+    const data = await load();
+    return { default: ({ children }) => children(data) };
+  });
+}
+const AiMaterials = lazyData(() => import('../utils/aiCohortData'));
+const InterviewQuestions = lazyData(() => import('../utils/interviewQuestions'));
 
 const TIMEZONE_IST = 'Asia/Kolkata';
 
@@ -5610,7 +5615,7 @@ export default function DashboardPage() {
     );
   }
 
-  function renderCoursesView() {
+  function renderCoursesView(materials) {
     if (gameBatch) {
       if (gameAccess === 'confirmed' || gameAccess === 'cached') {
         return <ProductGame key={user.userId} onReward={onGameReward} />;
@@ -5627,6 +5632,7 @@ export default function DashboardPage() {
       return <p>Game access requires confirmed batch enrollment.</p>;
     }
     if (isAiCohort) {
+      const { AI_MODULES, MODULE_0_SLIDES, getSlideBullets } = materials;
       const activeAiModule = AI_MODULES.find((mod) => mod.id === aiModuleId) || AI_MODULES[0];
       const activeModuleSlides = activeAiModule.slides || MODULE_0_SLIDES;
       const currentSlide = activeModuleSlides[aiSlideIndex] || activeModuleSlides[0];
@@ -6922,7 +6928,7 @@ export default function DashboardPage() {
     );
   }
 
-  function renderInterviewView() {
+  function renderInterviewView({ INTERVIEW_CATEGORIES, INTERVIEW_COMPANIES, ALL_INTERVIEW_QUESTIONS }) {
     const filteredQuestions = ALL_INTERVIEW_QUESTIONS.filter((q) => {
       const matchCategory =
         interviewCategory === 'All Categories' || q.category === interviewCategory;
@@ -7678,7 +7684,7 @@ export default function DashboardPage() {
     );
   }
 
-  function renderPromptLibraryView() {
+  function renderPromptLibraryView({ AI_PROMPT_LIBRARY }) {
     const categories = ['All', 'Personal Assistant', 'Concept Teacher', 'Email & Writing', 'Analysis & Strategy', 'Multimodal'];
     const filtered = activeCoursesTab === 'All' || !activeCoursesTab || !categories.includes(activeCoursesTab)
       ? AI_PROMPT_LIBRARY
@@ -8885,17 +8891,21 @@ export default function DashboardPage() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.15 }}
             >
-              {activeView === 'dashboard' && renderDashboardView()}
-              {activeView === 'courses' && renderCoursesView()}
-              {activeView === 'gym' && renderAiGymView()}
-              {activeView === 'prompts' && renderPromptLibraryView()}
-              {activeView === 'jobs' && renderJobsView()}
-              {activeView === 'cohort' && renderCohortView()}
-              {activeView === 'scheduling' && renderSchedulingView()}
-              {activeView === 'assignments' && renderAssignmentsView()}
-              {activeView === 'resources' && renderResourcesView()}
-              {activeView === 'interview' && renderInterviewView()}
-              {activeView === 'settings' && renderSettingsView()}
+              <React.Suspense fallback={<p role="status">Loading…</p>}>
+                {activeView === 'dashboard' && renderDashboardView()}
+                {activeView === 'courses' && (isAiCohort && !gameBatch
+                  ? <AiMaterials>{renderCoursesView}</AiMaterials>
+                  : renderCoursesView())}
+                {activeView === 'gym' && renderAiGymView()}
+                {activeView === 'prompts' && <AiMaterials>{renderPromptLibraryView}</AiMaterials>}
+                {activeView === 'jobs' && renderJobsView()}
+                {activeView === 'cohort' && renderCohortView()}
+                {activeView === 'scheduling' && renderSchedulingView()}
+                {activeView === 'assignments' && renderAssignmentsView()}
+                {activeView === 'resources' && renderResourcesView()}
+                {activeView === 'interview' && <InterviewQuestions>{renderInterviewView}</InterviewQuestions>}
+                {activeView === 'settings' && renderSettingsView()}
+              </React.Suspense>
             </motion.div>
           </AnimatePresence>
 
