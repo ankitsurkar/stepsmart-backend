@@ -7,7 +7,7 @@ jest.mock('../context/AuthContext', () => ({
 }));
 jest.mock('aws-amplify/auth', () => ({ fetchAuthSession: () => new Promise(() => {}) }));
 
-test('retry a silent frame once and preserve the replacement after its first request', () => {
+test.each(['preload', 'automatic retry', 'manual retry'])('keep the game open after a successful %s', mode => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   jest.useFakeTimers();
   const host = document.body.appendChild(document.createElement('div'));
@@ -19,27 +19,31 @@ test('retry a silent frame once and preserve the replacement after its first req
     dialog.showModal = dialog.close = jest.fn();
     const first = frame();
     act(() => host.querySelector('button').click());
-    act(() => jest.advanceTimersByTime(15000));
-    const replacement = frame();
-    expect(replacement).not.toBe(first);
-    expect(replacement.src).toContain('pilot=www&retry=');
-    expect(replacement.src).not.toContain('preload');
-    act(() => jest.advanceTimersByTime(30000));
-    expect(frame()).toBe(replacement);
-    expect(host.textContent).toContain('Retry connection');
-    act(() => dialog.querySelector('[role="status"] button').click());
+    if (mode !== 'preload') {
+      act(() => jest.advanceTimersByTime(15000));
+      const replacement = frame();
+      expect(replacement).not.toBe(first);
+      expect(replacement.src).toContain('pilot=www&retry=');
+      expect(replacement.src).not.toContain('preload');
+      if (mode === 'manual retry') {
+        act(() => jest.advanceTimersByTime(30000));
+        expect(frame()).toBe(replacement);
+        expect(host.textContent).toContain('Retry connection');
+        act(() => dialog.querySelector('[role="status"] button').click());
+        expect(frame()).not.toBe(replacement);
+      }
+    }
     const ready = frame();
-    expect(ready).not.toBe(replacement);
     const request = origin => window.dispatchEvent(new MessageEvent('message', {
       source: ready.contentWindow, origin, ports: [{}],
       data: { type: 'pilot-request', path: '/state' },
     }));
     act(() => { request('https://example.com'); });
-    expect(host.textContent).toContain('Reopening');
+    expect(host.textContent).toContain(mode === 'preload' ? 'Opening the game' : 'Reopening');
     act(() => { request(new URL(ready.src).origin); });
     act(() => jest.advanceTimersByTime(60000));
     expect(frame()).toBe(ready);
-    expect(host.textContent).not.toMatch(/Reopening|Retry connection/);
+    expect(host.textContent).not.toMatch(/Opening the game|Reopening|Retry connection/);
   } finally {
     act(() => root.unmount());
     host.remove();
