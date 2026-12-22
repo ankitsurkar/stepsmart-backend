@@ -5,7 +5,8 @@ import { useAuth } from '../context/AuthContext';
 
 export const GAME_BATCH = 'course-game-pilot';
 const GAME_ORIGIN = 'https://preview.d3dlv0xp5yp67p.amplifyapp.com';
-const GAME_URL = GAME_ORIGIN + '/?preload=1&pilot=' + (window.location.hostname === 'stepsmart.net' ? 'apex' : 'www');
+const PILOT = window.location.hostname === 'stepsmart.net' ? 'apex' : 'www';
+const GAME_URL = GAME_ORIGIN + '/?preload=1&pilot=' + PILOT;
 const API = 'https://hm9hgj1b5b.execute-api.eu-north-1.amazonaws.com/pilot';
 
 export default function ProductGame({ onReward }) {
@@ -17,6 +18,7 @@ export default function ProductGame({ onReward }) {
   const [playing, setPlaying] = useState(false);
   const [connecting, setConnecting] = useState(false);
 
+  const [retryAt, setRetryAt] = useState(0);
   const [frameId, setFrameId] = useState(0);
   const [hovered, setHovered] = useState(false);
 
@@ -31,6 +33,7 @@ export default function ProductGame({ onReward }) {
   // The replacement warms static files only while Courses is mounted.
   function closeGame() {
     setPlaying(false);
+    setRetryAt(0);
     setFrameId(id => id + 1);
     setError('');
   }
@@ -51,7 +54,12 @@ export default function ProductGame({ onReward }) {
     document.body.style.overflow = 'hidden';
     let active = true;
     const requests = new Set();
-    const startup = setTimeout(() => setError('Game unavailable. Exit and try again.'), 15000);
+    // Only replace a frame that never requested state. The direct launch
+    // skips preload messaging and fetches a fresh copy of the game document.
+    const startup = setTimeout(() => {
+      if (!retryAt) setRetryAt(Date.now());
+      else setError('The game could not connect. Try another network or an updated browser.');
+    }, retryAt ? 30000 : 15000);
     function accountChanged() {
       closeGame();
       setError('Your session changed. Refresh StepSmart before playing again.');
@@ -134,7 +142,7 @@ export default function ProductGame({ onReward }) {
     }
     window.addEventListener('storage', storage);
     window.addEventListener('message', request);
-    startFrame();
+    if (!retryAt) startFrame();
     modal.showModal();
     return () => {
       active = false;
@@ -145,7 +153,7 @@ export default function ProductGame({ onReward }) {
       document.body.style.overflow = previous;
       modal.close();
     };
-  }, [playing, user.userId, onReward]);
+  }, [playing, user.userId, onReward, retryAt]);
 
   function exit(event) {
     event.preventDefault();
@@ -280,12 +288,17 @@ export default function ProductGame({ onReward }) {
             {exiting ? 'Checking save…' : 'Exit to course'}
           </button>
         </header>
-        {connecting && !error && (
+        {connecting && (
           <div role="status" style={{ flex: 1, display: 'grid', placeItems: 'center', color: '#a8d7b2' }}>
-            Opening the game and loading your progress…
+            {error ? (
+              <button type="button" style={button} onClick={() => { setError(''); setRetryAt(Date.now()); }}>
+                Retry connection
+              </button>
+            ) : retryAt ? 'Reopening the game…' : 'Opening the game and loading your progress…'}
           </div>
         )}
-        <iframe key={user.userId + '-' + frameId} title="The Product Game" src={GAME_URL} ref={frame} referrerPolicy="no-referrer"
+        <iframe key={user.userId + '-' + frameId + '-' + retryAt} title="The Product Game"
+          src={retryAt ? GAME_ORIGIN + '/?pilot=' + PILOT + '&retry=' + retryAt : GAME_URL} ref={frame} referrerPolicy="no-referrer"
           style={{ border: 0, width: '100%', flex: connecting ? 0 : 1, minHeight: 0 }} />
       </dialog>
     </section>
