@@ -2171,6 +2171,27 @@ function calculateGymStreak(username) {
   return streak;
 }
 
+function calculateGymProgressStreak(progress, todayDate) {
+  const solvedDates = new Set((progress || []).map((item) => item.date));
+  const toDateKey = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+  const check = new Date(`${todayDate}T12:00:00`);
+  if (!solvedDates.has(todayDate)) {
+    check.setDate(check.getDate() - 1);
+    if (!solvedDates.has(toDateKey(check))) return 0;
+  }
+
+  let streak = 0;
+  while (solvedDates.has(toDateKey(check))) {
+    streak++;
+    check.setDate(check.getDate() - 1);
+  }
+  return streak;
+}
 
 function DashboardLeaderboard({ gameBatch, me, rows, displayName, isCompact, isAiCohort, aiLang }) {
   if (gameBatch) {
@@ -4336,8 +4357,7 @@ export default function DashboardPage() {
           optimisticProgressItem,
         ];
 
-        const hasAlreadySolved = gymProgress.some((p) => p.date === todayStr);
-        const nextStreak = hasAlreadySolved ? gymStreak : gymStreak + 1;
+        const nextStreak = calculateGymProgressStreak(nextGymProgress, todayStr);
 
         // Instant UI & cache update (Optimistic)
         setGymProgress(nextGymProgress);
@@ -5465,7 +5485,7 @@ export default function DashboardPage() {
                   <div style={{ fontSize: isCompact ? '1.4rem' : '1.75rem', fontWeight: 700, color: '#0f172a', marginBottom: isCompact ? '0.35rem' : '0.75rem' }}>
                     {isAiCohort
                       ? `+${myAiPoints} XP`
-                      : `${((gymStreak === 0 && hasSolvedToday) ? 1 : gymStreak)} ${((gymStreak === 0 && hasSolvedToday) ? 1 : gymStreak) === 1 ? 'day' : 'days'}`
+                      : `${gymStreak} ${gymStreak === 1 ? 'day' : 'days'}`
                     }
                   </div>
                 </div>
