@@ -5,7 +5,6 @@
 
 ## 📲 LinkedIn-Ready Format (Direct Copy-Paste)
 
-Bitscale - Product Manager - AI (2 roles) - https://docs.google.com/forms/d/e/1FAIpQLSfvVMqqGF9Rih4oyPBP2THjzDuZJtYIlz4tPcR_paKoMDWVkw/viewform?usp=publish-editor
 Alkem MedTech Pvt. Ltd - Product Manager - https://www.naukri.com/job-listings-product-manager-alkem-medtech-pvt-ltd-mumbai-5-to-10-years-310826011823
 Azisly.ai - Product Manager - https://www.linkedin.com/jobs/view/4504654816
 Care Health Insurance - Product Manager - https://www.naukri.com/job-listings-product-manager-care-health-insurance-gurugram-1-to-3-years-231226017769

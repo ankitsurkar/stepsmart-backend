@@ -1,819 +1,1744 @@
 {
-  "weekLabel": "Week of Dec 15, 2026",
-  "updatedAt": "2026-12-21",
+  "weekLabel": "Week of Dec 22, 2026",
+  "updatedAt": "2026-12-23",
   "updateCadence": "Updated Weekly",
   "jobs": [
     {
-      "id": "bitscale-product-manager-ai",
-      "company": "Bitscale",
-      "role": "Product Manager - AI (2 roles)",
-      "category": "AI PM",
-      "location": "Gurgaon (In-office)",
-      "url": "https://docs.google.com/forms/d/e/1FAIpQLSfvVMqqGF9Rih4oyPBP2THjzDuZJtYIlz4tPcR_paKoMDWVkw/viewform?usp=publish-editor",
-      "source": "Stepsmart Hiring Partner",
-      "tag": "Stepsmart Hiring Partner",
-      "featured": true,
-      "description": "## Product Manager - AI\n\n**Ship cool AI features, weekly.**\n\n## About Us\n\nAt **Bitscale**, we're a tight-knit, ambitious team of **IIT Kanpur grads** building a **signal-first GTM automation platform** that makes SDRs and growth teams **10x more effective**.\n\nWe've spent years at places like **JP Morgan, HSBC, Nanonets, and CityMall**, and now we're building the next big thing from the ground up, with **real customers, real data, and real scale**.\n\nBitscale has **grown 10x in the last few months** and is one of the **fastest-growing startups out of India building for the world**.\n\nWe're now building out a **serious AI roadmap**: agents that reason over data, browse the web, and automate entire GTM workflows end to end. We need a **product mind** to help us ship it, fast.\n\n## The Role\n\nThis is **not a JIRA-grooming role**. You will live between three things: **our customers, our AI roadmap, and the product itself**. You will write the spec, build the prototype, get it in front of users, and then push it to release. **Loop. Repeat.**\n\nIf you're the kind of person who **opens Cursor at midnight to test an idea before writing the PRD**, keep reading.\n\n## What You'll Own\n\n**AI Features, End to End**\n\n- Own a slice of the AI roadmap (**agents, LLM workflows, signal pipelines**) from problem to release.\n- Write **tight PRDs** that engineers actually want to build from.\n- **Prototype yourself before handing off**, using Cursor, v0, Lovable, n8n, raw API calls, whatever gets it real.\n- Make the feature feel **cool**, not just functional. **Demo-worthy from day one.**\n\n**Release Velocity**\n\n- Drive **weekly releases**. Scope ruthlessly. Cut what doesn't ship.\n- Sit with engineering through the build. **Unblock fast, decide fast.**\n- **Own the launch:** changelog, in-app comms, customer outreach, the works.\n\n**Customer Obsession**\n\n- Talk to customers **every single day**. No exceptions.\n- Be the **first responder** when a user has a question, an idea, or a complaint, and turn that into product fuel.\n- Run discovery calls, watch session recordings, read every support thread, and feed insights straight back into the roadmap.\n- **Close the loop personally.** The user who asked for it should hear from you when it ships.\n\n**Founder Collaboration**\n\n- Work **directly with the founders** on what to build next and what to kill.\n- **Own the narrative** for your features, internal and external.\n\n## Who You Are\n\n- **1–3 years of experience** as an APM, in a founder's office, as an early-stage operator, or you built and shipped something real on your own. What you've built matters more than the logo on your resume.\n- **You ship.** You have a prototype, side project, agent, app, or hack you can show us. Built with AI tools? Even better.\n- **You write well.** Crisp PRDs, crisp Slack messages, crisp customer replies. This is **non-negotiable**.\n- **You're addicted to customer conversations.** You'd rather get on a call with a user than sit in a planning meeting.\n- **You're obsessed with AI.** You've tried every model, every tool, every agent framework. You have opinions.\n- **You're fast.** You'd rather ship a rough v1 today than a perfect v1 next month.\n\n## Strong Signal If You\n\n- Have **built and launched something AI-powered** (agent, LLM app, fine-tune, automation), even a side project.\n- Are comfortable in **Cursor / Claude Code / v0 / Lovable** and can vibe-code a prototype.\n- Have worked in or around **GTM tools, sales tech, RevOps, or B2B SaaS**.\n- **Plan to start your own company someday.** This role is the closest thing to it.\n\n## Location\n\n**Gurgaon (in-office).** We move fast, and decisions are made in the room.\n\n## What's in It for You\n\n- **Real ownership** of AI features used by **1,000+ GTM teams globally**, within weeks of joining.\n- **Direct access to founders.** No layers, no bureaucracy.\n- **Ship every week.** See your work live, used, and talked about.\n- **Attractive fixed pay + meaningful ESOPs.** We're early, and the upside is real.\n- **Front-row seat to AI at the edge** (agents, LLMs, evals, the whole stack), applied to a market that's exploding.\n- **Clear path to PM and beyond** as the team grows."
-    },
-    {
-      "id": "ust-product-manager-i",
-      "company": "UST",
-      "role": "Product Manager I",
-      "category": "Core PM",
-      "url": "https://usource.ripplehire.com/candidate/?token=JilhEbjwHGsSsbJhea3y&lang=en&source=INDEED&ref=INDEED#detail/job/69482",
-      "source": "RippleHire"
-    },
-    {
-      "id": "factset-associate-product-manager-apis-mcp",
-      "company": "FactSet",
-      "role": "Associate Product Manager - APIs / MCP",
-      "category": "APM",
-      "url": "https://factset.wd108.myworkdayjobs.com/en-US/FactSetCareers/job/Hyderabad-IND/Associate-Product-Manager---APIs---MCP_R33547",
-      "source": "Workday"
-    },
-    {
-      "id": "cloudeagle-senior-product-manager",
-      "company": "CloudEagle",
+      "id": "reltio-senior-product-manager",
+      "company": "Reltio",
       "role": "Senior Product Manager",
       "category": "Senior & Lead PM",
-      "url": "https://www.cloudeagle.ai/jobs/senior-product-manager",
-      "source": "CloudEagle Careers"
-    },
-    {
-      "id": "instinctools-senior-product-manager",
-      "company": "Instinctools",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.instinctools.eu/vacancies/sen-prod-manager/",
-      "source": "Instinctools Careers"
-    },
-    {
-      "id": "postman-senior-product-manager",
-      "company": "Postman",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://postman.wd108.myworkdayjobs.com/en-US/careers/job/Bangalore-India/Senior-Product-Manager_JR1000177",
-      "source": "Workday",
-      "featured": true
-    },
-    {
-      "id": "deliveroo-senior-product-manager-new-ventures",
-      "company": "Deliveroo",
-      "role": "Senior Product Manager, New Ventures",
-      "category": "Senior & Lead PM",
-      "url": "https://grnh.se/hzw62vi81us",
-      "source": "Greenhouse",
-      "featured": true
-    },
-    {
-      "id": "finastra-senior-product-manager",
-      "company": "Finastra",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://finastra.wd3.myworkdayjobs.com/en-US/FINC/job/Bengaluru/Senior-Product-Manager_REQ0926_0038135",
-      "source": "Workday"
-    },
-    {
-      "id": "finastra-product-manager-ai-data-trade",
-      "company": "Finastra",
-      "role": "Product Manager, AI & Data – Trade",
-      "category": "AI PM",
-      "url": "https://finastra.wd3.myworkdayjobs.com/en-US/FINC/job/Bengaluru/Product-Manager--AI---Data---Trade_REQ0926_0038115-1",
-      "source": "Workday"
-    },
-    {
-      "id": "paypal-lead-product-manager",
-      "company": "PayPal",
-      "role": "Lead Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://paypal.eightfold.ai/careers/job/274923975760",
-      "source": "Eightfold",
-      "featured": true
-    },
-    {
-      "id": "cohere-health-senior-product-manager",
-      "company": "Cohere Health",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://grnh.se/y2g10l533us",
+      "location": "Bengaluru",
+      "url": "https://grnh.se/6bnflrju4us",
       "source": "Greenhouse"
     },
     {
-      "id": "tsr-global-solutions-senior-product-manager",
-      "company": "TSR GLOBAL SOLUTIONS",
-      "role": "Senior Product Manager",
+      "id": "reltio-principal-product-manager",
+      "company": "Reltio",
+      "role": "Principal Product Manager",
       "category": "Senior & Lead PM",
-      "url": "http://in.indeed.com/job/senior-product-manager-a07f0d985cfee993",
-      "source": "Indeed"
-    },
-    {
-      "id": "lister-digital-senior-product-manager",
-      "company": "Lister Digital",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.bounteous.com/careers/job/t__3cfe657f-e269-4938-ad57-d08d96c4ad04",
-      "source": "Bounteous Careers"
-    },
-    {
-      "id": "motive-product-manager",
-      "company": "Motive",
-      "role": "Product Manager",
-      "category": "Core PM",
-      "url": "https://job-boards.greenhouse.io/gomotive/jobs/8976019002",
+      "location": "Bengaluru",
+      "url": "https://grnh.se/1lkefbi24us",
       "source": "Greenhouse"
     },
     {
-      "id": "fanatics-senior-product-manager-personalization-data",
-      "company": "Fanatics",
-      "role": "Senior Product Manager(Personalization & Data)",
+      "id": "guidewire-sr-product-manager-app-platform",
+      "company": "Guidewire",
+      "role": "Sr. Product Manager [App Platform]",
       "category": "Senior & Lead PM",
-      "url": "https://grnh.se/54onfpp79us",
+      "location": "Bengaluru",
+      "url": "https://guidewire.wd5.myworkdayjobs.com/en-US/external/job/India---Bangalore/Sr-Product-Manager--App-Platform-_JR_15601",
+      "source": "Workday"
+    },
+    {
+      "id": "commvault-principal-product-manager-recovery-orchestration",
+      "company": "Commvault",
+      "role": "Principal Product Manager, Recovery Orchestration",
+      "category": "Senior & Lead PM",
+      "location": "Hyderabad",
+      "url": "https://grnh.se/ozv6ybm58us",
       "source": "Greenhouse"
     },
     {
-      "id": "zeitgeist-retail-private-limited-product-manager",
-      "company": "Zeitgeist Retail Private Limited",
-      "role": "Product Manager",
+      "id": "abb-80-100-product-manager",
+      "company": "ABB",
+      "role": "(80 - 100%) Product Manager",
       "category": "Core PM",
-      "url": "http://in.indeed.com/job/product-manager-9b2d4fe51d1fc6c4",
-      "source": "Indeed"
+      "location": "Bengaluru",
+      "url": "https://abb.wd3.myworkdayjobs.com/External_Career_Page/job/Bangalore-Karnataka-India/XMLNAME--80---100---Product-Manager_JR00055582",
+      "source": "Workday"
     },
     {
-      "id": "deeptechmind-solutions-pvt-ltd-product-manager",
-      "company": "DeepTechMind Solutions Pvt Ltd",
-      "role": "Product Manager",
-      "category": "Core PM",
-      "url": "http://in.indeed.com/job/product-manager-ada06f8f8bbe77c7",
-      "source": "Indeed"
+      "id": "innovaccer-4980-senior-product-manager",
+      "company": "Innovaccer",
+      "role": "4980 - Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Noida",
+      "url": "https://apply.workable.com/j/860A159B3D",
+      "source": "Workable"
     },
     {
-      "id": "meesho-product-manager-ii-voice-ai",
-      "company": "Meesho",
-      "role": "Product Manager II - Voice AI",
+      "id": "drishti-ias-academic-product-manager-judiciary",
+      "company": "Drishti IAS",
+      "role": "Academic Product Manager - Judiciary",
+      "category": "Core PM",
+      "location": "New Delhi",
+      "url": "https://jobs.pitchnhire.com/groupdrishti.in/academic-manager-judiciary/019ea5ca-a9d7-7ca7-9ea7-809a5a5c1c7d",
+      "source": "Pitch N Hire"
+    },
+    {
+      "id": "osome-pte-ltd-senior-product-manager-partner-experience-india",
+      "company": "Osome Pte Ltd",
+      "role": "Senior Product Manager - Partner Experience (India)",
+      "category": "Senior & Lead PM",
+      "location": "New Delhi",
+      "url": "https://careers.osome.com/jobs/8934350-senior-product-manager-partner-experience-india",
+      "source": "Osome Careers"
+    },
+    {
+      "id": "atlys-product-manager",
+      "company": "Atlys",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "New Delhi",
+      "url": "https://jobs.ashbyhq.com/atlys/fc8d52c3-b38e-4c04-827c-3d520843b55b?utm_source=rPRlpRBEZn",
+      "source": "Ashby",
+      "featured": true
+    },
+    {
+      "id": "fyerx-head-of-product",
+      "company": "FyerX",
+      "role": "Head of Product",
+      "category": "Senior & Lead PM",
+      "location": "Remote",
+      "url": "https://fyerx.zohorecruit.in/jobs/Careers/50429000020619179/Head-of-Product?source=CareerSite",
+      "source": "Zoho Recruit"
+    },
+    {
+      "id": "weekday-product-manager-gen-ai",
+      "company": "Weekday",
+      "role": "Product Manager Gen AI",
       "category": "AI PM",
-      "url": "https://jobs.lever.co/meesho/b7a70580-e63c-4ea2-a6eb-d3a7053a86a6",
+      "location": "Mumbai",
+      "url": "https://jobs.lever.co/weekdayworks/108ee5a9-a6c4-4f9e-9aaf-974d9c349892?lever-source=Indeed",
       "source": "Lever",
       "featured": true
     },
     {
-      "id": "standard-chartered-bank-product-manager-bil",
-      "company": "Standard Chartered Bank",
-      "role": "Product Manager, BIL",
-      "category": "Core PM",
-      "url": "https://jobs.standardchartered.com/job/Product-Manager%2C-BIL/67576-en_GB",
-      "source": "Standard Chartered Careers"
-    },
-    {
-      "id": "target-product-manager",
-      "company": "Target",
-      "role": "Product Manager",
-      "category": "Core PM",
-      "url": "https://corporate.target.com/job/id/R0000480795",
-      "source": "Target Careers"
-    },
-    {
-      "id": "target-sr-product-manager",
-      "company": "Target",
-      "role": "Sr Product manager",
+      "id": "google-senior-product-manager-merchant-foundations",
+      "company": "Google",
+      "role": "Senior Product Manager, Merchant Foundations",
       "category": "Senior & Lead PM",
-      "url": "https://corporate.target.com/job/id/R0000480930",
-      "source": "Target Careers"
+      "location": "Bengaluru",
+      "url": "https://careers.google.com/jobs/results/88058002174550726-senior-product-manager/",
+      "source": "Google Careers",
+      "featured": true
     },
     {
-      "id": "factset-associate-product-manager-ai-foundry-data-mesh-partner-integrations",
-      "company": "FactSet",
-      "role": "Associate Product Manager – AI Foundry Data Mesh & Partner Integrations",
-      "category": "APM",
-      "url": "https://factset.wd108.myworkdayjobs.com/en-US/FactSetCareers/job/Hyderabad-IND/Associate-Product-Manager---AI-Foundry-Data-Mesh---Partner-Integrations_R34067",
-      "source": "Workday"
-    },
-    {
-      "id": "immidart-technologies-technical-product-owner",
-      "company": "Immidart Technologies",
-      "role": "Technical Product Owner",
-      "category": "Core PM",
-      "url": "http://in.indeed.com/job/technical-product-owner-ae9de2c7e145098f",
-      "source": "Indeed"
-    },
-    {
-      "id": "inovalon-principal-product-manager",
-      "company": "Inovalon",
-      "role": "Principal Product Manager",
+      "id": "verint-systems-inc-sr-product-manager",
+      "company": "Verint Systems Inc.",
+      "role": "Sr. Product Manager",
       "category": "Senior & Lead PM",
-      "url": "https://jobs.ashbyhq.com/Inovalon/85daf4bd-8b01-48bd-bde6-40fc9feda39d?utm_source=rRBRlnddQ8",
+      "location": "Bengaluru",
+      "url": "https://jobs.ashbyhq.com/verint/70290f9e-d8b7-4724-914f-5926b05d6279?utm_source=9jvaggrM27",
       "source": "Ashby"
     },
     {
-      "id": "lowe-s-home-improvement-senior-product-manager",
-      "company": "Lowe's Home Improvement",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://talent.lowes.com/in/en/job/JR-02711561",
-      "source": "Lowe's Careers"
-    },
-    {
-      "id": "highlevel-sr-product-manager-account-management",
-      "company": "HighLevel",
-      "role": "Sr. Product Manager, Account Management",
-      "category": "Senior & Lead PM",
-      "url": "https://jobs.lever.co/gohighlevel/e11c722e-5a50-428b-bef5-d34bb4cfc53d?lever-source=Indeed",
-      "source": "Lever"
-    },
-    {
-      "id": "mahindra-mahindra-ltd-product-manager-ai-products-platforms",
-      "company": "Mahindra & Mahindra Ltd",
-      "role": "Product Manager - AI Products & Platforms",
-      "category": "AI PM",
-      "url": "https://jobs.mahindracareers.com/job/Kandivali-Plant-%28AD%29-Product-Manager-AI-Products-&-Platforms-Kand/1457488900/",
-      "source": "Mahindra Careers"
-    },
-    {
-      "id": "cfa-institute-product-manager-india",
-      "company": "CFA Institute",
-      "role": "Product Manager, India",
+      "id": "optum-product-manager",
+      "company": "Optum",
+      "role": "Product Manager",
       "category": "Core PM",
-      "url": "https://osv-cfainstitute.wd5.myworkdayjobs.com/en-US/Careers/job/Mumbai/Product-Manager--India_R-2646-1",
+      "location": "Hyderabad",
+      "url": "https://uhg.taleo.net/careersection/10780/jobdetail.ftl?job=2393936&lang=en",
+      "source": "Taleo"
+    },
+    {
+      "id": "harness-staff-product-manager-runtime-protection",
+      "company": "Harness",
+      "role": "Staff Product Manager – Runtime Protection",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://grnh.se/lew01odp7us",
+      "source": "Greenhouse"
+    },
+    {
+      "id": "jpmorganchase-credit-monitoring-product-owner-senior-associate",
+      "company": "JPMorganChase",
+      "role": "Credit Monitoring - Product Owner - Senior Associate",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://d.hodes.com/r/tp2?e=se&tv=pixel_tracker&aid=jpmorgan&p=web&se_ca=indeed&se_ac=click&se_la=24335968&u=https%3A%2F%2Fjpmc.fa.oraclecloud.com%2FhcmUI%2FCandidateExperience%2Fen%2Fsites%2FCX_1001%2Fjob%2F210818667%3Futm_medium%3Djobboard%26utm_campaign%3DDefault%2520Campaign%26utm_content%3DCredit%2520Monitoring%2520-%2520Product%2520Owner%2520-%2520Senior%2520Associate%26utm_term%3D210818667%26utm_source%3DIndeed&se_pr=d378060057c4b216&se_va=10789&tr_af=organic&ti_id=2245_210818667&signature=UOWXOYcgxapGwFN91dYYjkbc-Vj4F_UljzYHgM0Oydk",
+      "source": "JPMorgan Careers"
+    },
+    {
+      "id": "s-p-global-associate-director-product-manager-customer-iam",
+      "company": "S&P Global",
+      "role": "Associate Director, Product Manager, Customer IAM",
+      "category": "Senior & Lead PM",
+      "location": "Hyderabad",
+      "url": "https://spgi.wd5.myworkdayjobs.com/en-US/SPGI_Careers/job/IN---HYDERABAD-VIRTUAL/Associate-Director--Product-Manager--Customer-IAM_333300-1",
       "source": "Workday"
     },
     {
-      "id": "oracle-principal-product-manager",
-      "company": "Oracle",
-      "role": "Principal Product Manager",
+      "id": "visa-senior-product-manager",
+      "company": "Visa",
+      "role": "Senior Product Manager",
       "category": "Senior & Lead PM",
-      "url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/353510",
-      "source": "Oracle Cloud"
-    },
-    {
-      "id": "mckinsey-company-product-manager-ii-publishing",
-      "company": "McKinsey & Company",
-      "role": "Product Manager II - Publishing",
-      "category": "Core PM",
-      "url": "https://www.mckinsey.com/careers/search-jobs/jobs/productmanagerii-publishing-115361",
-      "source": "McKinsey Careers",
+      "location": "Bengaluru",
+      "url": "https://visa.wd5.myworkdayjobs.com/Visa/job/IN---Bengaluru-India/Senior-Product-Manager_REF091694W",
+      "source": "Workday",
       "featured": true
     },
     {
-      "id": "paypal-sr-product-manager",
-      "company": "PayPal",
-      "role": "Sr Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://paypal.eightfold.ai/careers/job/274923792657",
-      "source": "Eightfold"
+      "id": "cybrilla-technical-product-manager-data-reporting",
+      "company": "Cybrilla",
+      "role": "Technical Product Manager - Data & Reporting",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://cybrilla.recruiterbox.com/jobs/fk0z4bn?fjb_hash=ezLpq610",
+      "source": "Recruiterbox"
     },
     {
-      "id": "weekday-data-product-manager",
-      "company": "Weekday",
+      "id": "mercari-india-senior-technical-product-manager-trust-safety",
+      "company": "Mercari India",
+      "role": "Senior Technical Product Manager - Trust & Safety",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://apply.workable.com/j/5D4CEE9229",
+      "source": "Workable"
+    },
+    {
+      "id": "guidewire-senior-product-manager-platform-engineering",
+      "company": "Guidewire",
+      "role": "Senior Product Manager, Platform Engineering",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://guidewire.wd5.myworkdayjobs.com/en-US/external/job/India---Bangalore/Senior-Product-Manager--Platform-Engineering_JR_15588",
+      "source": "Workday"
+    },
+    {
+      "id": "guidewire-senior-product-manager-test-engineering",
+      "company": "Guidewire",
+      "role": "Senior Product Manager, Test Engineering",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://guidewire.wd5.myworkdayjobs.com/en-US/external/job/India---Bangalore/Senior-Product-Manager--Test-Engineering_JR_15591",
+      "source": "Workday"
+    },
+    {
+      "id": "cargill-senior-product-manager",
+      "company": "Cargill",
+      "role": "Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://careers.cargill.com/en/job/-/-/23251/104717938304",
+      "source": "Cargill Careers"
+    },
+    {
+      "id": "hcltech-data-product-manager",
+      "company": "HCLTech",
       "role": "Data Product Manager",
       "category": "Core PM",
-      "url": "https://jobs.lever.co/weekdayworks/d8ca0739-b45f-44f2-ad27-f1072ecbca53?lever-source=Indeed",
-      "source": "Lever"
+      "location": "Bengaluru",
+      "url": "https://career55.sapsf.eu/career?company=HCLPRD&career_ns=job_listing&career_job_req_id=206700&lang=en_US&jobPipeline=Indeed",
+      "source": "SAP SuccessFactors"
     },
     {
-      "id": "principal-global-services-senior-associate-product-manager",
-      "company": "Principal Global Services",
-      "role": "Senior Associate Product Manager",
-      "category": "APM",
-      "url": "https://careers.principal.com/in/jobs/57411/job?utm_source=indeed_integration&iis=Job%20Board&iisn=Indeed&indeed-apply-token=73a2d2b2a8d6d5c0a62696875eaebd669103652d3f0c2cd5445d3e66b1592b0f",
-      "source": "Principal Careers"
-    },
-    {
-      "id": "pubmatic-senior-product-manager-analytics-and-agentic-platform",
-      "company": "PubMatic",
-      "role": "Senior Product Manager - Analytics and Agentic Platform",
-      "category": "AI PM",
-      "url": "https://grnh.se/kzeu6avf8us",
-      "source": "Greenhouse"
-    },
-    {
-      "id": "inmobi-product-manager-ad-supply-platform",
-      "company": "InMobi",
-      "role": "Product Manager- Ad Supply Platform",
+      "id": "virallens-technical-product-manager",
+      "company": "Virallens",
+      "role": "Technical Product Manager",
       "category": "Core PM",
-      "url": "https://grnh.se/zj27zrv01us",
-      "source": "Greenhouse"
+      "location": "Bengaluru",
+      "url": "https://apply.workable.com/j/868EC535F1",
+      "source": "Workable"
     },
     {
-      "id": "narayana-health-associate-product-manager",
-      "company": "Narayana Health",
-      "role": "Associate Product Manager",
-      "category": "APM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010353486816",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "cloudeagle-product-manager-integrations",
-      "company": "CloudEagle",
-      "role": "Product Manager-Integrations",
-      "category": "Core PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010354034176",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "crowe-capability-center-india-product-owner-senior-associate",
-      "company": "Crowe Capability Center - India",
-      "role": "Product Owner Senior Associate",
-      "category": "APM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010353901748",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "infinity-learn-associate-product-manager",
-      "company": "Infinity Learn",
-      "role": "Associate Product Manager",
-      "category": "APM",
-      "url": "https://www.linkedin.com/jobs/view/4499237226",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "nikahforever-associate-product-manager",
-      "company": "NikahForever",
-      "role": "Associate Product Manager",
-      "category": "APM",
-      "url": "https://www.linkedin.com/jobs/view/4501234308",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "ebay-sr-product-manager-case-management",
-      "company": "eBay",
-      "role": "Sr. Product Manager - Case Management",
+      "id": "candescent-digital-first-holdings-llc-staff-product-manager-cards-banking",
+      "company": "Candescent (Digital First Holdings LLC)",
+      "role": "Staff Product Manager - Cards(Banking)",
       "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4500338874",
-      "source": "LinkedIn"
+      "location": "Bengaluru",
+      "url": "https://candescent.wd501.myworkdayjobs.com/Hiring/job/IN---Bengaluru---Office/Staff-Product-Manager_R0002522",
+      "source": "Workday"
     },
     {
-      "id": "zendesk-senior-product-manager",
-      "company": "Zendesk",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4473086230",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "palo-alto-networks-principal-product-manager-gateway-prisma-airs-netsec",
-      "company": "Palo Alto Networks",
-      "role": "Principal Product Manager (Gateway, Prisma AIRS) - NetSec",
-      "category": "AI PM",
-      "url": "https://www.linkedin.com/jobs/view/4475625348",
-      "source": "LinkedIn",
-      "featured": true
-    },
-    {
-      "id": "meta-product-manager-enterprise-solutions",
-      "company": "Meta",
-      "role": "Product Manager, Enterprise Solutions",
-      "category": "Core PM",
-      "url": "https://www.linkedin.com/jobs/view/4483486178",
-      "source": "LinkedIn",
-      "featured": true
-    },
-    {
-      "id": "makemytrip-associate-product-manager-growth-and-commons",
-      "company": "MakeMyTrip",
-      "role": "Associate Product Manager - Growth and Commons",
-      "category": "APM",
-      "url": "https://www.linkedin.com/jobs/view/4483454232",
-      "source": "LinkedIn",
-      "featured": true
-    },
-    {
-      "id": "gsk-staff-ai-product-manager-emerging-tech-and-ai-tooling",
-      "company": "GSK",
-      "role": "Staff, AI Product Manager-Emerging Tech and AI Tooling",
-      "category": "AI PM",
-      "url": "https://www.linkedin.com/jobs/view/4482530632",
-      "source": "LinkedIn",
-      "featured": true
-    },
-    {
-      "id": "etraveli-group-product-manager",
-      "company": "Etraveli Group",
-      "role": "Product Manager",
-      "category": "Core PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010352131610",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "highradius-product-manager",
-      "company": "HighRadius",
-      "role": "Product Manager",
-      "category": "Core PM",
-      "url": "https://www.linkedin.com/jobs/view/4499130740",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "arctic-wolf-senior-product-manager-managed-security-services",
-      "company": "Arctic Wolf",
-      "role": "Senior Product Manager - Managed Security Services",
-      "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4484138831",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "elsevier-product-manager",
-      "company": "Elsevier",
-      "role": "Product manager",
-      "category": "Core PM",
-      "url": "https://www.linkedin.com/jobs/view/4500161716",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "scapia-senior-product-manager",
-      "company": "Scapia",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4499793636",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "tac-security-associate-product-manager",
-      "company": "TAC Security",
-      "role": "Associate Product Manager",
-      "category": "APM",
-      "url": "https://www.linkedin.com/jobs/view/4501338870",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "venxr-associate-product-manager",
-      "company": "Venxr",
-      "role": "Associate Product Manager",
-      "category": "APM",
-      "url": "https://www.linkedin.com/jobs/view/4500152129",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "gep-worldwide-associate-product-manager",
-      "company": "GEP Worldwide",
-      "role": "Associate Product Manager",
-      "category": "APM",
-      "url": "https://www.linkedin.com/jobs/view/4499120988",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "google-senior-product-manager-google-cloud-storage",
+      "id": "google-regional-product-lead-media-effectiveness",
       "company": "Google",
-      "role": "Senior Product Manager, Google Cloud Storage",
+      "role": "Regional Product Lead, Media Effectiveness",
       "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4500145542",
+      "location": "Gurugram",
+      "url": "https://careers.google.com/jobs/results/89613364451254982-regional-product-lead/",
+      "source": "Google Careers"
+    },
+    {
+      "id": "bt-group-product-manager-uc-and-collaboration",
+      "company": "BT Group",
+      "role": "Product Manager UC and Collaboration",
+      "category": "Core PM",
+      "location": "New Delhi",
+      "url": "https://jobs.bt.com/job/Product-Manager-UC-and-Collaboration/65495-en_GB",
+      "source": "BT Careers"
+    },
+    {
+      "id": "hdfc-bank-cc-product-manager-spc-concierge",
+      "company": "HDFC Bank",
+      "role": "CC-Product Manager-SPC Concierge",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://hdfcbank.ripplehire.com/candidate/?token=pvB5iAMcmu4ydUh2IW2O&source=CAREERSITE#detail/job/14158",
+      "source": "RippleHire"
+    },
+    {
+      "id": "hdfc-bank-cc-product-manager-unified-cx-incremental-4k",
+      "company": "HDFC Bank",
+      "role": "CC-Product Manager Unified & CX-Incremental 4K",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://hdfcbank.ripplehire.com/candidate/?token=pvB5iAMcmu4ydUh2IW2O&source=CAREERSITE#detail/job/79661",
+      "source": "RippleHire"
+    },
+    {
+      "id": "3pillar-global-senior-product-owner-req-213",
+      "company": "3Pillar Global",
+      "role": "Senior Product Owner REQ_213",
+      "category": "Senior & Lead PM",
+      "location": "Remote",
+      "url": "https://3pillar.darwinbox.com/ms/candidatev2/main/careers/jobDetails/a6b2376d166418",
+      "source": "Darwinbox"
+    },
+    {
+      "id": "loginext-senior-product-manager",
+      "company": "LogiNext",
+      "role": "Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4098519687",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "jibe-erp-product-manager",
+      "company": "JiBe ERP",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4504656243",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "palmonas-associate-product-manager",
+      "company": "PALMONAS",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Pune",
+      "url": "https://www.linkedin.com/jobs/view/4503587091",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "kapture-cx-associate-product-manager",
+      "company": "Kapture CX",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4496729936",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "azisly-ai-product-manager",
+      "company": "Azisly.ai",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Noida",
+      "url": "https://www.linkedin.com/jobs/view/4504654816",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "lxme-product-manager",
+      "company": "Lxme",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4503587122",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "innovapptive-inc-innovapptive-product-manager-saas-domain",
+      "company": "Innovapptive Inc",
+      "role": "Innovapptive - Product Manager - SaaS Domain",
+      "category": "Core PM",
+      "location": "Hyderabad",
+      "url": "https://www.linkedin.com/jobs/view/4505120488",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "google-product-manager-google-one-ai-upgrades",
+      "company": "Google",
+      "role": "Product Manager, Google One, AI Upgrades",
+      "category": "AI PM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4496290716",
       "source": "LinkedIn",
       "featured": true
     },
     {
-      "id": "fluent-health-senior-product-manager",
-      "company": "Fluent Health",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4499118135",
+      "id": "uplers-product-manager-ether",
+      "company": "Uplers",
+      "role": "Product Manager, Ether",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4505180731",
       "source": "LinkedIn"
     },
     {
-      "id": "spinny-senior-product-manager",
-      "company": "Spinny",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4500116079",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "eazydiner-ai-product-manager",
-      "company": "EazyDiner",
-      "role": "AI Product Manager",
+      "id": "nutanix-senior-product-manager-ai-infrastructure-management",
+      "company": "Nutanix",
+      "role": "Senior Product Manager - AI Infrastructure Management",
       "category": "AI PM",
-      "url": "https://www.linkedin.com/jobs/view/4501322002",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4496605692",
+      "source": "LinkedIn",
+      "featured": true
+    },
+    {
+      "id": "palo-alto-networks-principal-product-manager",
+      "company": "Palo Alto Networks",
+      "role": "Principal Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Pune",
+      "url": "https://www.linkedin.com/jobs/view/4494561158",
+      "source": "LinkedIn",
+      "featured": true
+    },
+    {
+      "id": "uplers-senior-product-manager-ether",
+      "company": "Uplers",
+      "role": "Senior Product Manager, Ether",
+      "category": "Senior & Lead PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4505405815",
       "source": "LinkedIn"
     },
     {
-      "id": "squadstack-ai-ai-agent-product-manager",
-      "company": "SquadStack.ai",
-      "role": "AI Agent Product Manager",
-      "category": "AI PM",
-      "url": "https://www.linkedin.com/jobs/view/4501393279",
+      "id": "jiosaavn-senior-product-manager-jiotunes",
+      "company": "JioSaavn",
+      "role": "Senior Product Manager,JioTunes",
+      "category": "Senior & Lead PM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4503196788",
       "source": "LinkedIn"
+    },
+    {
+      "id": "amazon-senior-product-manager-tech-amazon-now",
+      "company": "Amazon",
+      "role": "Senior Product Manager, Tech, Amazon Now",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4505438834",
+      "source": "LinkedIn",
+      "featured": true
     },
     {
       "id": "cvent-senior-product-manager",
       "company": "Cvent",
       "role": "Senior Product Manager",
       "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4497394901",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4504424289",
       "source": "LinkedIn"
     },
     {
-      "id": "boston-consulting-group-source-to-pay-product-manager",
-      "company": "Boston Consulting Group",
-      "role": "Source to Pay Product Manager",
+      "id": "scikiq-product-manager",
+      "company": "SCIKIQ",
+      "role": "Product Manager",
       "category": "Core PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010350705326",
-      "source": "Glassdoor",
-      "featured": true
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4503512763",
+      "source": "LinkedIn"
     },
     {
-      "id": "esa-jones-lang-lasalle-property-consultants-india-pvt-ltd-senior-product-manager",
-      "company": "ESA- Jones Lang LaSalle Property Consultants (India) Pvt Ltd",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010351132000",
-      "source": "Glassdoor"
+      "id": "hcltech-product-manager",
+      "company": "HCLTech",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Noida",
+      "url": "https://www.linkedin.com/jobs/view/4505436647",
+      "source": "LinkedIn"
     },
     {
-      "id": "razorpay-product-manager-ii-payment-methods",
-      "company": "Razorpay",
-      "role": "Product Manager II - Payment Methods",
-      "category": "Core PM",
-      "url": "https://www.linkedin.com/jobs/view/4500699151",
+      "id": "idfy-associate-product-manager-2",
+      "company": "IDfy",
+      "role": "Associate Product Manager 2",
+      "category": "APM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4503784488",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "sharechat-associate-product-manager",
+      "company": "ShareChat",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4505467193",
       "source": "LinkedIn",
       "featured": true
     },
     {
-      "id": "pw-physicswallah-senior-product-manager-voice-ai-automations",
-      "company": "PW (PhysicsWallah)",
-      "role": "Senior Product Manager - Voice AI & Automations",
-      "category": "AI PM",
-      "url": "https://www.linkedin.com/jobs/view/4500693285",
+      "id": "xgds-xpress-global-delivery-services-associate-technical-product-manager",
+      "company": "XGDS (Xpress Global Delivery Services)",
+      "role": "Associate Technical Product Manager",
+      "category": "Core PM",
+      "location": "Kochi",
+      "url": "https://www.linkedin.com/jobs/view/4504426989",
       "source": "LinkedIn"
     },
     {
-      "id": "smartq-associate-product-manager",
-      "company": "SmartQ",
-      "role": "Associate Product Manager",
-      "category": "APM",
-      "url": "https://www.linkedin.com/jobs/view/4500803108",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "procol-ai-product-manager",
-      "company": "Procol",
-      "role": "AI Product Manager",
-      "category": "AI PM",
-      "url": "https://www.linkedin.com/jobs/view/4498742042",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "info-edge-product-manager-sr-pm-ambitionbox",
-      "company": "Info Edge",
-      "role": "Product Manager/ Sr. PM - AmbitionBox",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349497183",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "crisil-product-manager",
-      "company": "Crisil",
+      "id": "zepto-product-manager",
+      "company": "Zepto",
       "role": "Product Manager",
       "category": "Core PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349721708",
-      "source": "Glassdoor"
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4503186022",
+      "source": "LinkedIn",
+      "featured": true
     },
     {
-      "id": "alphasense-product-manager-i",
-      "company": "AlphaSense",
-      "role": "Product Manager I",
+      "id": "quectel-product-manager-short-range",
+      "company": "Quectel",
+      "role": "Product Manager (Short-range)",
       "category": "Core PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349814394",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "info-edge-senior-product-manager",
-      "company": "Info Edge",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349491531",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "ethos-life-senior-cx-operations-product-manager",
-      "company": "Ethos Life",
-      "role": "Senior CX Operations Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349822360",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "avaya-senior-product-manager",
-      "company": "Avaya",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349317004",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "sauce-labs-inc-senior-product-manager",
-      "company": "Sauce Labs Inc.",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349578808",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "appian-corporation-senior-product-manager",
-      "company": "Appian Corporation",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349568468",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "bottomline-senior-product-manager",
-      "company": "Bottomline",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349820415",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "everpure-senior-product-manager",
-      "company": "Everpure",
-      "role": "Senior Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349541549",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "prime-video-amazon-mgm-studios-senior-product-manager-pv-commerce-int-l-product",
-      "company": "Prime Video & Amazon MGM Studios",
-      "role": "Senior Product Manager, PV Commerce & Int'l Product",
-      "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4490705911",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4484318131",
       "source": "LinkedIn"
     },
     {
-      "id": "amazon-senior-product-manager-technical",
-      "company": "Amazon",
-      "role": "Senior Product Manager, Technical",
+      "id": "dezerv-product-manager",
+      "company": "Dezerv",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4504448389",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "sbnri-product-manager",
+      "company": "SBNRI",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4504452570",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "ideaforge-assistant-product-manager-product-manager",
+      "company": "ideaForge",
+      "role": "Assistant Product Manager / Product Manager",
+      "category": "Core PM",
+      "location": "Navi Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4503554346",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "ubiqedge-senior-product-manager",
+      "company": "Ubiqedge",
+      "role": "Senior Product Manager",
       "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4499423063",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4503664608",
       "source": "LinkedIn"
     },
     {
-      "id": "amazon-sr-product-manager-technical-amazon-business",
-      "company": "Amazon",
-      "role": "Sr. Product Manager - Technical, Amazon Business",
+      "id": "bureau-product-manager-rasp",
+      "company": "Bureau",
+      "role": "Product Manager (RASP)",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4504030919",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "ekshvaku-tech-innovations-product-manager-us-healthcare-and-enterprise-saas",
+      "company": "Ekshvaku Tech Innovations",
+      "role": "Product Manager - US Healthcare and Enterprise SAAS",
+      "category": "Core PM",
+      "location": "Hyderabad",
+      "url": "https://www.linkedin.com/jobs/view/4504561620",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "bureau-product-manager-sdk",
+      "company": "Bureau",
+      "role": "Product Manager (SDK)",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4504805084",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "paisabazaar-product-manager-payments",
+      "company": "Paisabazaar",
+      "role": "Product Manager-Payments",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4504588368",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "arivihan-technologies-product-manager",
+      "company": "Arivihan Technologies",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Indore",
+      "url": "https://www.linkedin.com/jobs/view/4502891452",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "cleantech-industry-resources-cir-ai-product-manager",
+      "company": "Cleantech Industry Resources (CIR)",
+      "role": "AI Product Manager",
+      "category": "AI PM",
+      "location": "Chennai",
+      "url": "https://www.linkedin.com/jobs/view/4494143071",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "whatsapp-product-manager-whatsapp-india",
+      "company": "WhatsApp",
+      "role": "Product Manager, WhatsApp - India",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4477778672",
+      "source": "LinkedIn",
+      "featured": true
+    },
+    {
+      "id": "olx-india-product-manager",
+      "company": "OLX India",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4502858226",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "aspire-product-manager-stablecoin",
+      "company": "Aspire",
+      "role": "Product Manager - StableCoin",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4502846411",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "sumo-logic-senior-product-manager-i",
+      "company": "Sumo Logic",
+      "role": "Senior Product Manager I",
       "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4490705860",
+      "location": "Noida",
+      "url": "https://www.linkedin.com/jobs/view/4502871137",
       "source": "LinkedIn"
     },
     {
-      "id": "smallcase-associate-product-manager-product-manager-mutual-fund",
-      "company": "smallcase",
-      "role": "Associate Product Manager / Product Manager – Mutual Fund",
-      "category": "APM",
-      "url": "https://www.linkedin.com/jobs/view/4499332288",
+      "id": "biz2x-senior-product-manager-los",
+      "company": "Biz2X",
+      "role": "Senior Product Manager - LOS",
+      "category": "Senior & Lead PM",
+      "location": "Noida",
+      "url": "https://www.linkedin.com/jobs/view/4504581507",
       "source": "LinkedIn"
     },
     {
-      "id": "cricbuzz-com-associate-product-manager",
-      "company": "Cricbuzz.com",
+      "id": "ukg-lead-product-manager",
+      "company": "UKG",
+      "role": "Lead Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Noida",
+      "url": "https://www.linkedin.com/jobs/view/4504042450",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "clearwater-analytics-senior-product-manager",
+      "company": "Clearwater Analytics",
+      "role": "Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Noida",
+      "url": "https://www.linkedin.com/jobs/view/4443878376",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "recrew-ai-technical-product-manager",
+      "company": "Recrew AI",
+      "role": "Technical Product Manager",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4504568589",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "scapia-associate-product-manager",
+      "company": "Scapia",
       "role": "Associate Product Manager",
       "category": "APM",
-      "url": "https://www.linkedin.com/jobs/view/4493013364",
-      "source": "LinkedIn"
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4503667793",
+      "source": "LinkedIn",
+      "featured": true
     },
     {
-      "id": "kissht-associate-product-manager-offbook",
-      "company": "Kissht",
-      "role": "Associate Product Manager – Offbook",
+      "id": "paisabazaar-associate-product-manager",
+      "company": "Paisabazaar",
+      "role": "Associate Product Manager",
       "category": "APM",
-      "url": "https://www.linkedin.com/jobs/view/4500238931",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4502865917",
       "source": "LinkedIn"
     },
     {
-      "id": "addepar-sr-product-manager-trading",
-      "company": "Addepar",
-      "role": "Sr. Product Manager - Trading",
-      "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4475852136",
+      "id": "zoomrx-associate-product-manager",
+      "company": "ZoomRx",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Chennai",
+      "url": "https://www.linkedin.com/jobs/view/4504595104",
       "source": "LinkedIn"
     },
     {
-      "id": "amazon-sr-product-manager-tech-ies-afs",
-      "company": "Amazon",
-      "role": "Sr Product Manager - Tech, IES AFS",
-      "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4497047256",
+      "id": "atlys-product-manager-growth",
+      "company": "Atlys",
+      "role": "Product Manager - Growth",
+      "category": "Core PM",
+      "location": "New Delhi",
+      "url": "https://www.linkedin.com/jobs/view/4503655692",
       "source": "LinkedIn"
     },
     {
-      "id": "qualcomm-senior-android-sw-product-manager",
-      "company": "Qualcomm",
-      "role": "Senior Android SW Product Manager",
-      "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4499363925",
+      "id": "holiday-tribe-product-manager-category-growth",
+      "company": "Holiday Tribe",
+      "role": "Product Manager - Category & Growth",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4501485122",
       "source": "LinkedIn"
     },
     {
-      "id": "snapmint-senior-product-manager-ecommerce",
-      "company": "Snapmint",
-      "role": "Senior Product Manager (Ecommerce)",
-      "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4500258539",
+      "id": "noon-product-manager",
+      "company": "noon",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4504808015",
       "source": "LinkedIn"
     },
     {
-      "id": "amazon-sr-product-manager-ww-mfn-csba",
-      "company": "Amazon",
-      "role": "Sr. Product Manager, WW MFN CSBA",
-      "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4495559568",
+      "id": "mcaffeine-product-manager",
+      "company": "mCaffeine",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4493897761",
       "source": "LinkedIn"
+    },
+    {
+      "id": "idfc-first-bank-product-manager-commercial-vehicles",
+      "company": "IDFC FIRST Bank",
+      "role": "Product Manager-Commercial Vehicles",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4503673232",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "sauce-labs-senior-product-manager",
+      "company": "Sauce Labs",
+      "role": "Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4435575698",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "rempact-associate-product-manager",
+      "company": "Rempact",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4503602919",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "30-sundays-product-manager-consumer-app",
+      "company": "30 Sundays",
+      "role": "Product Manager (Consumer App)",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4503344549",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "google-senior-product-manager-geo-local-data",
+      "company": "Google",
+      "role": "Senior Product Manager, Geo Local Data",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4495098751",
+      "source": "LinkedIn",
+      "featured": true
+    },
+    {
+      "id": "optum-india-senior-technical-product-manager-healthcare-provider",
+      "company": "Optum India",
+      "role": "Senior Technical Product Manager - Healthcare Provider",
+      "category": "Senior & Lead PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4503343422",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "birdeye-senior-product-manager-voice-ai",
+      "company": "Birdeye",
+      "role": "Senior Product Manager, Voice AI",
+      "category": "AI PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4485861923",
+      "source": "LinkedIn",
+      "featured": true
+    },
+    {
+      "id": "mirchi-product-manager",
+      "company": "Mirchi",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Noida",
+      "url": "https://www.linkedin.com/jobs/view/4504335228",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "makemytrip-associate-product-manager",
+      "company": "MakeMyTrip",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4504332437",
+      "source": "LinkedIn",
+      "featured": true
+    },
+    {
+      "id": "creditsea-associate-product-manager-repayments-collections",
+      "company": "CreditSea",
+      "role": "Associate Product Manager (Repayments & Collections)",
+      "category": "APM",
+      "location": "Raipur",
+      "url": "https://www.linkedin.com/jobs/view/4504327503",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "open-links-foundation-associate-product-manager",
+      "company": "Open Links Foundation",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Maharashtra",
+      "url": "https://www.linkedin.com/jobs/view/4503311840",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "dbs-bank-senior-associate-product-manager-loan-against-property-consumer-banking",
+      "company": "DBS Bank",
+      "role": "Senior Associate, Product Manager, Loan Against Property , Consumer Banking Group",
+      "category": "Senior & Lead PM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4443367545",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "u-s-bank-product-manager",
+      "company": "U.S. Bank",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Chennai",
+      "url": "https://www.linkedin.com/jobs/view/4504113742",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "innovapptive-inc-product-manager",
+      "company": "Innovapptive Inc",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Hyderabad",
+      "url": "https://www.linkedin.com/jobs/view/4503979304",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "umanist-na-product-manager",
+      "company": "Umanist NA",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "New Delhi",
+      "url": "https://www.linkedin.com/jobs/view/4502974885",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "haber-associate-product-manager",
+      "company": "Haber",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Pune",
+      "url": "https://www.linkedin.com/jobs/view/4503948229",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "umanist-na-associate-product-manager",
+      "company": "Umanist NA",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4502974884",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "purplle-com-associate-product-manager-supply-chain-logistics-b2b",
+      "company": "Purplle.com",
+      "role": "Associate Product Manager - Supply Chain (Logistics B2B)",
+      "category": "APM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4502076202",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "purplle-com-associate-product-manager-supply-chain-wms",
+      "company": "Purplle.com",
+      "role": "Associate Product Manager - Supply Chain (WMS)",
+      "category": "APM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4502059862",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "tp-ai-product-manager",
+      "company": "TP",
+      "role": "AI Product Manager",
+      "category": "AI PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4503952660",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "idfc-first-bank-product-manager-customer-life-cycle-msme",
+      "company": "IDFC FIRST Bank",
+      "role": "Product Manager - Customer Life Cycle, MSME",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4495098196",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "cashfree-product-manager-2",
+      "company": "Cashfree",
+      "role": "Product Manager 2",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4502363494",
+      "source": "LinkedIn",
+      "featured": true
     },
     {
       "id": "phonepe-senior-product-manager",
       "company": "PhonePe",
       "role": "Senior Product Manager",
       "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4497915948",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4485071775",
       "source": "LinkedIn",
       "featured": true
     },
     {
-      "id": "myntra-senior-product-manager-quick-commerece",
-      "company": "Myntra",
-      "role": "Senior Product Manager-Quick Commerece",
-      "category": "Senior & Lead PM",
-      "url": "https://www.linkedin.com/jobs/view/4492022315",
-      "source": "LinkedIn",
-      "featured": true
-    },
-    {
-      "id": "amazon-principal-product-manager-tech-ai-first-tools-international-seller-growth",
+      "id": "amazon-sr-product-manager-tech-global-payroll-product",
       "company": "Amazon",
-      "role": "Principal Product Manager - Tech, AI-First Tools, International Seller Growth",
-      "category": "AI PM",
-      "url": "https://www.linkedin.com/jobs/view/4497808924",
+      "role": "Sr. Product Manager - Tech, Global Payroll Product",
+      "category": "Senior & Lead PM",
+      "location": "Hyderabad",
+      "url": "https://www.linkedin.com/jobs/view/4503761109",
       "source": "LinkedIn",
       "featured": true
     },
     {
-      "id": "infosys-product-manager-ai-platform",
-      "company": "Infosys",
-      "role": "Product Manager-AI Platform",
-      "category": "AI PM",
-      "url": "https://www.linkedin.com/jobs/view/4483211875",
+      "id": "makemytrip-product-manager-hotels",
+      "company": "MakeMyTrip",
+      "role": "Product Manager (Hotels)",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4478795223",
+      "source": "LinkedIn",
+      "featured": true
+    },
+    {
+      "id": "meesho-product-manager-ii",
+      "company": "Meesho",
+      "role": "Product Manager II",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4503478542",
+      "source": "LinkedIn",
+      "featured": true
+    },
+    {
+      "id": "makemytrip-associate-product-manager-connect",
+      "company": "MakeMyTrip",
+      "role": "Associate Product Manager - Connect",
+      "category": "APM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4495282839",
       "source": "LinkedIn"
     },
     {
-      "id": "yesmadam-yes-madam-ai-product-manager",
-      "company": "YesMadam",
-      "role": "Yes Madam - AI Product Manager",
-      "category": "AI PM",
-      "url": "https://www.linkedin.com/jobs/view/4500086760",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "nextdimension-ai-ai-product-manager",
-      "company": "NextDimension AI",
-      "role": "AI Product Manager",
-      "category": "AI PM",
-      "url": "https://www.linkedin.com/jobs/view/4499044388",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "mavenir-principal-product-manager-neocloud-ai-platform-agentic-applications",
-      "company": "Mavenir",
-      "role": "Principal Product Manager, NeoCloud AI Platform & Agentic Applications",
-      "category": "AI PM",
-      "url": "https://www.linkedin.com/jobs/view/4499338997",
-      "source": "LinkedIn"
-    },
-    {
-      "id": "sailpoint-product-manager",
-      "company": "SailPoint",
+      "id": "spinny-product-manager",
+      "company": "Spinny",
       "role": "Product Manager",
       "category": "Core PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010348387926",
-      "source": "Glassdoor"
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4502426493",
+      "source": "LinkedIn"
     },
     {
-      "id": "drc-systems-india-associate-product-manager-hrms-hr-technology",
-      "company": "DRC Systems India",
-      "role": "Associate Product Manager – HRMS & HR Technology",
-      "category": "APM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010347921830",
-      "source": "Glassdoor"
-    },
-    {
-      "id": "google-senior-product-manager-gpay",
-      "company": "Google",
-      "role": "Senior Product Manager, GPay",
+      "id": "duck-creek-technologies-senior-product-manager",
+      "company": "Duck Creek Technologies",
+      "role": "Senior Product Manager",
       "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010348489304",
-      "source": "Glassdoor",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4502002815",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "optum-senior-technical-product-manager",
+      "company": "Optum",
+      "role": "Senior Technical Product Manager,",
+      "category": "Senior & Lead PM",
+      "location": "Noida",
+      "url": "https://www.linkedin.com/jobs/view/4502039196",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "expertrons-delhi-technical-product-manager-saas-0-to-1",
+      "company": "Expertrons Delhi",
+      "role": "Technical Product Manager, SaaS (0 to 1)",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.linkedin.com/jobs/view/4502366675",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "meesho-product-manager-i",
+      "company": "Meesho",
+      "role": "Product Manager I",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4503483396",
+      "source": "LinkedIn",
       "featured": true
     },
     {
-      "id": "siemens-technical-product-manager-senior",
-      "company": "Siemens",
-      "role": "Technical Product Manager - Senior",
-      "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010348086114",
-      "source": "Glassdoor"
+      "id": "jobgether-associate-product-manager",
+      "company": "Jobgether",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "India",
+      "url": "https://www.linkedin.com/jobs/view/4502312461",
+      "source": "LinkedIn"
     },
     {
-      "id": "nielseniq-senior-product-manager",
-      "company": "NielsenIQ",
+      "id": "datavruti-associate-product-manager-vendor-connect",
+      "company": "datavruti",
+      "role": "Associate Product Manager - Vendor Connect",
+      "category": "APM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4502337827",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "arivupro-product-manager-edtech-ai-innovation",
+      "company": "ArivuPro",
+      "role": "Product Manager | EdTech & AI Innovation",
+      "category": "AI PM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4503933856",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "spotnana-product-manager-ii",
+      "company": "Spotnana",
+      "role": "Product Manager II",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.linkedin.com/jobs/view/4487053498",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "kissht-product-manager-upi",
+      "company": "Kissht",
+      "role": "Product Manager - UPI",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.linkedin.com/jobs/view/4503465943",
+      "source": "LinkedIn"
+    },
+    {
+      "id": "quantabase-technologies-senior-product-owner-digital-engineering-product-manager",
+      "company": "Quantabase Technologies",
+      "role": "Senior Product Owner / Digital Engineering Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "http://in.indeed.com/job/senior-product-owner-digital-engineering-product-manager-b0e560ee6749b60d",
+      "source": "Indeed"
+    },
+    {
+      "id": "zivira-labs-private-limited-product-manager",
+      "company": "Zivira Labs Private Limited",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "http://in.indeed.com/job/product-manager-7df411ecb8b5c459",
+      "source": "Indeed"
+    },
+    {
+      "id": "hirezy-product-manager-builder-pm",
+      "company": "Hirezy",
+      "role": "Product Manager (Builder PM)",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "http://in.indeed.com/job/product-manager-builder-pm-25205e6224b5b4ba",
+      "source": "Indeed"
+    },
+    {
+      "id": "hawkmartech-technical-product-manager",
+      "company": "Hawkmartech",
+      "role": "Technical Product Manager",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "http://in.indeed.com/job/technical-product-manager-4ae7ba4c3b5ebdd4",
+      "source": "Indeed"
+    },
+    {
+      "id": "zivira-labs-private-limited-group-product-manager",
+      "company": "Zivira Labs Private Limited",
+      "role": "Group Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Mumbai",
+      "url": "http://in.indeed.com/job/group-product-manager-1a824b358a78bb2e",
+      "source": "Indeed"
+    },
+    {
+      "id": "tech2globe-web-solutions-llp-product-manager-e-commerce",
+      "company": "Tech2Globe Web Solutions LLP",
+      "role": "Product Manager- E Commerce",
+      "category": "Core PM",
+      "location": "Noida",
+      "url": "http://in.indeed.com/job/product-manager-e-commerce-2c85e6b728316b4e",
+      "source": "Indeed"
+    },
+    {
+      "id": "bandhoo-solutions-and-services-pvt-ltd-product-manager-constra",
+      "company": "Bandhoo Solutions and Services Pvt Ltd",
+      "role": "Product Manager – CONSTRA",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "http://in.indeed.com/job/product-manager-constra-136c6acb3916b28a",
+      "source": "Indeed"
+    },
+    {
+      "id": "nooh-product-manager",
+      "company": "nooh",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Jaipur",
+      "url": "http://in.indeed.com/job/product-manager-5265216ade3c7b32",
+      "source": "Indeed"
+    },
+    {
+      "id": "care-health-insurance-product-manager",
+      "company": "Care Health Insurance",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.naukri.com/job-listings-product-manager-care-health-insurance-gurugram-1-to-3-years-231226017769",
+      "source": "Naukri"
+    },
+    {
+      "id": "delhivery-product-manager-senior-product-manager",
+      "company": "Delhivery",
+      "role": "Product Manager/ Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Gurugram",
+      "url": "https://www.naukri.com/job-listings-product-manager-senior-product-manager-delhivery-gurugram-2-to-7-years-231226015654",
+      "source": "Naukri",
+      "featured": true
+    },
+    {
+      "id": "isolved-hcm-associate-product-manager",
+      "company": "Isolved Hcm",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Hyderabad",
+      "url": "https://www.naukri.com/job-listings-associate-product-manager-isolved-hcm-hyderabad-6-to-10-years-161126002665",
+      "source": "Naukri"
+    },
+    {
+      "id": "xpress-health-associate-product-manager",
+      "company": "Xpress Health",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Kochi",
+      "url": "https://www.naukri.com/job-listings-associate-product-manager-xpress-health-kochi-1-to-3-years-231226019719",
+      "source": "Naukri"
+    },
+    {
+      "id": "ubs-group-product-manager",
+      "company": "UBS Group",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Pune",
+      "url": "https://www.naukri.com/job-listings-product-manager-ubs-india-pune-0-to-4-years-221226502373",
+      "source": "Naukri"
+    },
+    {
+      "id": "simpel-techlabs-product-manager",
+      "company": "Simpel Techlabs",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-product-manager-simpel-techlabs-bengaluru-4-to-9-years-221226504331",
+      "source": "Naukri"
+    },
+    {
+      "id": "grihum-housing-finance-product-manager",
+      "company": "Grihum Housing Finance",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-product-manager-grihum-housing-finance-ltd-mumbai-3-to-6-years-221226501501",
+      "source": "Naukri"
+    },
+    {
+      "id": "cartrade-product-manager",
+      "company": "CarTrade",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Navi Mumbai",
+      "url": "https://www.naukri.com/job-listings-product-manager-cartrade-navi-mumbai-2-to-5-years-231126002591",
+      "source": "Naukri"
+    },
+    {
+      "id": "policybazaar-product-manager",
+      "company": "Policybazaar",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.naukri.com/job-listings-product-manager-policybazaar-noida-gurugram-delhi-ncr-4-to-8-years-221226019189",
+      "source": "Naukri"
+    },
+    {
+      "id": "swingtel-communications-product-manager",
+      "company": "Swingtel Communications",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.naukri.com/job-listings-product-manager-swingtel-communications-pvt-ltd-pune-gurugram-bengaluru-4-to-9-years-221226930031",
+      "source": "Naukri"
+    },
+    {
+      "id": "axis-bank-product-manager-agri-msme-lending",
+      "company": "Axis Bank",
+      "role": "Product Manager (Agri & MSME Lending)",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-product-manager-agri-msme-lending-axis-bank-mumbai-all-areas-7-to-10-years-150926019409",
+      "source": "Naukri"
+    },
+    {
+      "id": "physicswallah-sr-product-manager",
+      "company": "Physicswallah",
+      "role": "Sr Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Noida",
+      "url": "https://www.naukri.com/job-listings-sr-product-manager-pw-noida-bengaluru-3-to-9-years-221226503649",
+      "source": "Naukri"
+    },
+    {
+      "id": "visa-consolidated-support-services-india-sr-product-manager",
+      "company": "Visa Consolidated Support Services India",
+      "role": "Sr Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-sr-product-manager-visa-consolidated-support-services-india-pvt-ltd-bengaluru-5-to-10-years-221226927879",
+      "source": "Naukri"
+    },
+    {
+      "id": "qloron-technology-senior-product-manager",
+      "company": "Qloron Technology",
       "role": "Senior Product Manager",
       "category": "Senior & Lead PM",
-      "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010348149600",
-      "source": "Glassdoor"
+      "location": "Nagpur",
+      "url": "https://www.naukri.com/job-listings-senior-product-manager-qloron-pvt-ltd-nagpur-10-to-15-years-221226504295",
+      "source": "Naukri"
+    },
+    {
+      "id": "tech-mahindra-ai-ops-product-manager",
+      "company": "Tech Mahindra",
+      "role": "AI Ops Product Manager",
+      "category": "AI PM",
+      "location": "Hyderabad",
+      "url": "https://www.naukri.com/job-listings-ai-ops-product-manager-tech-mahindra-hyderabad-chennai-bengaluru-8-to-13-years-181126021772",
+      "source": "Naukri"
+    },
+    {
+      "id": "hipotz-product-manager-new-business-policy-issuance-life-insurance",
+      "company": "Hipotz",
+      "role": "Product Manager - New Business & Policy Issuance | Life Insurance",
+      "category": "Core PM",
+      "location": "Navi Mumbai",
+      "url": "https://www.naukri.com/job-listings-product-manager-new-business-policy-issuance-life-insurance-hipotz-thane-navi-mumbai-7-to-12-years-221226024918",
+      "source": "Naukri"
+    },
+    {
+      "id": "axis-bank-product-manager-policy-inclusion-bharat-banking-retail-assets",
+      "company": "Axis Bank",
+      "role": "Product Manager  Policy & Inclusion Bharat Banking Retail Assets",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-product-manager-policy-inclusion-bharat-banking-retail-assets-axis-bank-mumbai-all-areas-8-to-12-years-151026033987",
+      "source": "Naukri"
+    },
+    {
+      "id": "axis-bank-product-manager-retail-asset-cross-sell-bharat-banking",
+      "company": "Axis Bank",
+      "role": "Product Manager - Retail Asset & Cross sell (Bharat Banking)",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-product-manager-retail-asset-cross-sell-bharat-banking-axis-bank-mumbai-all-areas-7-to-10-years-131026047476",
+      "source": "Naukri"
+    },
+    {
+      "id": "makemytrip-product-manager",
+      "company": "Makemytrip",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-product-manager-makemytrip-india-pvt-ltd-bengaluru-2-to-4-years-211226504100",
+      "source": "Naukri"
+    },
+    {
+      "id": "quest-global-product-manager",
+      "company": "Quest Global",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-product-manager-quest-global-engineering-services-private-limited-mumbai-4-to-6-years-211226506849",
+      "source": "Naukri"
+    },
+    {
+      "id": "narayana-health-nh-associate-product-manager",
+      "company": "Narayana Health (NH)",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-associate-product-manager-narayana-hrudayalaya-limited-bengaluru-1-to-6-years-211226011925",
+      "source": "Naukri"
+    },
+    {
+      "id": "walmart-staff-product-manager",
+      "company": "Walmart",
+      "role": "STAFF, PRODUCT MANAGER",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-staff-product-manager-walmart-labs-bengaluru-7-to-12-years-211226505999",
+      "source": "Naukri"
+    },
+    {
+      "id": "walmart-principal-product-manager",
+      "company": "Walmart",
+      "role": "PRINCIPAL, PRODUCT MANAGER",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-principal-product-manager-walmart-labs-bengaluru-15-to-20-years-211226504232",
+      "source": "Naukri"
+    },
+    {
+      "id": "indian-banks-digital-infrastructure-company-product-manager",
+      "company": "Indian Banks Digital Infrastructure Company",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-product-manager-ibdic-indian-banks-digital-infrastructure-company-mumbai-10-to-12-years-211226503715",
+      "source": "Naukri"
+    },
+    {
+      "id": "mobileware-technologies-sr-associate-product-manager-cards",
+      "company": "Mobileware Technologies",
+      "role": "Sr. Associate- Product manager (Cards)",
+      "category": "Senior & Lead PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-sr-associate-product-manager-cards-mobileware-technologies-mumbai-3-to-5-years-211226006073",
+      "source": "Naukri"
+    },
+    {
+      "id": "cornerstone-senior-product-manager",
+      "company": "Cornerstone",
+      "role": "Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Hyderabad",
+      "url": "https://www.naukri.com/job-listings-senior-product-manager-cornerstone-ondemand-enterprise-indiaprivate-limited-hyderabad-5-to-10-years-211226922727",
+      "source": "Naukri"
+    },
+    {
+      "id": "mercari-senior-technical-product-manager-cs-trust-safety",
+      "company": "Mercari",
+      "role": "Senior Technical Product Manager - CS & Trust & Safety",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-senior-technical-product-manager-cs-trust-safety-mercari-india-bengaluru-6-to-11-years-211226505896",
+      "source": "Naukri"
+    },
+    {
+      "id": "haber-associate-product-manager-mt-fuji",
+      "company": "Haber",
+      "role": "Associate, Product Manager - Mt.Fuji",
+      "category": "APM",
+      "location": "Pune",
+      "url": "https://www.naukri.com/job-listings-associate-product-manager-mt-fuji-haber-pune-1-to-3-years-211226503720",
+      "source": "Naukri"
+    },
+    {
+      "id": "atlassian-principal-product-manager-cmk-encryption-platform",
+      "company": "Atlassian",
+      "role": "Principal Product Manager (CMK/Encryption Platform)",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-principal-product-manager-cmk-encryption-platform-atlassian-bengaluru-14-to-20-years-211226503135",
+      "source": "Naukri",
+      "featured": true
+    },
+    {
+      "id": "kotak-mahindra-bank-product-manager-ho",
+      "company": "Kotak Mahindra Bank",
+      "role": "Product Manager (HO)",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-product-manager-kotak-mahindra-bank-mumbai-all-areas-3-to-6-years-191226013977",
+      "source": "Naukri"
+    },
+    {
+      "id": "livspace-product-manager",
+      "company": "Livspace",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-product-manager-livspace-bengaluru-2-to-6-years-181226025834",
+      "source": "Naukri"
+    },
+    {
+      "id": "jiohotstar-sr-product-manager",
+      "company": "JioHotstar",
+      "role": "Sr Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-sr-product-manager-disney-hotstar-bengaluru-4-to-6-years-181226501604",
+      "source": "Naukri",
+      "featured": true
+    },
+    {
+      "id": "urban-company-uc-associate-product-manager-product-manager",
+      "company": "Urban Company (UC)",
+      "role": "Associate Product Manager/Product Manager",
+      "category": "APM",
+      "location": "Gurugram",
+      "url": "https://www.naukri.com/job-listings-associate-product-manager-product-manager-urban-company-uc-gurugram-bengaluru-2-to-4-years-181226029323",
+      "source": "Naukri",
+      "featured": true
+    },
+    {
+      "id": "s-p-global-market-intelligence-regulatory-reporting-product-manager",
+      "company": "S&P Global Market Intelligence",
+      "role": "Regulatory Reporting Product Manager",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.naukri.com/job-listings-regulatory-reporting-product-manager-s-p-capital-iq-india-pvt-ltd-gurugram-6-to-8-years-181226914087",
+      "source": "Naukri"
+    },
+    {
+      "id": "mobikwik-product-manager-wallet",
+      "company": "Mobikwik",
+      "role": "Product Manager - Wallet",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.naukri.com/job-listings-product-manager-wallet-mobikwik-gurugram-3-to-5-years-181226012282",
+      "source": "Naukri"
+    },
+    {
+      "id": "mobikwik-product-manager-kyc-onboarding",
+      "company": "Mobikwik",
+      "role": "Product Manager - KYC & Onboarding",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.naukri.com/job-listings-product-manager-kyc-onboarding-mobikwik-gurugram-3-to-5-years-181226012186",
+      "source": "Naukri"
+    },
+    {
+      "id": "icici-lombard-senior-product-manager",
+      "company": "ICICI Lombard",
+      "role": "Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-senior-product-manager-icici-lombard-mumbai-5-to-8-years-181226016581",
+      "source": "Naukri"
+    },
+    {
+      "id": "zscaler-softech-senior-product-manager",
+      "company": "Zscaler Softech",
+      "role": "Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-senior-product-manager-zscaler-bengaluru-3-to-5-years-181226010822",
+      "source": "Naukri"
+    },
+    {
+      "id": "luxoft-senior-product-manager-product-owner",
+      "company": "Luxoft",
+      "role": "Senior Product Manager/Product Owner",
+      "category": "Senior & Lead PM",
+      "location": "Pune",
+      "url": "https://www.naukri.com/job-listings-senior-product-manager-product-owner-luxoft-pune-10-to-19-years-181226019314",
+      "source": "Naukri"
+    },
+    {
+      "id": "sitetracker-senior-product-manager-telecom-energy-experience",
+      "company": "Sitetracker",
+      "role": "Senior Product Manager - Telecom/Energy Experience",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-senior-product-manager-telecom-energy-experience-sitetracker-bengaluru-7-to-12-years-181226031153",
+      "source": "Naukri"
+    },
+    {
+      "id": "duck-creek-technologies-sr-product-manager",
+      "company": "Duck Creek Technologies",
+      "role": "Sr Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-sr-product-manager-duck-creek-payments-mumbai-5-to-9-years-181226500767",
+      "source": "Naukri"
+    },
+    {
+      "id": "pfizer-sr-manager-data-ai-technical-product-owner",
+      "company": "Pfizer",
+      "role": "Sr Manager, Data & AI Technical Product Owner",
+      "category": "AI PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-sr-manager-data-ai-technical-product-owner-pfizer-mumbai-7-to-12-years-181226504207",
+      "source": "Naukri"
+    },
+    {
+      "id": "cheq-digital-associate-product-manager",
+      "company": "Cheq Digital",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-associate-product-manager-cheq-digital-private-limited-bengaluru-1-to-3-years-181226501448",
+      "source": "Naukri"
+    },
+    {
+      "id": "icici-lombard-lead-product-manager-mobile",
+      "company": "ICICI Lombard",
+      "role": "Lead Product Manager - Mobile",
+      "category": "Senior & Lead PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-lead-product-manager-mobile-icici-lombard-mumbai-6-to-10-years-181226021290",
+      "source": "Naukri"
+    },
+    {
+      "id": "predii-product-manager",
+      "company": "Predii",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Hyderabad",
+      "url": "https://www.naukri.com/job-listings-product-manager-predii-india-private-limited-hyderabad-7-to-10-years-171226502547",
+      "source": "Naukri"
+    },
+    {
+      "id": "walmart-product-manager",
+      "company": "Walmart",
+      "role": "PRODUCT MANAGER",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-product-manager-walmart-labs-bengaluru-9-to-14-years-171226502396",
+      "source": "Naukri",
+      "featured": true
+    },
+    {
+      "id": "applied-materials-product-manager",
+      "company": "Applied Materials",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-product-manager-applied-materials-india-private-limited-bengaluru-4-to-9-years-171226929120",
+      "source": "Naukri"
+    },
+    {
+      "id": "redbus-product-manager",
+      "company": "Redbus",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-product-manager-redbus-bengaluru-2-to-4-years-171226025183",
+      "source": "Naukri"
+    },
+    {
+      "id": "olyv-product-manager",
+      "company": "Olyv",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-product-manager-olyv-india-formerly-smartcoin-bengaluru-3-to-7-years-171226503709",
+      "source": "Naukri"
+    },
+    {
+      "id": "commenda-product-manager",
+      "company": "Commenda",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-product-manager-commenda-bengaluru-8-to-12-years-171226502316",
+      "source": "Naukri"
+    },
+    {
+      "id": "te-connectivity-product-manager-i",
+      "company": "TE Connectivity",
+      "role": "PRODUCT MANAGER I",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-product-manager-i-te-connectivity-india-private-limited-bengaluru-3-to-4-years-171226929054",
+      "source": "Naukri"
+    },
+    {
+      "id": "te-connectivity-product-manager-commercial-transformation",
+      "company": "TE Connectivity",
+      "role": "Product Manager, Commercial Transformation",
+      "category": "Core PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-product-manager-commercial-transformation-te-connectivity-india-private-limited-bengaluru-8-to-13-years-171226929002",
+      "source": "Naukri"
+    },
+    {
+      "id": "incedo-product-manager",
+      "company": "Incedo",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Gurugram",
+      "url": "https://www.naukri.com/job-listings-product-manager-incedo-gurugram-10-to-15-years-171226027641",
+      "source": "Naukri"
+    },
+    {
+      "id": "harvard-business-publishing-product-manager",
+      "company": "Harvard Business Publishing",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-product-manager-harvard-business-publishing-mumbai-4-to-9-years-171226504084",
+      "source": "Naukri"
+    },
+    {
+      "id": "harvard-business-review-product-manager",
+      "company": "Harvard Business Review",
+      "role": "Product Manager",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-product-manager-harvard-business-review-mumbai-4-to-9-years-171226503831",
+      "source": "Naukri"
+    },
+    {
+      "id": "national-payments-corporation-of-india-npci-ai-product-manager-senior-role",
+      "company": "National Payments Corporation of India (NPCI)",
+      "role": "AI Product Manager-Senior Role",
+      "category": "AI PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-ai-product-manager-senior-role-national-payments-corporation-of-india-npci-mumbai-all-areas-8-to-13-years-171226019535",
+      "source": "Naukri",
+      "featured": true
+    },
+    {
+      "id": "cvent-senior-product-manager-salesforce-integration",
+      "company": "Cvent",
+      "role": "Senior Product Manager (Salesforce Integration)",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-senior-product-manager-salesforce-integration-cvent-bengaluru-delhi-ncr-12-to-16-years-171226019244",
+      "source": "Naukri"
+    },
+    {
+      "id": "wabtec-senior-product-manager",
+      "company": "Wabtec",
+      "role": "Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Hosur",
+      "url": "https://www.naukri.com/job-listings-senior-product-manager-wabtec-corporation-hosur-15-to-20-years-171226016907",
+      "source": "Naukri"
+    },
+    {
+      "id": "fusion-business-solutions-senior-product-manager",
+      "company": "Fusion Business Solutions",
+      "role": "Senior Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Udaipur",
+      "url": "https://www.naukri.com/job-listings-senior-product-manager-fusion-business-solutions-udaipur-8-to-12-years-171226035268",
+      "source": "Naukri"
+    },
+    {
+      "id": "silvermine-sr-product-manager",
+      "company": "Silvermine",
+      "role": "Sr Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-sr-product-manager-silvermine-software-india-pvt-ltd-bengaluru-6-to-11-years-171226503638",
+      "source": "Naukri"
+    },
+    {
+      "id": "principal-financial-group-senior-associate-product-manager",
+      "company": "Principal Financial Group",
+      "role": "Senior Associate Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Pune",
+      "url": "https://www.naukri.com/job-listings-senior-associate-product-manager-principal-global-services-pvt-ltd-pune-5-to-8-years-171226021952",
+      "source": "Naukri"
+    },
+    {
+      "id": "nutanix-sr-product-manager",
+      "company": "Nutanix",
+      "role": "Sr Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-sr-product-manager-nutanix-india-technologies-private-limited-bengaluru-5-to-10-years-171226502338",
+      "source": "Naukri"
+    },
+    {
+      "id": "athenahealth-senior-product-manager-value-based-care-analytics",
+      "company": "athenahealth",
+      "role": "Senior Product Manager - Value Based Care Analytics",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-senior-product-manager-value-based-care-analytics-athenahealth-technology-private-limited-bengaluru-10-to-15-years-171226928768",
+      "source": "Naukri"
+    },
+    {
+      "id": "ge-vernova-sr-technical-product-manager",
+      "company": "GE VERNOVA",
+      "role": "Sr Technical Product Manager",
+      "category": "Senior & Lead PM",
+      "location": "Bengaluru",
+      "url": "https://www.naukri.com/job-listings-sr-technical-product-manager-ge-renewable-energy-technologies-private-limited-bengaluru-7-to-11-years-171226934782",
+      "source": "Naukri"
+    },
+    {
+      "id": "factset-associate-product-manager",
+      "company": "FactSet",
+      "role": "Associate Product Manager",
+      "category": "APM",
+      "location": "Hyderabad",
+      "url": "https://www.naukri.com/job-listings-associate-product-manager-factset-systems-india-pvt-ltd-hyderabad-5-to-8-years-171226502213",
+      "source": "Naukri"
+    },
+    {
+      "id": "physicswallah-associate-product-manager-apm",
+      "company": "Physicswallah",
+      "role": "Associate Product Manager (APM)",
+      "category": "APM",
+      "location": "Noida",
+      "url": "https://www.naukri.com/job-listings-associate-product-manager-apm-pw-noida-1-to-3-years-171226500216",
+      "source": "Naukri"
+    },
+    {
+      "id": "luxoft-technical-product-manager",
+      "company": "Luxoft",
+      "role": "Technical Product Manager",
+      "category": "Core PM",
+      "location": "Mumbai",
+      "url": "https://www.naukri.com/job-listings-technical-product-manager-luxoft-india-llp-mumbai-pune-chennai-8-to-13-years-171226929107",
+      "source": "Naukri"
     }
   ]
 }

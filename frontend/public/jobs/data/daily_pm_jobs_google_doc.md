@@ -1,178 +1,83 @@
-# StepSmart Daily PM Job Board Digest
-**Date:** October 18, 2026 | **Total Fresh Openings:** 79 Verified Roles
-**Sources:** LinkedIn, Naukri, Instahyre, Glassdoor, Indeed, YC Startups
+# StepSmart Daily PM Job Board Digest — December 23, 2026
+**Total Fresh Openings:** 77 Verified Roles
 
 ---
 
-## 📋 Verified Product Management Jobs
+## 📲 LinkedIn-Ready Format (Direct Copy-Paste)
 
-| # | Company | Job Title | Location | Source | Post Date | Apply Link |
-|---|---------|-----------|----------|--------|-----------|------------|
-| 1 | **Altimate AI** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-446546-product-manager-at-altimate-ai-bangalore/) |
-| 2 | **Amazon** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-414306-product-manager-at-amazon-bangalore/) |
-| 3 | **AppsForBharat** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-434375-senior-product-manager-at-appsforbharat-work-from-home/) |
-| 4 | **Arintra** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-445182-senior-product-manager-at-arintra-bangalore/) |
-| 5 | **Arintra** | Senior Product Manager - Data Platform | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-446134-senior-product-manager-data-platform-at-arintra-bangalore/) |
-| 6 | **AuctionIt** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-439724-product-manager-at-auctionit-noida/) |
-| 7 | **Axi** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-445991-product-manager-at-axi-bangalore/) |
-| 8 | **Axi** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-445940-senior-product-manager-at-axi-bangalore/) |
-| 9 | **Big Assets Infra** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-427668-product-manager-at-big-assets-infra-bangalore/) |
-| 10 | **Binocs.co** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-442713-associate-product-manager-at-binocs-2-bangalore/) |
-| 11 | **Birla Pivot** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-443733-senior-product-manager-at-birla-pivot-bangalore/) |
-| 12 | **Birla Pivot** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-423855-associate-product-manager-at-birla-pivot-bangalore/) |
-| 13 | **BitScale** | Associate Product Manager - AI | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-437683-associate-product-manager-ai-at-bitscale-delhi-gurgaon-noida/) |
-| 14 | **CIMET** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-419147-associate-product-manager-at-cimet-jaipur/) |
-| 15 | **CapsLock** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-443997-associate-product-manager-at-capslock-bangalore/) |
-| 16 | **CapsLock** | Associate Product Manager - Growth | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-443596-associate-product-manager-growth-at-capslock-bangalore/) |
-| 17 | **CoverSure** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-434926-associate-product-manager-at-coversure-mumbai/) |
-| 18 | **Daloopa** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-445973-senior-product-manager-at-daloopa-noida/) |
-| 19 | **Deutsche Telekom Digital Labs** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-445398-senior-product-manager-at-deutsche-telekom-digital-labs-gurgaon/) |
-| 20 | **Digii** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-446303-product-manager-at-digii-bangalore/) |
-| 21 | **Digii** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-445980-senior-product-manager-at-digii-bangalore/) |
-| 22 | **Digii** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-445975-associate-product-manager-at-digii-bangalore/) |
-| 23 | **Gameberry Labs** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-443939-senior-product-manager-at-gameberry-labs-bangalore/) |
-| 24 | **GeoIQ** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-443506-product-manager-at-geoiq-bangalore/) |
-| 25 | **GeoIQ** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-446767-associate-product-manager-at-geoiq-bangalore/) |
-| 26 | **GobbleCube** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-446304-associate-product-manager-at-gobblecube-gurgaon/) |
-| 27 | **GreyOrange** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-436080-associate-product-manager-at-greyorange-2-gurgaon/) |
-| 28 | **Hyperface** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-442264-associate-product-manager-at-hyperface-bangalore/) |
-| 29 | **JFrog** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-435293-senior-product-manager-at-jfrog-bangalore/) |
-| 30 | **Karta** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-446776-product-manager-at-karta-bangalore/) |
-| 31 | **Klimb.io** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-435710-product-manager-at-klimb-mumbai-navi-mumbai-thane/) |
-| 32 | **MagTapp Technologies** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-436488-associate-product-manager-at-magtapp-technologies-bangalore/) |
-| 33 | **MediBuddy** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-396760-associate-product-manager-at-medibuddy-indore/) |
-| 34 | **Meraki Labs** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-446685-product-manager-at-meraki-labs-bangalore-gurgaon-work-from-home/) |
-| 35 | **Meraki Labs** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-445778-senior-product-manager-at-meraki-labs-bangalore/) |
-| 36 | **Meta** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-435020-senior-product-manager-at-meta-bangalore/) |
-| 37 | **Moonfrog Labs** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-426614-product-manager-at-moonfrog-labs-bangalore/) |
-| 38 | **Mott MacDonald** | People Technology Service and Experience Product Manager | KA, IN | INDEED | 2026-10-18 | [Apply Here](https://in.indeed.com/viewjob?jk=21db3cc48a7ee344) |
-| 39 | **Nasiko** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-435060-product-manager-at-nasiko-bangalore/) |
-| 40 | **Neufin** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-435987-associate-product-manager-at-neufin-bangalore/) |
-| 41 | **OneShot AI** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-429115-senior-product-manager-at-oneshot-ai-bangalore/) |
-| 42 | **PayU** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-416437-product-manager-at-payu-bangalore-gurgaon/) |
-| 43 | **PayU** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-416438-senior-product-manager-at-payu-bangalore-gurgaon/) |
-| 44 | **Playsimple Games** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-435682-product-manager-at-playsimple-games-bangalore/) |
-| 45 | **Purplle** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-447318-product-manager-at-purplle-mumbai/) |
-| 46 | **RISA Labs** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-420276-associate-product-manager-at-risa-labs-bangalore/) |
-| 47 | **Redpin** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-444476-senior-product-manager-at-redpin-hyderabad/) |
-| 48 | **Reliance Jio** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-328461-product-manager-at-reliance-jio-bangalore/) |
-| 49 | **Reliance Jio** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-210609-senior-product-manager-at-reliance-jio-bangalore/) |
-| 50 | **SciFin** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-434279-senior-product-manager-at-scifin-bangalore/) |
-| 51 | **ShareChat** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-414934-associate-product-manager-at-sharechat-bangalore/) |
-| 52 | **Solugenix** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-443387-product-manager-at-solugenix-bangalore/) |
-| 53 | **SpotDraft** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-404215-product-manager-at-spotdraft-bangalore/) |
-| 54 | **SquadStack.ai** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-441788-product-manager-at-squadstack-noida/) |
-| 55 | **Stable Money** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-445868-associate-product-manager-at-stable-money-bangalore/) |
-| 56 | **Tamasha** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-445829-senior-product-manager-at-tamasha-bangalore/) |
-| 57 | **Tekion** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-440977-product-manager-at-tekion-bangalore/) |
-| 58 | **Upstox** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-442598-product-manager-at-upstox-bangalore/) |
-| 59 | **ZAGENO** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-426567-senior-product-manager-at-zageno-bangalore-delhi-noida/) |
-| 60 | **Zluri** | Senior Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-445336-senior-product-manager-at-zluri-bangalore/) |
-| 61 | **axiTrust** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-397145-product-manager-at-axitrust-bangalore/) |
-| 62 | **myHQ** | Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-429245-product-manager-at-myhq-bangalore/) |
-| 63 | **thumpN** | Associate Product Manager | India, India | INSTAHYRE | 2026-10-18 | [Apply Here](https://www.instahyre.com/job-439350-associate-product-manager-at-thumpn-mumbai/) |
-| 64 | **Amazon** | Sr. Product Manager - Tech, AHS | Bengaluru | LINKEDIN | 2026-10-17 | [Apply Here](https://www.linkedin.com/jobs/view/4472047888) |
-| 65 | **Arctic Wolf** | Senior Product Manager - Aurora Exposure Management ASM | Bengaluru | LINKEDIN | 2026-10-17 | [Apply Here](https://www.linkedin.com/jobs/view/4435215843) |
-| 66 | **Bloomerise Placements** | Product Manager - lending, fintech, e-commerce, marketplaces, SaaS | Gurugram, India | NAUKRI | 2026-10-17 | [Apply Here](https://www.naukri.com/job-listings-product-manager-lending-fintech-e-commerce-marketplaces-saas-bloomerise-placements-gurugram-2-to-5-years-171026013742) |
-| 67 | **Carrier** | Technical Product Manager | Bengaluru | LINKEDIN | 2026-10-17 | [Apply Here](https://www.linkedin.com/jobs/view/4478465943) |
-| 68 | **Deloitte** | Senior Product Manager | Hyderabad | LINKEDIN | 2026-10-17 | [Apply Here](https://www.linkedin.com/jobs/view/4477772516) |
-| 69 | **Duck Creek Technologies** | Senior Product Manager, Agentic Application | Bengaluru | LINKEDIN | 2026-10-17 | [Apply Here](https://www.linkedin.com/jobs/view/4470165775) |
-| 70 | **Elixir Cosmetics** | Product Manager | Goregaon, India | NAUKRI | 2026-10-17 | [Apply Here](https://www.naukri.com/job-listings-product-manager-elixir-cosmetics-goregaon-4-to-8-years-171026013768) |
-| 71 | **Google** | Product Manager, Google Pay | Bengaluru | LINKEDIN | 2026-10-17 | [Apply Here](https://www.linkedin.com/jobs/view/4470392237) |
-| 72 | **InCommon** | Senior Product Manager | Chennai | LINKEDIN | 2026-10-17 | [Apply Here](https://www.linkedin.com/jobs/view/4477768734) |
-| 73 | **Priceline** | Senior Product Manager | Mumbai | LINKEDIN | 2026-10-17 | [Apply Here](https://www.linkedin.com/jobs/view/4425296556) |
-| 74 | **Sabre** | Senior Product Manager - Inventory Management | Bengaluru | LINKEDIN | 2026-10-17 | [Apply Here](https://www.linkedin.com/jobs/view/4461653803) |
-| 75 | **TENARAI TECHNOLOGIES PRIVATE LIMITED** | Product Manager | Bengaluru, India | NAUKRI | 2026-10-17 | [Apply Here](https://www.naukri.com/job-listings-product-manager-tenarai-technologies-private-limited-bengaluru-7-to-12-years-250926032584) |
-| 76 | **USV PRIVATE LIMITED** | Product Manager (Pharma) | Mumbai | LINKEDIN | 2026-10-17 | [Apply Here](https://www.linkedin.com/jobs/view/4477790010) |
-| 77 | **WhatsApp** | Product Manager, WhatsApp - India | Bengaluru | LINKEDIN | 2026-10-17 | [Apply Here](https://www.linkedin.com/jobs/view/4477778672) |
-| 78 | **smallcase** | smallcase - AI Product Manager | Bengaluru | LINKEDIN | 2026-10-17 | [Apply Here](https://www.linkedin.com/jobs/view/4480583914) |
-| 79 | **turing** | Product Manager | Remote, IN | INDEED | 2026-10-17 | [Apply Here](https://in.indeed.com/viewjob?jk=6becdcd4283de02f) |
-
----
-
-## 🚀 Role Breakdown by Category
-
-### ⚡ Associate PM / Entry-Level (0-2 yrs) (19 openings)
-- **Binocs.co** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-442713-associate-product-manager-at-binocs-2-bangalore/)
-- **Birla Pivot** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-423855-associate-product-manager-at-birla-pivot-bangalore/)
-- **BitScale** — Associate Product Manager - AI (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-437683-associate-product-manager-ai-at-bitscale-delhi-gurgaon-noida/)
-- **CIMET** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-419147-associate-product-manager-at-cimet-jaipur/)
-- **CapsLock** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-443997-associate-product-manager-at-capslock-bangalore/)
-- **CapsLock** — Associate Product Manager - Growth (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-443596-associate-product-manager-growth-at-capslock-bangalore/)
-- **CoverSure** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-434926-associate-product-manager-at-coversure-mumbai/)
-- **Digii** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-445975-associate-product-manager-at-digii-bangalore/)
-- **GeoIQ** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-446767-associate-product-manager-at-geoiq-bangalore/)
-- **GobbleCube** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-446304-associate-product-manager-at-gobblecube-gurgaon/)
-- **GreyOrange** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-436080-associate-product-manager-at-greyorange-2-gurgaon/)
-- **Hyperface** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-442264-associate-product-manager-at-hyperface-bangalore/)
-- **MagTapp Technologies** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-436488-associate-product-manager-at-magtapp-technologies-bangalore/)
-- **MediBuddy** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-396760-associate-product-manager-at-medibuddy-indore/)
-- **Neufin** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-435987-associate-product-manager-at-neufin-bangalore/)
-- **RISA Labs** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-420276-associate-product-manager-at-risa-labs-bangalore/)
-- **ShareChat** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-414934-associate-product-manager-at-sharechat-bangalore/)
-- **Stable Money** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-445868-associate-product-manager-at-stable-money-bangalore/)
-- **thumpN** — Associate Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-439350-associate-product-manager-at-thumpn-mumbai/)
-
-### 💼 Product Manager / Mid-Level (34 openings)
-- **Altimate AI** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-446546-product-manager-at-altimate-ai-bangalore/)
-- **Amazon** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-414306-product-manager-at-amazon-bangalore/)
-- **AuctionIt** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-439724-product-manager-at-auctionit-noida/)
-- **Axi** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-445991-product-manager-at-axi-bangalore/)
-- **Big Assets Infra** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-427668-product-manager-at-big-assets-infra-bangalore/)
-- **Digii** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-446303-product-manager-at-digii-bangalore/)
-- **GeoIQ** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-443506-product-manager-at-geoiq-bangalore/)
-- **Karta** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-446776-product-manager-at-karta-bangalore/)
-- **Klimb.io** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-435710-product-manager-at-klimb-mumbai-navi-mumbai-thane/)
-- **Meraki Labs** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-446685-product-manager-at-meraki-labs-bangalore-gurgaon-work-from-home/)
-- **Moonfrog Labs** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-426614-product-manager-at-moonfrog-labs-bangalore/)
-- **Mott MacDonald** — People Technology Service and Experience Product Manager (KA, IN | INDEED) [Apply Now](https://in.indeed.com/viewjob?jk=21db3cc48a7ee344)
-- **Nasiko** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-435060-product-manager-at-nasiko-bangalore/)
-- **PayU** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-416437-product-manager-at-payu-bangalore-gurgaon/)
-- **Playsimple Games** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-435682-product-manager-at-playsimple-games-bangalore/)
-- **Purplle** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-447318-product-manager-at-purplle-mumbai/)
-- **Reliance Jio** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-328461-product-manager-at-reliance-jio-bangalore/)
-- **Solugenix** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-443387-product-manager-at-solugenix-bangalore/)
-- **SpotDraft** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-404215-product-manager-at-spotdraft-bangalore/)
-- **SquadStack.ai** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-441788-product-manager-at-squadstack-noida/)
-- **Tekion** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-440977-product-manager-at-tekion-bangalore/)
-- **Upstox** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-442598-product-manager-at-upstox-bangalore/)
-- **axiTrust** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-397145-product-manager-at-axitrust-bangalore/)
-- **myHQ** — Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-429245-product-manager-at-myhq-bangalore/)
-- **Amazon** — Sr. Product Manager - Tech, AHS (Bengaluru | LINKEDIN) [Apply Now](https://www.linkedin.com/jobs/view/4472047888)
-- **Bloomerise Placements** — Product Manager - lending, fintech, e-commerce, marketplaces, SaaS (Gurugram, India | NAUKRI) [Apply Now](https://www.naukri.com/job-listings-product-manager-lending-fintech-e-commerce-marketplaces-saas-bloomerise-placements-gurugram-2-to-5-years-171026013742)
-- **Carrier** — Technical Product Manager (Bengaluru | LINKEDIN) [Apply Now](https://www.linkedin.com/jobs/view/4478465943)
-- **Elixir Cosmetics** — Product Manager (Goregaon, India | NAUKRI) [Apply Now](https://www.naukri.com/job-listings-product-manager-elixir-cosmetics-goregaon-4-to-8-years-171026013768)
-- **Google** — Product Manager, Google Pay (Bengaluru | LINKEDIN) [Apply Now](https://www.linkedin.com/jobs/view/4470392237)
-- **TENARAI TECHNOLOGIES PRIVATE LIMITED** — Product Manager (Bengaluru, India | NAUKRI) [Apply Now](https://www.naukri.com/job-listings-product-manager-tenarai-technologies-private-limited-bengaluru-7-to-12-years-250926032584)
-- **USV PRIVATE LIMITED** — Product Manager (Pharma) (Mumbai | LINKEDIN) [Apply Now](https://www.linkedin.com/jobs/view/4477790010)
-- **WhatsApp** — Product Manager, WhatsApp - India (Bengaluru | LINKEDIN) [Apply Now](https://www.linkedin.com/jobs/view/4477778672)
-- **smallcase** — smallcase - AI Product Manager (Bengaluru | LINKEDIN) [Apply Now](https://www.linkedin.com/jobs/view/4480583914)
-- **turing** — Product Manager (Remote, IN | INDEED) [Apply Now](https://in.indeed.com/viewjob?jk=6becdcd4283de02f)
-
-### 👑 Senior, Lead & Director Roles (26 openings)
-- **AppsForBharat** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-434375-senior-product-manager-at-appsforbharat-work-from-home/)
-- **Arintra** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-445182-senior-product-manager-at-arintra-bangalore/)
-- **Arintra** — Senior Product Manager - Data Platform (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-446134-senior-product-manager-data-platform-at-arintra-bangalore/)
-- **Axi** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-445940-senior-product-manager-at-axi-bangalore/)
-- **Birla Pivot** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-443733-senior-product-manager-at-birla-pivot-bangalore/)
-- **Daloopa** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-445973-senior-product-manager-at-daloopa-noida/)
-- **Deutsche Telekom Digital Labs** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-445398-senior-product-manager-at-deutsche-telekom-digital-labs-gurgaon/)
-- **Digii** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-445980-senior-product-manager-at-digii-bangalore/)
-- **Gameberry Labs** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-443939-senior-product-manager-at-gameberry-labs-bangalore/)
-- **JFrog** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-435293-senior-product-manager-at-jfrog-bangalore/)
-- **Meraki Labs** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-445778-senior-product-manager-at-meraki-labs-bangalore/)
-- **Meta** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-435020-senior-product-manager-at-meta-bangalore/)
-- **OneShot AI** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-429115-senior-product-manager-at-oneshot-ai-bangalore/)
-- **PayU** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-416438-senior-product-manager-at-payu-bangalore-gurgaon/)
-- **Redpin** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-444476-senior-product-manager-at-redpin-hyderabad/)
-- **Reliance Jio** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-210609-senior-product-manager-at-reliance-jio-bangalore/)
-- **SciFin** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-434279-senior-product-manager-at-scifin-bangalore/)
-- **Tamasha** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-445829-senior-product-manager-at-tamasha-bangalore/)
-- **ZAGENO** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-426567-senior-product-manager-at-zageno-bangalore-delhi-noida/)
-- **Zluri** — Senior Product Manager (India, India | INSTAHYRE) [Apply Now](https://www.instahyre.com/job-445336-senior-product-manager-at-zluri-bangalore/)
-- **Arctic Wolf** — Senior Product Manager - Aurora Exposure Management ASM (Bengaluru | LINKEDIN) [Apply Now](https://www.linkedin.com/jobs/view/4435215843)
-- **Deloitte** — Senior Product Manager (Hyderabad | LINKEDIN) [Apply Now](https://www.linkedin.com/jobs/view/4477772516)
-- **Duck Creek Technologies** — Senior Product Manager, Agentic Application (Bengaluru | LINKEDIN) [Apply Now](https://www.linkedin.com/jobs/view/4470165775)
-- **InCommon** — Senior Product Manager (Chennai | LINKEDIN) [Apply Now](https://www.linkedin.com/jobs/view/4477768734)
-- **Priceline** — Senior Product Manager (Mumbai | LINKEDIN) [Apply Now](https://www.linkedin.com/jobs/view/4425296556)
-- **Sabre** — Senior Product Manager - Inventory Management (Bengaluru | LINKEDIN) [Apply Now](https://www.linkedin.com/jobs/view/4461653803)
+Alkem MedTech Pvt. Ltd - Product Manager - https://www.naukri.com/job-listings-product-manager-alkem-medtech-pvt-ltd-mumbai-5-to-10-years-310826011823
+Azisly.ai - Product Manager - https://www.linkedin.com/jobs/view/4504654816
+Care Health Insurance - Product Manager - https://www.naukri.com/job-listings-product-manager-care-health-insurance-gurugram-1-to-3-years-231226017769
+Commvault - Principal Product Manager, Recovery Orchestration - https://in.indeed.com/viewjob?jk=939ee51d808dfd01
+Delhivery - Product Manager/ Senior Product Manager - https://www.naukri.com/job-listings-product-manager-senior-product-manager-delhivery-gurugram-2-to-7-years-231226015654
+Guidewire - Sr. Product Manager [App Platform] - https://in.indeed.com/viewjob?jk=f1cc7b8450d152f4
+Ipca - Senior Product Manager - https://www.naukri.com/job-listings-senior-product-manager-ipca-mumbai-4-to-6-years-231226014166
+Isolved Hcm - Associate Product Manager - https://www.naukri.com/job-listings-associate-product-manager-isolved-hcm-hyderabad-6-to-10-years-161126002665
+JiBe ERP - Product Manager - https://www.linkedin.com/jobs/view/4504656243
+Jobaaj Com - Product Manager - https://www.naukri.com/job-listings-product-manager-jobaaj-com-udaipur-8-to-13-years-231226017321
+Kapture CX - Associate Product Manager - https://www.linkedin.com/jobs/view/4496729936
+LogiNext - Senior Product Manager - https://www.linkedin.com/jobs/view/4098519687
+Lxme - Product Manager - https://www.linkedin.com/jobs/view/4503587122
+PALMONAS - Associate Product Manager - https://www.linkedin.com/jobs/view/4503587091
+Reltio - Senior Product Manager - https://in.indeed.com/viewjob?jk=12dc2e40d1ad670f
+Reltio - Principal Product Manager - https://in.indeed.com/viewjob?jk=56df3a364aa501ef
+Staffnix - Product manager Tier 1 MBA college - https://www.linkedin.com/jobs/view/4504665532
+Stupa Sports - Associate Product Manager- Product and UI/UX Designer - https://www.linkedin.com/jobs/view/4504642269
+Xpress Health - Associate Product Manager - https://www.naukri.com/job-listings-associate-product-manager-xpress-health-kochi-1-to-3-years-231226019719
+ABB - (80 - 100%) Product Manager - https://in.indeed.com/viewjob?jk=66bf72391f9805b4
+Aegis Consultants - Product Manager - https://in.indeed.com/viewjob?jk=d7f4189dd9c3eb6d
+Amazon - Senior Product Manager, Tech, Amazon Now - https://www.linkedin.com/jobs/view/4505438834
+Axis Bank - Product Manager (Agri & MSME Lending) - https://www.naukri.com/job-listings-product-manager-agri-msme-lending-axis-bank-mumbai-all-areas-7-to-10-years-150926019409
+Axis Bank - Product Manager  Policy & Inclusion Bharat Banking Retail Assets - https://www.naukri.com/job-listings-product-manager-policy-inclusion-bharat-banking-retail-assets-axis-bank-mumbai-all-areas-8-to-12-years-151026033987
+Axis Bank - Product Manager - Retail Asset & Cross sell (Bharat Banking) - https://www.naukri.com/job-listings-product-manager-retail-asset-cross-sell-bharat-banking-axis-bank-mumbai-all-areas-7-to-10-years-131026047476
+CarTrade - Product Manager - https://www.naukri.com/job-listings-product-manager-cartrade-navi-mumbai-2-to-5-years-231126002591
+Cvent - Senior Product Manager - https://www.linkedin.com/jobs/view/4504424289
+Dezerv - Product Manager - https://www.linkedin.com/jobs/view/4504448389
+Drishti IAS - Academic Product Manager - Judiciary - https://in.indeed.com/viewjob?jk=5d4ce12876ce81a0
+Euro Lifecare - Product Manager - https://www.naukri.com/job-listings-product-manager-euro-lifecare-mumbai-mumbai-suburban-3-to-5-years-221226020489
+Firstmeridian Global Services - Senior Product Manager - https://www.naukri.com/job-listings-senior-product-manager-firstmeridian-global-services-gurugram-delhi-ncr-4-to-9-years-221226023606
+Fresenius Medical Care - Senior Product Manager - https://www.naukri.com/job-listings-senior-product-manager-fresenius-medical-care-gurugram-8-to-12-years-221226013890
+Google - Product Manager, Google One, AI Upgrades - https://www.linkedin.com/jobs/view/4496290716
+Grihum Housing Finance - Product Manager - https://www.naukri.com/job-listings-product-manager-grihum-housing-finance-ltd-mumbai-3-to-6-years-221226501501
+HCLTech - Product Manager - https://www.linkedin.com/jobs/view/4505436647
+Hipotz - Product Manager - New Business & Policy Issuance | Life Insurance - https://www.naukri.com/job-listings-product-manager-new-business-policy-issuance-life-insurance-hipotz-thane-navi-mumbai-7-to-12-years-221226024918
+IDfy - Associate Product Manager 2 - https://www.linkedin.com/jobs/view/4503784488
+Indics Solution - Product Manager - https://www.naukri.com/job-listings-product-manager-indics-solution-mumbai-3-to-8-years-221226032742
+Innovaccer - 4980 - Senior Product Manager - https://in.indeed.com/viewjob?jk=503d525bdb165bf3
+Innovapptive Inc - Innovapptive - Product Manager - SaaS Domain - https://www.linkedin.com/jobs/view/4505120488
+Jain Manpower Consultants - Product Manager - https://www.naukri.com/job-listings-product-manager-jain-manpower-consultants-mumbai-3-to-6-years-221226016806
+JioSaavn - Senior Product Manager,JioTunes - https://www.linkedin.com/jobs/view/4503196788
+Jobixo - Marketing and Product Manager - https://www.naukri.com/job-listings-marketing-and-product-manager-jobixo-new-delhi-gurugram-5-to-8-years-221226020134
+Johnson Controls - Product Manager, Air Handling Units - https://in.indeed.com/viewjob?jk=fde31240606a700e
+Kail Shail Tech (opc) - Product Manager - https://www.naukri.com/job-listings-product-manager-kail-shail-tech-opc-chennai-3-to-5-years-221226026713
+Meridian Enterprises - Product Manager - https://www.naukri.com/job-listings-product-manager-meridian-enterprises-mumbai-mumbai-suburban-navi-mumbai-5-to-10-years-221226025476
+Nutanix - Senior Product Manager - AI Infrastructure Management - https://www.linkedin.com/jobs/view/4496605692
+Orcapod Consulting Services - Associate Product Manager - https://www.naukri.com/job-listings-associate-product-manager-orcapod-consulting-services-bengaluru-2-to-3-years-221226017995
+Osome Pte Ltd - Senior Product Manager - Partner Experience (India) - https://in.indeed.com/viewjob?jk=f1e597771f1802ba
+Oziel Pharmaceuticals Pvt Ltd - Product Manager - https://in.indeed.com/viewjob?jk=cfc659eddfea20b2
+Palo Alto Networks - Principal Product Manager - https://www.linkedin.com/jobs/view/4494561158
+Physicswallah - Sr Product Manager - https://www.naukri.com/job-listings-sr-product-manager-pw-noida-bengaluru-3-to-9-years-221226503649
+Policybazaar - Product Manager - https://www.naukri.com/job-listings-product-manager-policybazaar-noida-gurugram-delhi-ncr-4-to-8-years-221226019189
+Prompt Career Consultants - Technical Product Manager (AHU) @ Gurugram, Haryana - https://www.naukri.com/job-listings-technical-product-manager-ahu-gurugram-haryana-prompt-career-consultants-gurugram-12-to-15-years-151226015427
+Qloron Technology - Senior Product Manager - https://www.naukri.com/job-listings-senior-product-manager-qloron-pvt-ltd-nagpur-10-to-15-years-221226504295
+Quantabase Technologies - Senior Product Owner / Digital Engineering Product Manager - https://in.indeed.com/viewjob?jk=b0e560ee6749b60d
+Quectel - Product Manager (Short-range) - https://www.linkedin.com/jobs/view/4484318131
+SBNRI - Product Manager - https://www.linkedin.com/jobs/view/4504452570
+SCIKIQ - Product Manager - https://www.linkedin.com/jobs/view/4503512763
+ShareChat - Associate Product Manager - https://www.linkedin.com/jobs/view/4505467193
+Simpel Techlabs - Product Manager - https://www.naukri.com/job-listings-product-manager-simpel-techlabs-bengaluru-4-to-9-years-221226504331
+Sonata Software - Digital Business Analyst with Product Owner - https://www.linkedin.com/jobs/view/4503735921
+Swingtel Communications - Product Manager - https://www.naukri.com/job-listings-product-manager-swingtel-communications-pvt-ltd-pune-gurugram-bengaluru-4-to-9-years-221226930031
+Symphoni Hr - Product Manager - https://www.naukri.com/job-listings-product-manager-symphoni-hr-kolkata-6-to-11-years-221226011127
+Takeda - Product Manager - HCP Marketing - https://www.linkedin.com/jobs/view/4478656190
+Tech Mahindra - AI Ops Product Manager - https://www.naukri.com/job-listings-ai-ops-product-manager-tech-mahindra-hyderabad-chennai-bengaluru-8-to-13-years-181126021772
+Techigent Technologies Pvt Ltd - Product Manager - Dell Computers, Dell Presale - https://www.linkedin.com/jobs/view/4504424851
+UBS Group - Product Manager - https://www.naukri.com/job-listings-product-manager-ubs-india-pune-0-to-4-years-221226502373
+Uplers - Product Manager, Ether - https://www.linkedin.com/jobs/view/4505180731
+Uplers - Senior Product Manager, Ether - https://www.linkedin.com/jobs/view/4505405815
+Visa Consolidated Support Services India - Senior Product Manager - https://www.naukri.com/job-listings-senior-product-manager-visa-consolidated-support-services-india-pvt-ltd-bengaluru-8-to-13-years-221226910767
+Visa Consolidated Support Services India - Sr Product Manager - https://www.naukri.com/job-listings-sr-product-manager-visa-consolidated-support-services-india-pvt-ltd-bengaluru-5-to-10-years-221226927879
+XGDS (Xpress Global Delivery Services) - Associate Technical Product Manager - https://www.linkedin.com/jobs/view/4504426989
+Zepto - Product Manager - https://www.linkedin.com/jobs/view/4503186022
+ideaForge - Assistant Product Manager / Product Manager - https://www.linkedin.com/jobs/view/4503554346
+nan - Product Manager - https://in.indeed.com/viewjob?jk=f92c9e6b850a7a33
