@@ -599,6 +599,12 @@ exports.refreshGameStandings = async () => {
   return { count: rows.length };
 };
 
+// Non-student test accounts kept active for login/QA, excluded from course-game-pilot standings.
+const EXCLUDED_GAME_BOARD_USERS = new Set([
+  '308c896c-d0e1-70de-1678-78e536dee554', // Test2@gmail.com
+  '00dca92c-4031-70d7-6f2f-1022213bb8ef', // Test@gmail.com
+]);
+
 async function gameEnrollmentIds(userPoolId) {
   const ids = new Set();
   let cursor;
@@ -633,7 +639,7 @@ async function gameEnrollmentIds(userPoolId) {
     paginationToken = page.NextToken;
   } while (paginationToken);
 
-  return new Set([...ids].filter(userId => !adminIds.has(userId)));
+  return new Set([...ids].filter(userId => !adminIds.has(userId) && !EXCLUDED_GAME_BOARD_USERS.has(userId)));
 }
 
 async function buildGameStandings(event, students) {
