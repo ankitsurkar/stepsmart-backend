@@ -1,5 +1,7 @@
 import { fetchAuthSession } from 'aws-amplify/auth';
 
+export const PRODUCT_GAME_API = 'https://hm9hgj1b5b.execute-api.eu-north-1.amazonaws.com/pilot';
+
 // The game waits 30s on its message port. Budget session refresh separately
 // so a slow refresh cannot eat into the time available for a save.
 export async function sendGameRequest(url, userId, payload, controller) {

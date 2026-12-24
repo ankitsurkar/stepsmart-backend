@@ -2193,12 +2193,37 @@ function calculateGymProgressStreak(progress, todayDate) {
   return streak;
 }
 
+function calculateLongestGymStreak(progress) {
+  const dates = [...new Set((progress || []).map((item) => item.date).filter(Boolean))].sort();
+  let longest = 0;
+  let current = 0;
+  let previousDate = null;
+  dates.forEach((dateKey) => {
+    const date = new Date(`${dateKey}T00:00:00Z`);
+    const previous = previousDate ? new Date(`${previousDate}T00:00:00Z`) : null;
+    if (previous && (date - previous) / 86400000 === 1) current++;
+    else current = 1;
+    longest = Math.max(longest, current);
+    previousDate = dateKey;
+  });
+  return longest;
+}
+
+function getProductGameProgress(progress) {
+  const currentDay = Number(progress?.currentDay) || null;
+  const status = ['start', 'resume', 'completed'].includes(progress?.status) ? progress.status : 'loading';
+  return {
+    completedDays: Math.max(0, Number(progress?.completedDays) || 0),
+    currentDay,
+    roomsCompleted: Math.max(0, Number(progress?.roomsCompleted) || 0),
+    status,
+  };
+}
+
 function DashboardLeaderboard({ gameBatch, me, rows, displayName, isCompact, isAiCohort, aiLang }) {
   if (gameBatch) {
     return (
       <section style={{ ...s.dashboardRight, width: isCompact ? '100%' : '320px', minWidth: 0, flexShrink: 0 }}>
-        <div style={s.railHeaderTitle}>Game standings</div>
-        <p style={s.railHeaderSub}>Each completed day earns 70 points plus up to 30 for finishing on time (IST).</p>
         <GameStandings rows={rows} />
       </section>
     );
@@ -2603,6 +2628,7 @@ export default function DashboardPage() {
   });
 
   const [activeView, setActiveView] = useState(() => getInitialDashboardView(searchParams));
+  const [gameProgressVersion, refreshGameProgress] = React.useReducer(count => count + 1, 0);
 
   // This cache lives only for the active account. Keep enrollment and game saves live.
   const reads = React.useMemo(() => createDashboardReads(), [user?.userId, user?.enrollmentKey]);
@@ -2611,6 +2637,7 @@ export default function DashboardPage() {
   const onGameReward = React.useCallback(() => {
     rewardPending.current = true;
     reads.clear();
+    refreshGameProgress();
   }, [reads]);
   const needsGameDetails = gameBatch && gameAccess === 'confirmed' && activeView !== 'courses';
   useEffect(() => {
@@ -2643,8 +2670,8 @@ export default function DashboardPage() {
       const force = rewardPending.current;
       const preferCached = !force && !readStandings(owner);
       function show(data) {
-        setGameBoard({ owner: boardOwner, rows: data.leaderboard });
-        saveStandings(owner, data.leaderboard, data.boardUpdatedAt);
+        setGameBoard({ owner: boardOwner, rows: data.leaderboard, gameProgress: data.gameProgress });
+        saveStandings(owner, data.leaderboard, data.boardUpdatedAt, data.gameProgress);
       }
       const { data } = await fetchBoard(preferCached, force);
       if (!active) return;
@@ -2666,7 +2693,7 @@ export default function DashboardPage() {
       }
     });
     return () => { active = false; };
-  }, [needsGameDetails, activeView, fetchBoard, boardOwner, user?.enrollmentKey, boardAttempt]);
+  }, [needsGameDetails, activeView, fetchBoard, boardOwner, user?.enrollmentKey, boardAttempt, gameProgressVersion]);
 
   function readUpdatedProgress(courseId) {
     return reads.read('updated:' + courseId, () =>
@@ -3797,6 +3824,7 @@ export default function DashboardPage() {
   const myAiPoints = isAiCohort
     ? aiDrillsXp + (journalSubmitted ? 25 : 0)
     : 0;
+  const longestGymStreak = calculateLongestGymStreak(gymProgress);
 
   const displayName = getDisplayName(user);
   // Ignore cached activity scores and responses from a previously selected course.
@@ -3836,6 +3864,18 @@ export default function DashboardPage() {
   });
 
   const myLeaderboardEntry = userEntry || leaderboardRows.find((entry) => entry.isCurrentUser) || null;
+  const productGameProgress = getProductGameProgress(
+    gameBatch && gameBoard?.owner === boardOwner ? gameBoard.gameProgress : null,
+  );
+  const completedGameDays = productGameProgress.completedDays;
+  const completedGameRooms = productGameProgress.roomsCompleted;
+  const activeGameDay = productGameProgress.currentDay;
+  const activeGameDayLabel = activeGameDay ? `Day ${String(activeGameDay).padStart(2, '0')}` : 'Loading game day…';
+  const isActiveGameDayComplete = productGameProgress.status === 'completed';
+  const isActiveGameDayResumable = productGameProgress.status === 'resume';
+  const activeGameAction = isActiveGameDayComplete
+    ? `${activeGameDayLabel} completed`
+    : isActiveGameDayResumable ? `Resume ${activeGameDayLabel}` : `Start ${activeGameDayLabel}`;
   const topLeaderboard = leaderboardRows;
   const assignmentsSubmittedCount = myLeaderboardEntry?.assignmentsSubmitted || (isAiCohort && journalSubmitted ? 1 : 0);
   const currentDateLabel = formatDateLabel();
@@ -4160,8 +4200,12 @@ export default function DashboardPage() {
 
       const totalCells = firstDay + numDays;
       const numRows = Math.ceil(totalCells / 7);
-      const cellHeight = isCompact ? (numRows > 5 ? 13 : 15) : (numRows > 5 ? 16 : 18);
-      const rowGap = isCompact ? '1px' : (numRows > 5 ? '2px' : '4px');
+      const cellHeight = gameBatch
+        ? (isCompact ? 18 : 22)
+        : (isCompact ? (numRows > 5 ? 13 : 15) : (numRows > 5 ? 16 : 18));
+      const rowGap = gameBatch
+        ? (numRows > 5 ? '2px' : '4px')
+        : (isCompact ? '1px' : (numRows > 5 ? '2px' : '4px'));
 
       return (
         <div
@@ -4219,15 +4263,25 @@ export default function DashboardPage() {
                   position: 'relative',
                   transition: 'all 0.15s ease',
                   opacity: isClosed ? 0.35 : 1,
+                  boxSizing: 'border-box',
                 };
                 
-                if (isTodayCell) {
-                  cellStyle.background = '#027A9B'; // Highlight today in blue
+                if (gameBatch && isTodayCell) {
+                  cellStyle.background = '#e8f3f6';
+                  cellStyle.color = '#1f2937';
+                  cellStyle.border = '2px solid #1f2937';
+                  cellStyle.fontWeight = 'bold';
+                } else if (gameBatch && isCompleted) {
+                  cellStyle.background = '#1f2937';
+                  cellStyle.color = '#ffffff';
+                  cellStyle.fontWeight = 'bold';
+                } else if (isTodayCell) {
+                  cellStyle.background = '#027A9B';
                   cellStyle.color = '#ffffff';
                   cellStyle.fontWeight = 'bold';
                   cellStyle.boxShadow = '0 2px 6px rgba(2, 122, 155, 0.25)';
                 } else if (isCompleted) {
-                  cellStyle.color = '#027A9B'; // Highlight checkmark in blue
+                  cellStyle.color = '#027A9B';
                   cellStyle.fontWeight = 'bold';
                 } else {
                   cellStyle.color = '#334155';
@@ -4236,7 +4290,7 @@ export default function DashboardPage() {
                 return (
                   <div key={idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: `${cellHeight}px` }}>
                     <div style={cellStyle}>
-                      {isCompleted ? '✓' : d}
+                      {gameBatch ? d : (isCompleted ? '✓' : d)}
                     </div>
                   </div>
                 );
@@ -4322,7 +4376,7 @@ export default function DashboardPage() {
             >
               <div style={modalHeaderStyle}>
                 <span style={{ fontWeight: 800, fontSize: '1.25rem', color: '#027A9B' }}>
-                  🧠 PM Gym Daily Challenge
+                  🧠 {gameBatch ? 'The Product Game' : (isAiCohort ? 'AI Gym Daily Challenge' : 'PM Gym Daily Challenge')}
                 </span>
                 <button type="button" onClick={() => setShowPmGymModal(false)} style={modalCloseBtnStyle}>✕</button>
               </div>
@@ -4357,7 +4411,10 @@ export default function DashboardPage() {
           optimisticProgressItem,
         ];
 
-        const nextStreak = calculateGymProgressStreak(nextGymProgress, todayStr);
+        const hasAlreadySolved = gymProgress.some((p) => p.date === todayStr);
+        const nextStreak = gameBatch
+          ? calculateGymProgressStreak(nextGymProgress, todayStr)
+          : (hasAlreadySolved ? gymStreak : gymStreak + 1);
 
         // Instant UI & cache update (Optimistic)
         setGymProgress(nextGymProgress);
@@ -4372,7 +4429,7 @@ export default function DashboardPage() {
 
         try {
           await submitGymAnswer(activeCourse.courseId, todayStr, ans);
-          toast.success('PM Gym response submitted successfully!');
+          toast.success(gameBatch ? 'The Product Game response submitted successfully!' : 'PM Gym response submitted successfully!');
         } catch (err) {
           console.error('submitGymAnswer error:', err);
           // Rollback on failure
@@ -4412,7 +4469,7 @@ export default function DashboardPage() {
           >
             <div style={modalHeaderStyle}>
               <span style={{ fontWeight: 800, fontSize: '1.25rem', color: '#027A9B' }}>
-                🧠 PM Gym Daily Challenge
+                🧠 {gameBatch ? 'The Product Game' : (isAiCohort ? 'AI Gym Daily Challenge' : 'PM Gym Daily Challenge')}
               </span>
               <button
                 type="button"
@@ -4990,7 +5047,7 @@ export default function DashboardPage() {
                 }}
               />
               <h3 style={{ fontSize: isCompact ? '1.25rem' : '1.5rem', fontWeight: 800, margin: 0, letterSpacing: '-0.02em', color: '#ffffff' }}>
-                {isAiCohort ? (aiLang === 'hindi' ? 'AI Gym' : 'AI Gym') : 'PM Gym'}
+                {isAiCohort ? (aiLang === 'hindi' ? 'AI Gym' : 'AI Gym') : (gameBatch ? 'The Product Game' : 'PM Gym')}
               </h3>
             </div>
             {isAiCohort && (() => {
@@ -5021,7 +5078,7 @@ export default function DashboardPage() {
             })()}
           </div>
 
-          <p
+          {!gameBatch && <p
             className="lms-gym-banner-text"
             style={{
               fontSize: isCompact ? '0.88rem' : '0.94rem',
@@ -5053,9 +5110,9 @@ export default function DashboardPage() {
                     ? "Loading today's daily challenge..."
                     : 'No daily question scheduled for today. Check back later!')
             }
-          </p>
+          </p>}
 
-          <div
+          {!gameBatch && <div
             className="lms-gym-actions"
             style={{
               display: 'flex',
@@ -5352,7 +5409,7 @@ export default function DashboardPage() {
                 }} />
               </div>
             </div>
-          </div>
+          </div>}
         </div>
 
         {/* Hero Section */}
@@ -5389,11 +5446,11 @@ export default function DashboardPage() {
               >
                 <div>
                   <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.8rem' : '0.875rem', fontWeight: 500, marginBottom: '0.35rem' }}>
-                    Lessons
+                    {gameBatch ? 'Days Completed' : 'Lessons'}
                   </div>
                   <div style={{ fontSize: isCompact ? '1.4rem' : '1.75rem', fontWeight: 700, color: '#0f172a', marginBottom: isCompact ? '0.35rem' : '0.75rem', display: 'flex', alignItems: 'baseline' }}>
-                    <span>{isAiCohort ? '1' : completedCount}</span>
-                    <span style={{ fontSize: isCompact ? '1.05rem' : '1.25rem', color: '#94a3b8', fontWeight: 500 }}>/{isAiCohort ? '1' : lessonsWeeks.length}</span>
+                    <span>{gameBatch ? completedGameDays : (isAiCohort ? '1' : completedCount)}</span>
+                    <span style={{ fontSize: isCompact ? '1.05rem' : '1.25rem', color: '#94a3b8', fontWeight: 500 }}>/{gameBatch ? '30' : (isAiCohort ? '1' : lessonsWeeks.length)}</span>
                   </div>
                 </div>
                 <div>
@@ -5402,7 +5459,9 @@ export default function DashboardPage() {
                       height: '100%',
                       borderRadius: '999px',
                       background: 'var(--primary)',
-                      width: isAiCohort ? '100%' : `${lessonsWeeks.length > 0 ? (completedCount / lessonsWeeks.length) * 100 : 0}%`,
+                      width: gameBatch
+                        ? `${(completedGameDays / 30) * 100}%`
+                        : (isAiCohort ? '100%' : `${lessonsWeeks.length > 0 ? (completedCount / lessonsWeeks.length) * 100 : 0}%`),
                       transition: 'width 0.3s ease'
                     }} />
                   </div>
@@ -5411,7 +5470,9 @@ export default function DashboardPage() {
                       <circle cx="12" cy="12" r="10" />
                       <polyline points="12 6 12 12 16 14" />
                     </svg>
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{isAiCohort ? 'Module 0 Presentation Active' : (activeLesson ? `1 lesson from ${activeLesson.displayWeekNumber || ('Week ' + (activeLesson.weekNumber || activeLesson.groupNumber || '1'))}` : 'All complete')}</span>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{gameBatch
+                      ? `${completedGameDays} of 30 game days completed`
+                      : (isAiCohort ? 'Module 0 Presentation Active' : (activeLesson ? `1 lesson from ${activeLesson.displayWeekNumber || ('Week ' + (activeLesson.weekNumber || activeLesson.groupNumber || '1'))}` : 'All complete'))}</span>
                   </div>
                 </div>
               </div>
@@ -5433,15 +5494,15 @@ export default function DashboardPage() {
               >
                 <div>
                   <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.8rem' : '0.875rem', fontWeight: 500, marginBottom: '0.35rem' }}>
-                    Assignments
+                    {gameBatch ? 'Rooms Completed' : 'Assignments'}
                   </div>
                   <div style={{ fontSize: isCompact ? '1.4rem' : '1.75rem', fontWeight: 700, color: '#0f172a', marginBottom: isCompact ? '0.35rem' : '0.75rem', display: 'flex', alignItems: 'baseline' }}>
-                    <span>{isAiCohort ? (journalSubmitted ? '1' : '0') : assignmentsSubmittedCount}</span>
-                    <span style={{ fontSize: isCompact ? '1.05rem' : '1.25rem', color: '#94a3b8', fontWeight: 500 }}>/{isAiCohort ? '1' : assignmentsTotal}</span>
+                    <span>{gameBatch ? completedGameRooms : (isAiCohort ? (journalSubmitted ? '1' : '0') : assignmentsSubmittedCount)}</span>
+                    {!gameBatch && <span style={{ fontSize: isCompact ? '1.05rem' : '1.25rem', color: '#94a3b8', fontWeight: 500 }}>/{isAiCohort ? '1' : assignmentsTotal}</span>}
                   </div>
                 </div>
                 <div>
-                  <div style={{ height: '6px', borderRadius: '999px', width: '100%', background: '#e2e8f0', overflow: 'hidden', marginBottom: isCompact ? '0.45rem' : '0.75rem' }}>
+                  {!gameBatch && <div style={{ height: '6px', borderRadius: '999px', width: '100%', background: '#e2e8f0', overflow: 'hidden', marginBottom: isCompact ? '0.45rem' : '0.75rem' }}>
                     <div style={{
                       height: '100%',
                       borderRadius: '999px',
@@ -5451,14 +5512,16 @@ export default function DashboardPage() {
                         : `${assignmentsTotal > 0 ? (assignmentsSubmittedCount / assignmentsTotal) * 100 : 0}%`,
                       transition: 'width 0.3s ease'
                     }} />
-                  </div>
+                  </div>}
                   <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.75rem' : '0.8125rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.7, flexShrink: 0 }}>
                       <circle cx="12" cy="12" r="10" />
                       <line x1="12" y1="8" x2="12" y2="12" />
                       <line x1="12" y1="16" x2="12.01" y2="16" />
                     </svg>
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{isAiCohort ? (journalSubmitted ? 'Journal Completed ✓' : 'Journal Pending') : 'Submit soon'}</span>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{gameBatch
+                      ? `Day ${String(activeGameDay || 1).padStart(2, '0')} · ${completedGameRooms} ${completedGameRooms === 1 ? 'room' : 'rooms'} completed`
+                      : (isAiCohort ? (journalSubmitted ? 'Journal Completed ✓' : 'Journal Pending') : 'Submit soon')}</span>
                   </div>
                 </div>
               </div>
@@ -5485,7 +5548,7 @@ export default function DashboardPage() {
                   <div style={{ fontSize: isCompact ? '1.4rem' : '1.75rem', fontWeight: 700, color: '#0f172a', marginBottom: isCompact ? '0.35rem' : '0.75rem' }}>
                     {isAiCohort
                       ? `+${myAiPoints} XP`
-                      : `${gymStreak} ${gymStreak === 1 ? 'day' : 'days'}`
+                      : `${gameBatch ? gymStreak : ((gymStreak === 0 && hasSolvedToday) ? 1 : gymStreak)} ${(gameBatch ? gymStreak : ((gymStreak === 0 && hasSolvedToday) ? 1 : gymStreak)) === 1 ? 'day' : 'days'}`
                     }
                   </div>
                 </div>
@@ -5498,7 +5561,9 @@ export default function DashboardPage() {
                             ? `साप्ताहिक स्ट्रीक (सोम–रवि): ${weekDoneCount} / 7 दिन`
                             : `Weekly Streak (Mon–Sun): ${weekDoneCount} / 7 days`;
                         })()
-                      : `Total: ${gymProgress.length} ${gymProgress.length === 1 ? 'day' : 'days'}`
+                      : gameBatch
+                        ? `Longest streak: ${longestGymStreak} ${longestGymStreak === 1 ? 'day' : 'days'}`
+                        : `Total: ${gymProgress.length} ${gymProgress.length === 1 ? 'day' : 'days'}`
                     }
                   </div>
                 </div>
@@ -5512,13 +5577,17 @@ export default function DashboardPage() {
             <div style={{ display: 'grid', gridTemplateColumns: isCompact ? '1fr' : '1.6fr 1fr', gap: '1.25rem', alignItems: 'stretch' }}>
               <div style={s.continueCard}>
                 <div style={s.activeCourse}>
-                  {isAiCohort ? 'ACTIVE COURSE: AI Beginners (Week 2)' : activeCourseLine}
+                  {gameBatch
+                    ? `ACTIVE COURSE: The Product Game${activeGameDay ? ` (Day ${String(activeGameDay).padStart(2, '0')})` : ''}`
+                    : (isAiCohort ? 'ACTIVE COURSE: AI Beginners (Week 2)' : activeCourseLine)}
                 </div>
                 <div style={{ ...s.headerEyebrow, marginBottom: '0.5rem', color: '#0f172a' }}>
                   Continue Learning
                 </div>
                 <div style={s.continueTitle}>
-                  {isAiCohort
+                  {gameBatch
+                    ? activeGameDayLabel
+                    : isAiCohort
                     ? (aiLang === 'hindi'
                       ? 'Module 2 • AI की दुनिया और सही टूल चुनना (12 Slides)'
                       : 'Module 2 • The World of AI & Choosing the Right Tool (12 Slides)')
@@ -5530,7 +5599,9 @@ export default function DashboardPage() {
 
                 <div style={s.segmentedTrack}>
                   {Array.from({ length: 5 }, (_, index) => {
-                    const segmentPercent = isAiCohort
+                    const segmentPercent = gameBatch
+                      ? Math.max(0, Math.min(100, ((completedGameDays / 30 * 100) - (index * 20)) * 5))
+                      : isAiCohort
                       ? (index < 3 ? 100 : 0)
                       : Math.max(0, Math.min(100, (continueLessonPercent - (index * 20)) * 5));
                     return (
@@ -5541,7 +5612,17 @@ export default function DashboardPage() {
                   })}
                 </div>
 
-                {isAiCohort ? (
+                {gameBatch ? (
+                  <button
+                    type="button"
+                    onClick={() => setActiveView('courses')}
+                    disabled={!activeGameDay || isActiveGameDayComplete}
+                    style={{ ...s.resumeButton, cursor: activeGameDay && !isActiveGameDayComplete ? 'pointer' : 'default', border: 'none', opacity: activeGameDay && !isActiveGameDayComplete ? 1 : 0.65 }}
+                  >
+                    <span>{isActiveGameDayComplete ? '✓' : '▶'}</span>
+                    <span>{activeGameAction}</span>
+                  </button>
+                ) : isAiCohort ? (
                   <button
                     type="button"
                     onClick={() => {
@@ -5569,7 +5650,11 @@ export default function DashboardPage() {
                 )}
 
                 <div style={s.upNext}>
-                  {isAiCohort
+                  {gameBatch
+                    ? (isActiveGameDayComplete
+                      ? 'Today’s game day is complete.'
+                      : isActiveGameDayResumable ? 'The game will resume from your saved room.' : 'Complete today’s rooms to finish this game day.')
+                    : isAiCohort
                     ? (aiLang === 'hindi'
                       ? 'अभ्यास: AI Gym में मॉड्यूल 2 (गुरुवार–रविवार) के चैलेंज पूरे करें'
                       : 'Practice: Complete Module 2 Daily Prompting Challenges in AI Gym')

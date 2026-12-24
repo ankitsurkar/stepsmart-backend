@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { sendGameRequest } from './gameRequest';
+import { PRODUCT_GAME_API, sendGameRequest } from './gameRequest';
 import { useAuth } from '../context/AuthContext';
 
 export const GAME_BATCH = 'course-game-pilot';
 const GAME_ORIGIN = 'https://game.stepsmart.net';
 const PILOT = window.location.hostname === 'stepsmart.net' ? 'apex' : 'www';
 const GAME_URL = GAME_ORIGIN + '/?preload=1&pilot=' + PILOT;
-const API = 'https://hm9hgj1b5b.execute-api.eu-north-1.amazonaws.com/pilot';
+const API = PRODUCT_GAME_API;
 
 export default function ProductGame({ onReward }) {
   const { user, isAdmin } = useAuth();

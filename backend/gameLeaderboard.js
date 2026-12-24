@@ -135,6 +135,60 @@ async function dashboardStandings(userId, ops, getStandings) {
   };
 }
 
+async function gameProgressSummary({ issuer, userId, read, now = new Date() }) {
+  const hash = createHash('sha256').update(issuer + '#' + userId).digest('hex');
+  const pk = 'LMS#' + GAME_BATCH + '#' + hash;
+  const result = await read({ [TABLE]: {
+    Keys: [{ pk, sk: 'CURRENT' }],
+    ConsistentRead: true,
+    ProjectionExpression: '#state.#missions, #state.#score',
+    ExpressionAttributeNames: { '#state': 'state', '#missions': 'missions', '#score': 'gameScore' },
+  } });
+  const state = result.Responses?.[TABLE]?.[0]?.state || {};
+  const missions = state.missions || {};
+  const scoreDays = state.gameScore?.days || {};
+  const dayNumber = missionId => Number(missionId.slice(1));
+  const completed = new Set();
+
+  Object.entries(missions).forEach(([missionId, mission]) => {
+    const day = dayNumber(missionId);
+    if (day >= 1 && day <= 30 && (mission?.completedAt || scoreDays[String(day).padStart(2, '0')])) {
+      completed.add(day);
+    }
+  });
+  Object.keys(scoreDays).forEach(dayKey => {
+    const day = Number(dayKey);
+    if (day >= 1 && day <= 30 && scoreDays[dayKey]) completed.add(day);
+  });
+
+  const dateParts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now).reduce((parts, part) => ({ ...parts, [part.type]: part.value }), {});
+  const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+  const entries = Object.entries(missions)
+    .map(([missionId, mission]) => ({ missionId, mission, day: dayNumber(missionId) }))
+    .filter(entry => entry.day >= 1 && entry.day <= 30)
+    .sort((a, b) => a.day - b.day);
+  const opened = entries.filter(({ mission }) => mission?.opensOn && mission.opensOn <= today);
+  const current = opened[opened.length - 1] || entries[0];
+  if (!current) return { completedDays: completed.size, currentDay: null, roomsCompleted: 0, status: 'loading' };
+
+  const { missionId, mission, day } = current;
+  const dayKey = String(day).padStart(2, '0');
+  const isComplete = completed.has(day) || !!mission?.completedAt || !!scoreDays[dayKey];
+  const roomsCompleted = Object.keys(mission?.roomCompletedAt || {}).length;
+  const hasProgress = Object.keys(mission?.roomCompletedAt || {}).length > 0 ||
+    (Array.isArray(mission?.completed) && mission.completed.length > 0) ||
+    (Array.isArray(mission?.time) && mission.time.length > 0) ||
+    !!mission?.introPlayedAt || !!mission?.revealedAt || !!mission?.goalRevealedAt;
+  return {
+    completedDays: completed.size,
+    currentDay: day,
+    roomsCompleted,
+    status: isComplete ? 'completed' : hasProgress ? 'resume' : 'start',
+  };
+}
+
 async function loadDashboardStandings(userId, ops, getStandings) {
   if (ops.preferCached && !ops.force) {
     const saved = await ops.read();
@@ -169,7 +223,8 @@ function createStandingsCache() {
       const saved = await ops.read();
       const now = Date.now();
       const fresh = valid(saved);
-      if (fresh && !ops.force && !ops.rebuild) return saved;
+      const rosterFresh = Number.isFinite(saved?.rosterAt) && saved.rosterAt <= now && now - saved.rosterAt < 60000;
+      if (fresh && rosterFresh && !ops.force && !ops.rebuild) return saved;
       const index = fresh && ops.force && !ops.rebuild
         ? saved.rows.findIndex(row => row.userId === userId) : -1;
       let result;
@@ -179,8 +234,7 @@ function createStandingsCache() {
         result = { updatedAt: saved.updatedAt, rosterAt: saved.rosterAt,
           rows: replaceScore(saved.rows, index, mine) };
       } else {
-        const reuse = !ops.rebuild && !ops.force && Array.isArray(saved?.rows) &&
-          saved.rosterAt <= now && now - saved.rosterAt < 60000;
+        const reuse = !ops.rebuild && !ops.force && Array.isArray(saved?.rows) && rosterFresh;
         const rows = (await ops.build(reuse ? saved.rows : null))
           .map(({ isCurrentUser, ...entry }) => entry);
         result = { updatedAt: now, rosterAt: reuse ? saved.rosterAt : now, rows };
@@ -215,4 +269,4 @@ function createStandingsCache() {
   };
 }
 
-module.exports = { GAME_BATCH, gamePoints, gameLeaderboard, createStandingsCache, dashboardStandings, buildColdStandings };
+module.exports = { GAME_BATCH, gamePoints, gameLeaderboard, createStandingsCache, dashboardStandings, gameProgressSummary, buildColdStandings };

@@ -254,6 +254,10 @@ body {
   scrollbar-width: none;  /* Firefox */
 }
 
+.game-standing-row:hover {
+  background: #f0fafb !important;
+}
+
 /* ─── Responsive Utilities ────────────────────────────────────────────────── */
 .responsive-table-container {
   width: 100%;

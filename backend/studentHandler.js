@@ -1,7 +1,7 @@
 const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
-const { GAME_BATCH, gameLeaderboard, createStandingsCache, dashboardStandings, buildColdStandings } = require('./gameLeaderboard');
+const { GAME_BATCH, gameLeaderboard, createStandingsCache, dashboardStandings, gameProgressSummary, buildColdStandings } = require('./gameLeaderboard');
 const { DynamoDBDocumentClient, BatchGetCommand, QueryCommand, GetCommand, UpdateCommand, ScanCommand, PutCommand, DeleteCommand } = require('@aws-sdk/lib-dynamodb');
-const { CognitoIdentityProviderClient, ListUsersCommand } = require('@aws-sdk/client-cognito-identity-provider');
+const { CognitoIdentityProviderClient, ListUsersCommand, ListUsersInGroupCommand } = require('@aws-sdk/client-cognito-identity-provider');
 const { SSMClient, GetParameterCommand } = require('@aws-sdk/client-ssm');
 const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 const nodemailer = require('nodemailer');
@@ -599,7 +599,7 @@ exports.refreshGameStandings = async () => {
   return { count: rows.length };
 };
 
-async function gameEnrollmentIds() {
+async function gameEnrollmentIds(userPoolId) {
   const ids = new Set();
   let cursor;
   do {
@@ -614,7 +614,26 @@ async function gameEnrollmentIds() {
     for (const { enrollmentId } of page.Items || []) ids.add(enrollmentId);
     cursor = page.LastEvaluatedKey;
   } while (cursor);
-  return ids;
+
+  // Admins can open and test the game, but they are not game participants.
+  // Resolve group members by Cognito sub so they never enter the points roster.
+  const adminIds = new Set();
+  let paginationToken;
+  do {
+    const page = await cognito.send(new ListUsersInGroupCommand({
+      UserPoolId: userPoolId,
+      GroupName: 'admins',
+      NextToken: paginationToken,
+    }));
+    for (const user of page.Users || []) {
+      const sub = user.Attributes?.find(attribute => attribute.Name === 'sub')?.Value;
+      if (user.Username) adminIds.add(user.Username);
+      if (sub) adminIds.add(sub);
+    }
+    paginationToken = page.NextToken;
+  } while (paginationToken);
+
+  return new Set([...ids].filter(userId => !adminIds.has(userId)));
 }
 
 async function buildGameStandings(event, students) {
@@ -623,7 +642,7 @@ async function buildGameStandings(event, students) {
   if (students) return gameLeaderboard({ issuer, students, read });
   return buildColdStandings({
     issuer, read,
-    loadIds: gameEnrollmentIds,
+    loadIds: () => gameEnrollmentIds(deriveUserPoolId(event)),
     loadProfiles: () => listUsersBySub(deriveUserPoolId(event)),
     nameFor: makeDisplayName,
   });
@@ -919,7 +938,13 @@ async function getProgressForCourse(courseId, userId, event) {
 
   const includeLeaderboard = event.queryStringParameters?.includeLeaderboard === 'true';
   if (courseId === GAME_BATCH && includeLeaderboard && event.queryStringParameters?.standingsOnly === 'true') {
-    return res(200, await dashboardStandings(userId, standingsOperations(event), cachedStandings));
+    const standings = await dashboardStandings(userId, standingsOperations(event), cachedStandings);
+    const gameProgress = await gameProgressSummary({
+      issuer: event.requestContext.authorizer.claims.iss,
+      userId,
+      read: RequestItems => ddb.send(new BatchGetCommand({ RequestItems })),
+    });
+    return res(200, { ...standings, gameProgress });
   }
   
   const [result, gymProgressResult, gymQuestionsResult] = await Promise.all([

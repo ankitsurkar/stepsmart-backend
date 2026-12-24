@@ -23,11 +23,11 @@ export function readStandings(owner) {
   } catch { /* invalid or unavailable storage */ }
 }
 
-export function saveStandings(owner, rows, at = Date.now()) {
+export function saveStandings(owner, rows, at = Date.now(), gameProgress = null) {
   if (!owner) return;
   const display = rows.map(({ userId, displayName, rank, gamePoints, isCurrentUser }) =>
     ({ userId, displayName, rank, gamePoints, isCurrentUser }));
   try {
-    sessionStorage.setItem(key, JSON.stringify({ owner, rows: display, at }));
+    sessionStorage.setItem(key, JSON.stringify({ owner, rows: display, at, gameProgress }));
   } catch { /* keep in-memory results */ }
 }
