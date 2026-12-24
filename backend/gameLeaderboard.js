@@ -142,8 +142,8 @@ async function gameProgressSummary({ issuer, userId, read, now = new Date() }) {
   const result = await read({ [TABLE]: {
     Keys: [{ pk: calendarPk, sk: 'CALENDAR' }, { pk, sk: 'CURRENT' }],
     ConsistentRead: true,
-    ProjectionExpression: 'pk, sk, startDate, timeZone, #state.#missions, #state.#score, #state.#calendar',
-    ExpressionAttributeNames: { '#state': 'state', '#missions': 'missions', '#score': 'gameScore', '#calendar': 'calendar' },
+    ProjectionExpression: 'pk, sk, startDate, #timeZone, #state.#missions, #state.#score, #state.#calendar',
+    ExpressionAttributeNames: { '#timeZone': 'timeZone', '#state': 'state', '#missions': 'missions', '#score': 'gameScore', '#calendar': 'calendar' },
   } });
   const rows = result.Responses?.[TABLE] || [];
   const calendarRow = rows.find(row => row.pk === calendarPk && row.sk === 'CALENDAR');
