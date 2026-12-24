@@ -2224,6 +2224,8 @@ function DashboardLeaderboard({ gameBatch, me, rows, displayName, isCompact, isA
   if (gameBatch) {
     return (
       <section style={{ ...s.dashboardRight, width: isCompact ? '100%' : '320px', minWidth: 0, flexShrink: 0 }}>
+        <div style={s.railHeaderTitle}>Game standings</div>
+        <p style={s.railHeaderSub}>Each completed day earns 70 points plus up to 30 for finishing on time (IST).</p>
         <GameStandings rows={rows} />
       </section>
     );
