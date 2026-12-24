@@ -9,7 +9,7 @@ const PILOT = window.location.hostname === 'stepsmart.net' ? 'apex' : 'www';
 const GAME_URL = GAME_ORIGIN + '/?preload=1&pilot=' + PILOT;
 const API = PRODUCT_GAME_API;
 
-export default function ProductGame({ onReward }) {
+export default function ProductGame({ onReward, autoStart = false, onAutoStartConsumed }) {
   const { user, isAdmin } = useAuth();
   const frame = useRef(null);
   const unsaved = useRef(false);
@@ -22,6 +22,15 @@ export default function ProductGame({ onReward }) {
   const [retryAt, setRetryAt] = useState(0);
   const [frameId, setFrameId] = useState(0);
   const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    if (!autoStart) return;
+    setError('');
+    setExiting(false);
+    setConnecting(true);
+    setPlaying(true);
+    onAutoStartConsumed?.();
+  }, [autoStart, onAutoStartConsumed]);
 
   const displayPlayerName = (() => {
     const p = (user.profileName || '').trim();
@@ -166,6 +175,7 @@ export default function ProductGame({ onReward }) {
     const timer = setTimeout(() => finish('unsafe'), 8000);
     function finish(status) {
       clearTimeout(timer);
+      if (status === 'ready') onReward?.();
       const warning = status === 'pending'
         ? 'Changes are saved on this device only. Reopen here to sync before switching devices. Exit now?'
         : 'Saving could not be confirmed. Recent changes may be lost. Exit anyway?';

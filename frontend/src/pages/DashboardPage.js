@@ -2216,6 +2216,9 @@ function getProductGameProgress(progress) {
     completedDays: Math.max(0, Number(progress?.completedDays) || 0),
     currentDay,
     roomsCompleted: Math.max(0, Number(progress?.roomsCompleted) || 0),
+    resumeRoom: Math.max(0, Number(progress?.resumeRoom) || 0) || null,
+    streak: Math.max(0, Number(progress?.streak) || 0),
+    longestStreak: Math.max(0, Number(progress?.longestStreak) || 0),
     status,
   };
 }
@@ -2630,6 +2633,7 @@ export default function DashboardPage() {
   });
 
   const [activeView, setActiveView] = useState(() => getInitialDashboardView(searchParams));
+  const [autoLaunchProductGame, setAutoLaunchProductGame] = useState(false);
   const [gameProgressVersion, refreshGameProgress] = React.useReducer(count => count + 1, 0);
 
   // This cache lives only for the active account. Keep enrollment and game saves live.
@@ -3872,9 +3876,11 @@ export default function DashboardPage() {
   const completedGameDays = productGameProgress.completedDays;
   const completedGameRooms = productGameProgress.roomsCompleted;
   const activeGameDay = productGameProgress.currentDay;
-  const activeGameDayLabel = activeGameDay ? `Day ${String(activeGameDay).padStart(2, '0')}` : 'Loading game day…';
   const isActiveGameDayComplete = productGameProgress.status === 'completed';
   const isActiveGameDayResumable = productGameProgress.status === 'resume';
+  const activeGameDayName = activeGameDay ? `Day ${String(activeGameDay).padStart(2, '0')}` : 'Loading game day…';
+  const activeGameDayLabel = activeGameDayName + (isActiveGameDayResumable && productGameProgress.resumeRoom
+    ? ` · Room ${String(productGameProgress.resumeRoom).padStart(2, '0')}` : '');
   const activeGameAction = !activeGameDay
     ? 'Loading game day…'
     : isActiveGameDayComplete
@@ -5552,7 +5558,7 @@ export default function DashboardPage() {
                   <div style={{ fontSize: isCompact ? '1.4rem' : '1.75rem', fontWeight: 700, color: '#0f172a', marginBottom: isCompact ? '0.35rem' : '0.75rem' }}>
                     {isAiCohort
                       ? `+${myAiPoints} XP`
-                      : `${gameBatch ? gymStreak : ((gymStreak === 0 && hasSolvedToday) ? 1 : gymStreak)} ${(gameBatch ? gymStreak : ((gymStreak === 0 && hasSolvedToday) ? 1 : gymStreak)) === 1 ? 'day' : 'days'}`
+                      : `${gameBatch ? productGameProgress.streak : ((gymStreak === 0 && hasSolvedToday) ? 1 : gymStreak)} ${(gameBatch ? productGameProgress.streak : ((gymStreak === 0 && hasSolvedToday) ? 1 : gymStreak)) === 1 ? 'day' : 'days'}`
                     }
                   </div>
                 </div>
@@ -5566,7 +5572,7 @@ export default function DashboardPage() {
                             : `Weekly Streak (Mon–Sun): ${weekDoneCount} / 7 days`;
                         })()
                       : gameBatch
-                        ? `Longest streak: ${longestGymStreak} ${longestGymStreak === 1 ? 'day' : 'days'}`
+                        ? `Longest streak: ${productGameProgress.longestStreak} ${productGameProgress.longestStreak === 1 ? 'day' : 'days'}`
                         : `Total: ${gymProgress.length} ${gymProgress.length === 1 ? 'day' : 'days'}`
                     }
                   </div>
@@ -5619,7 +5625,10 @@ export default function DashboardPage() {
                 {gameBatch ? (
                   <button
                     type="button"
-                    onClick={() => setActiveView('courses')}
+                    onClick={() => {
+                      setAutoLaunchProductGame(true);
+                      setActiveView('courses');
+                    }}
                     disabled={!activeGameDay || isActiveGameDayComplete}
                     style={{ ...s.resumeButton, cursor: activeGameDay && !isActiveGameDayComplete ? 'pointer' : 'default', border: 'none', opacity: activeGameDay && !isActiveGameDayComplete ? 1 : 0.65 }}
                   >
@@ -5657,7 +5666,9 @@ export default function DashboardPage() {
                   {gameBatch
                     ? (isActiveGameDayComplete
                       ? 'Today’s game day is complete.'
-                      : isActiveGameDayResumable ? 'The game will resume from your saved room.' : 'Complete today’s rooms to finish this game day.')
+                      : isActiveGameDayResumable
+                        ? `The game will resume from Room ${String(productGameProgress.resumeRoom || 1).padStart(2, '0')} of ${activeGameDayName}.`
+                        : 'Complete today’s rooms to finish this game day.')
                     : isAiCohort
                     ? (aiLang === 'hindi'
                       ? 'अभ्यास: AI Gym में मॉड्यूल 2 (गुरुवार–रविवार) के चैलेंज पूरे करें'
@@ -5727,7 +5738,12 @@ export default function DashboardPage() {
   function renderCoursesView(materials) {
     if (gameBatch) {
       if (gameAccess === 'confirmed' || gameAccess === 'cached') {
-        return <ProductGame key={user.userId} onReward={onGameReward} />;
+        return <ProductGame
+          key={user.userId}
+          onReward={onGameReward}
+          autoStart={autoLaunchProductGame}
+          onAutoStartConsumed={() => setAutoLaunchProductGame(false)}
+        />;
       }
       if (gameAccess === 'checking') return <p role="status">Checking game access…</p>;
       if (gameAccess === 'unavailable') {
