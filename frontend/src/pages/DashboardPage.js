@@ -3873,9 +3873,11 @@ export default function DashboardPage() {
   const activeGameDayLabel = activeGameDay ? `Day ${String(activeGameDay).padStart(2, '0')}` : 'Loading game day…';
   const isActiveGameDayComplete = productGameProgress.status === 'completed';
   const isActiveGameDayResumable = productGameProgress.status === 'resume';
-  const activeGameAction = isActiveGameDayComplete
-    ? `${activeGameDayLabel} completed`
-    : isActiveGameDayResumable ? `Resume ${activeGameDayLabel}` : `Start ${activeGameDayLabel}`;
+  const activeGameAction = !activeGameDay
+    ? 'Loading game day…'
+    : isActiveGameDayComplete
+      ? `${activeGameDayLabel} completed`
+      : isActiveGameDayResumable ? `Resume ${activeGameDayLabel}` : `Start ${activeGameDayLabel}`;
   const topLeaderboard = leaderboardRows;
   const assignmentsSubmittedCount = myLeaderboardEntry?.assignmentsSubmitted || (isAiCohort && journalSubmitted ? 1 : 0);
   const currentDateLabel = formatDateLabel();

@@ -70,3 +70,58 @@ test('compact responses omit score history without changing the stored board', a
   assert.deepEqual(data.leaderboard, [row]);
   assert.equal(full.days['01'], 100);
 });
+
+test('gameProgressSummary matches the student’s next unfinished released day', async () => {
+  const { gameProgressSummary, GAME_BATCH } = require('./gameLeaderboard');
+  const table = 'product-game-dev';
+  const cal = { pk: 'BATCH#' + GAME_BATCH, sk: 'CALENDAR', startDate: '2026-12-22', timeZone: 'Asia/Kolkata' };
+  const now = new Date('2026-12-24T08:00:00Z'); // Day 3 released (24 Dec IST)
+  const run = (state) => gameProgressSummary({
+    issuer: 'https://example.test/pool',
+    userId: 'u1',
+    now,
+    read: async req => {
+      const playerKey = req[table].Keys.find(k => k.sk === 'CURRENT');
+      const items = [cal];
+      if (state) items.push({ ...playerKey, state });
+      return { Responses: { [table]: items } };
+    },
+  });
+
+  // New student with no CURRENT row starts at Day 01 (never stuck on loading)
+  assert.deepEqual(await run(null), { completedDays: 0, currentDay: 1, roomsCompleted: 0, status: 'start' });
+
+  // Student behind on Day 01 stays on Day 01 even when Day 03 is released
+  assert.deepEqual(await run({
+    missions: { m01: { opensOn: '2026-12-22', completed: [0, 1], roomCompletedAt: { '1': 'x', '2': 'y' } } },
+  }), { completedDays: 0, currentDay: 1, roomsCompleted: 2, status: 'resume' });
+
+  // Student whose opensOn is shifted forward (late starter) still gets their real next day
+  assert.deepEqual(await run({
+    missions: {
+      m01: { opensOn: '2026-12-24', completedAt: '2026-12-24T01:00:00Z', completed: [0, 1, 2, 3, 4, 5, 6, 7] },
+      m02: { opensOn: '2026-12-25', unlockedAt: '2026-12-24T01:00:00Z', revealedAt: '2026-12-24T02:00:00Z', completed: [] },
+    },
+    gameScore: { days: { '01': 80 } },
+  }), { completedDays: 1, currentDay: 2, roomsCompleted: 0, status: 'resume' });
+
+  // Student who finished Days 1-2 with stale m03.unlockedAt starts Day 03
+  assert.deepEqual(await run({
+    missions: {
+      m01: { opensOn: '2026-12-23', completedAt: '2026-12-23T01:00:00Z' },
+      m02: { opensOn: '2026-12-24', completedAt: '2026-12-23T19:00:00Z' },
+      m03: { opensOn: '2026-12-25', unlockedAt: null, completed: [] },
+    },
+    gameScore: { days: { '01': 90, '02': 100 } },
+  }), { completedDays: 2, currentDay: 3, roomsCompleted: 0, status: 'start' });
+
+  // Student who finished all 3 released days sees Day 03 completed
+  assert.deepEqual(await run({
+    missions: {
+      m01: { completedAt: '2026-12-22T10:00:00Z' },
+      m02: { completedAt: '2026-12-23T10:00:00Z' },
+      m03: { completedAt: '2026-12-24T07:00:00Z', completed: [0, 1, 2, 3, 4, 5, 6], roomCompletedAt: { '1': 'a', '2': 'b', '3': 'c', '4': 'd', '5': 'e', '6': 'f', '7': 'g' } },
+    },
+    gameScore: { days: { '01': 100, '02': 100, '03': 100 } },
+  }), { completedDays: 3, currentDay: 3, roomsCompleted: 7, status: 'completed' });
+});

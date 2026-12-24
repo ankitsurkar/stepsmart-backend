@@ -138,16 +138,20 @@ async function dashboardStandings(userId, ops, getStandings) {
 async function gameProgressSummary({ issuer, userId, read, now = new Date() }) {
   const hash = createHash('sha256').update(issuer + '#' + userId).digest('hex');
   const pk = 'LMS#' + GAME_BATCH + '#' + hash;
+  const calendarPk = 'BATCH#' + GAME_BATCH;
   const result = await read({ [TABLE]: {
-    Keys: [{ pk, sk: 'CURRENT' }],
+    Keys: [{ pk: calendarPk, sk: 'CALENDAR' }, { pk, sk: 'CURRENT' }],
     ConsistentRead: true,
-    ProjectionExpression: '#state.#missions, #state.#score',
-    ExpressionAttributeNames: { '#state': 'state', '#missions': 'missions', '#score': 'gameScore' },
+    ProjectionExpression: 'pk, sk, startDate, timeZone, #state.#missions, #state.#score, #state.#calendar',
+    ExpressionAttributeNames: { '#state': 'state', '#missions': 'missions', '#score': 'gameScore', '#calendar': 'calendar' },
   } });
-  const state = result.Responses?.[TABLE]?.[0]?.state || {};
+  const rows = result.Responses?.[TABLE] || [];
+  const calendarRow = rows.find(row => row.pk === calendarPk && row.sk === 'CALENDAR');
+  const currentRow = rows.find(row => row.pk === pk && row.sk === 'CURRENT') || (rows.length === 1 && !rows[0].startDate ? rows[0] : null);
+  const state = currentRow?.state || {};
   const missions = state.missions || {};
   const scoreDays = state.gameScore?.days || {};
-  const dayNumber = missionId => Number(missionId.slice(1));
+  const dayNumber = missionId => Number(/^m(0[1-9]|[12]\d|30)$/.exec(missionId)?.[1] || 0);
   const completed = new Set();
 
   Object.entries(missions).forEach(([missionId, mission]) => {
@@ -161,26 +165,33 @@ async function gameProgressSummary({ issuer, userId, read, now = new Date() }) {
     if (day >= 1 && day <= 30 && scoreDays[dayKey]) completed.add(day);
   });
 
-  const dateParts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(now).reduce((parts, part) => ({ ...parts, [part.type]: part.value }), {});
-  const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
-  const entries = Object.entries(missions)
-    .map(([missionId, mission]) => ({ missionId, mission, day: dayNumber(missionId) }))
-    .filter(entry => entry.day >= 1 && entry.day <= 30)
-    .sort((a, b) => a.day - b.day);
-  const opened = entries.filter(({ mission }) => mission?.opensOn && mission.opensOn <= today);
-  const current = opened[opened.length - 1] || entries[0];
-  if (!current) return { completedDays: completed.size, currentDay: null, roomsCompleted: 0, status: 'loading' };
+  const startMs = calendarRow?.timeZone === 'Asia/Kolkata'
+    ? Date.parse(calendarRow.startDate + 'T00:00:00+05:30')
+    : NaN;
+  const calendarReleased = Number.isFinite(startMs)
+    ? Math.max(0, Math.min(30, Math.floor((now.getTime() - startMs) / DAY) + 1))
+    : Math.max(0, Math.min(30, Number(state.calendar?.released) || 0));
+  const highestUnlocked = Object.entries(missions).reduce((max, [missionId, mission]) => {
+    const day = dayNumber(missionId);
+    return day && (mission?.unlockedAt || completed.has(day)) ? Math.max(max, day) : max;
+  }, 0);
+  const limit = Math.max(1, calendarReleased || highestUnlocked || 1);
 
-  const { missionId, mission, day } = current;
+  // Match Engine.currentMission(): the first released, unfinished day is where the student starts/resumes.
+  let day = limit;
+  for (let d = 1; d <= limit; d++) {
+    if (!completed.has(d)) { day = d; break; }
+  }
   const dayKey = String(day).padStart(2, '0');
-  const isComplete = completed.has(day) || !!mission?.completedAt || !!scoreDays[dayKey];
-  const roomsCompleted = Object.keys(mission?.roomCompletedAt || {}).length;
-  const hasProgress = Object.keys(mission?.roomCompletedAt || {}).length > 0 ||
-    (Array.isArray(mission?.completed) && mission.completed.length > 0) ||
-    (Array.isArray(mission?.time) && mission.time.length > 0) ||
-    !!mission?.introPlayedAt || !!mission?.revealedAt || !!mission?.goalRevealedAt;
+  const mission = missions['m' + dayKey] || {};
+  const isComplete = completed.has(day);
+  const roomsCompleted = Math.max(
+    Array.isArray(mission.completed) ? mission.completed.length : 0,
+    Object.keys(mission.roomCompletedAt || {}).length,
+  );
+  const hasProgress = roomsCompleted > 0 ||
+    (Array.isArray(mission.time) && mission.time.length > 0) ||
+    !!mission.introPlayedAt || !!mission.revealedAt || !!mission.goalRevealedAt;
   return {
     completedDays: completed.size,
     currentDay: day,
