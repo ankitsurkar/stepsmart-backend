@@ -16,11 +16,11 @@ const awsConfig = {
           scopes: ['openid', 'email', 'profile'],
           redirectSignIn: [
             'http://localhost:3000/learn/dashboard',
-            'https://stepsmart.net/learn/dashboard'
+            'https://www.stepsmart.net/learn/dashboard'
           ],
           redirectSignOut: [
             'http://localhost:3000/learn/login',
-            'https://stepsmart.net/learn/login'
+            'https://www.stepsmart.net/learn/login'
           ],
           responseType: 'code'
         }
