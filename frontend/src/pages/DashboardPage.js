@@ -11,7 +11,7 @@ import * as Tooltip from '@radix-ui/react-tooltip';
 import { useAuth } from '../context/AuthContext';
 import { getMyCourses, getCourseWeeks, getProgress, submitGymAnswer, adminSaveGymQuestion, adminGetStudents, adminGetAllProgress } from '../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Home, Book, Briefcase, Clock, ClipboardList, Calendar, Folder, Users, Settings, Bell, Trophy, HelpCircle, Bookmark, CheckCircle2, Copy, Filter, Flame, Zap, Play, ChevronLeft, ChevronRight, Check, ExternalLink } from 'lucide-react';
+import { Home, Book, Briefcase, Clock, ClipboardList, Calendar, Folder, Users, Settings, Bell, Trophy, HelpCircle, Bookmark, CheckCircle2, Copy, Filter, Flame, Zap, Play, ChevronLeft, ChevronRight, Check, ExternalLink, Crown } from 'lucide-react';
 import { addDays, subDays, startOfMonth as startOfMonthFn, endOfMonth, eachDayOfInterval, startOfWeek, endOfWeek, getDaysInMonth, getDate, isSameMonth, isSameDay, getDay, addMonths } from 'date-fns';
 import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
 import { toast } from 'sonner';
@@ -24,6 +24,10 @@ import {
   WEEKLY_REMINDERS,
   getCurrentWeekGymDaysIST,
 } from '../utils/aiGymData';
+import {
+  computeGameStreakStats,
+  getCurrentWeekGameDaysIST,
+} from '../utils/productGameStreak';
 
 const AssignmentUpload = React.lazy(() => import('../components/AssignmentUpload'));
 const PeerSessionsTab = React.lazy(() => import('../components/PeerSessionsTab'));
@@ -3895,6 +3899,8 @@ export default function DashboardPage() {
   const productGameProgress = getProductGameProgress(
     gameBatch && gameBoard?.owner === boardOwner ? gameBoard.gameProgress : null,
   );
+  const gameStreakStats = computeGameStreakStats(productGameProgress.completedDates);
+  const gameWeekDays = getCurrentWeekGameDaysIST(productGameProgress.completedDates);
   const completedGameDays = productGameProgress.completedDays;
   const completedGameRooms = productGameProgress.roomsCompleted;
   const activeGameDay = productGameProgress.currentDay;
@@ -4233,10 +4239,10 @@ export default function DashboardPage() {
       const totalCells = firstDay + numDays;
       const numRows = Math.ceil(totalCells / 7);
       const cellHeight = gameBatch
-        ? (isCompact ? 18 : 22)
+        ? (isCompact ? (numRows > 5 ? 14 : 16) : (numRows > 5 ? 16 : 19))
         : (isCompact ? (numRows > 5 ? 13 : 15) : (numRows > 5 ? 16 : 18));
       const rowGap = gameBatch
-        ? (numRows > 5 ? '2px' : '4px')
+        ? (isCompact ? '2px' : (numRows > 5 ? '2px' : '3px'))
         : (isCompact ? '1px' : (numRows > 5 ? '2px' : '4px'));
 
       return (
@@ -4245,17 +4251,18 @@ export default function DashboardPage() {
             background: '#ffffff',
             border: '1px solid rgba(20, 49, 86, 0.08)',
             borderRadius: isCompact ? '16px' : '20px',
-            padding: isCompact ? '0.45rem 0.45rem' : '0.5rem 0.6rem',
+            padding: isCompact ? '0.85rem 0.9rem' : '1rem 1.25rem',
             boxShadow: '0 8px 24px rgba(15, 40, 80, 0.04)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            height: isCompact ? '150px' : '170px',
+            minHeight: isCompact ? '156px' : '180px',
+            height: '100%',
             boxSizing: 'border-box',
           }}
         >
           <div>
-            <div style={{ display: 'flex', gap: '0.25rem', alignItems: 'baseline', marginBottom: '0.3rem', paddingLeft: '0.05rem', flexWrap: 'nowrap' }}>
+            <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '0.35rem', flexWrap: 'nowrap' }}>
               <span style={{ color: 'var(--muted-foreground)', fontSize: '0.75rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
                 {new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(zonedTodayDate)}
               </span>
@@ -5494,8 +5501,11 @@ export default function DashboardPage() {
               className="lms-metric-cards-grid"
               style={{
                 ...s.metricCards,
-                gridTemplateColumns: isCompact ? 'repeat(2, 1fr)' : 'repeat(4, minmax(0, 1fr))',
+                gridTemplateColumns: isCompact
+                  ? 'repeat(2, minmax(0, 1fr))'
+                  : 'minmax(0, 0.95fr) minmax(0, 0.95fr) minmax(0, 1.15fr) minmax(0, 1.35fr)',
                 gap: isCompact ? '0.75rem' : '1.25rem',
+                alignItems: 'stretch',
               }}
             >
               {/* Redesigned Card 1: Lessons */}
@@ -5504,12 +5514,13 @@ export default function DashboardPage() {
                   background: '#ffffff',
                   border: '1px solid rgba(20, 49, 86, 0.08)',
                   borderRadius: isCompact ? '16px' : '20px',
-                  padding: isCompact ? '0.85rem 0.9rem' : '1.25rem',
+                  padding: isCompact ? '0.85rem 0.9rem' : '1.15rem 1.25rem',
                   boxShadow: '0 8px 24px rgba(15, 40, 80, 0.04)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  height: isCompact ? '150px' : '170px',
+                  minHeight: isCompact ? '156px' : '180px',
+                  height: '100%',
                   boxSizing: 'border-box',
                 }}
               >
@@ -5534,12 +5545,12 @@ export default function DashboardPage() {
                       transition: 'width 0.3s ease'
                     }} />
                   </div>
-                  <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.75rem' : '0.8125rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.7, flexShrink: 0 }}>
+                  <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.75rem' : '0.8125rem', lineHeight: 1.35, display: 'flex', alignItems: 'flex-start', gap: '0.35rem', minWidth: 0 }}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.7, flexShrink: 0, marginTop: '2px' }}>
                       <circle cx="12" cy="12" r="10" />
                       <polyline points="12 6 12 12 16 14" />
                     </svg>
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{gameBatch
+                    <span style={{ minWidth: 0, overflowWrap: 'break-word' }}>{gameBatch
                       ? `${completedGameDays} of 30 game days completed`
                       : (isAiCohort ? 'Module 0 Presentation Active' : (activeLesson ? `1 lesson from ${activeLesson.displayWeekNumber || ('Week ' + (activeLesson.weekNumber || activeLesson.groupNumber || '1'))}` : 'All complete'))}</span>
                   </div>
@@ -5552,12 +5563,13 @@ export default function DashboardPage() {
                   background: '#ffffff',
                   border: '1px solid rgba(20, 49, 86, 0.08)',
                   borderRadius: isCompact ? '16px' : '20px',
-                  padding: isCompact ? '0.85rem 0.9rem' : '1.25rem',
+                  padding: isCompact ? '0.85rem 0.9rem' : '1.15rem 1.25rem',
                   boxShadow: '0 8px 24px rgba(15, 40, 80, 0.04)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  height: isCompact ? '150px' : '170px',
+                  minHeight: isCompact ? '156px' : '180px',
+                  height: '100%',
                   boxSizing: 'border-box',
                 }}
               >
@@ -5582,13 +5594,13 @@ export default function DashboardPage() {
                       transition: 'width 0.3s ease'
                     }} />
                   </div>}
-                  <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.75rem' : '0.8125rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.7, flexShrink: 0 }}>
+                  <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.75rem' : '0.8125rem', lineHeight: 1.35, display: 'flex', alignItems: 'flex-start', gap: '0.35rem', minWidth: 0 }}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.7, flexShrink: 0, marginTop: '2px' }}>
                       <circle cx="12" cy="12" r="10" />
                       <line x1="12" y1="8" x2="12" y2="12" />
                       <line x1="12" y1="16" x2="12.01" y2="16" />
                     </svg>
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{gameBatch
+                    <span style={{ minWidth: 0, overflowWrap: 'break-word' }}>{gameBatch
                       ? `Day ${String(activeGameDay || 1).padStart(2, '0')} · ${completedGameRooms} ${completedGameRooms === 1 ? 'room' : 'rooms'} completed`
                       : (isAiCohort ? (journalSubmitted ? 'Journal Completed ✓' : 'Journal Pending') : 'Submit soon')}</span>
                   </div>
@@ -5596,47 +5608,181 @@ export default function DashboardPage() {
               </div>
 
               {/* Redesigned Card 3: Streak / XP */}
-              <div
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid rgba(20, 49, 86, 0.08)',
-                  borderRadius: isCompact ? '16px' : '20px',
-                  padding: isCompact ? '0.85rem 0.9rem' : '1.25rem',
-                  boxShadow: '0 8px 24px rgba(15, 40, 80, 0.04)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  height: isCompact ? '150px' : '170px',
-                  boxSizing: 'border-box',
-                }}
-              >
-                <div>
-                  <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.8rem' : '0.875rem', fontWeight: 500, marginBottom: '0.35rem' }}>
-                    {isAiCohort ? (aiLang === 'hindi' ? 'AI XP पॉइंट्स' : 'AI XP Earned') : 'Streak'}
+              {gameBatch ? (
+                <div
+                  data-testid="daily-streak-card"
+                  style={{
+                    background: '#ffffff',
+                    border: '1px solid rgba(20, 49, 86, 0.08)',
+                    borderRadius: isCompact ? '16px' : '20px',
+                    padding: isCompact ? '0.85rem 0.9rem' : '1.1rem 1.25rem',
+                    boxShadow: '0 8px 24px rgba(15, 40, 80, 0.04)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '0.55rem',
+                    minHeight: isCompact ? '156px' : '180px',
+                    height: '100%',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.4rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', minWidth: 0 }}>
+                      <Flame size={16} style={{ color: '#f97316', flexShrink: 0 }} aria-hidden="true" />
+                      <span style={{ color: '#0f172a', fontSize: isCompact ? '0.8rem' : '0.875rem', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                        Daily Streak
+                      </span>
+                    </div>
+                    <span
+                      style={{
+                        background: 'rgba(2, 122, 155, 0.1)',
+                        color: '#027A9B',
+                        fontSize: '0.6875rem',
+                        fontWeight: 600,
+                        padding: '0.15rem 0.5rem',
+                        borderRadius: '999px',
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0,
+                      }}
+                    >
+                      Keep going!
+                    </span>
                   </div>
-                  <div style={{ fontSize: isCompact ? '1.4rem' : '1.75rem', fontWeight: 700, color: '#0f172a', marginBottom: isCompact ? '0.35rem' : '0.75rem' }}>
-                    {isAiCohort
-                      ? `+${myAiPoints} XP`
-                      : `${gameBatch ? productGameProgress.streak : ((gymStreak === 0 && hasSolvedToday) ? 1 : gymStreak)} ${(gameBatch ? productGameProgress.streak : ((gymStreak === 0 && hasSolvedToday) ? 1 : gymStreak)) === 1 ? 'day' : 'days'}`
-                    }
+
+                  <div>
+                    <div style={{ fontSize: isCompact ? '1.35rem' : '1.65rem', fontWeight: 700, color: '#0f172a', lineHeight: 1.15, marginBottom: '0.2rem' }}>
+                      {gameStreakStats.currentStreak} {gameStreakStats.currentStreak === 1 ? 'day' : 'days'}
+                    </div>
+                    <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.72rem' : '0.775rem', lineHeight: 1.35 }}>
+                      {gameStreakStats.completedToday
+                        ? "Today's rooms completed — streak active!"
+                        : gameStreakStats.currentStreak > 0
+                          ? "Complete today's rooms to keep your streak!"
+                          : "Complete today's rooms to start your streak!"}
+                    </div>
+                  </div>
+
+                  <div
+                    role="list"
+                    aria-label="Weekly streak tracker"
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+                      gap: isCompact ? '0.2rem' : '0.3rem',
+                      alignItems: 'center',
+                      width: '100%',
+                    }}
+                  >
+                    {gameWeekDays.map((day) => (
+                      <div
+                        key={day.dateStr}
+                        role="listitem"
+                        title={`${day.weekday} (${day.dateStr})${day.isCompleted ? ' - Completed' : day.isToday ? ' - Today' : ''}`}
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          gap: '0.22rem',
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: '0.625rem',
+                            fontWeight: day.isToday ? 700 : 600,
+                            color: day.isToday ? '#027A9B' : 'var(--muted-foreground)',
+                            lineHeight: 1,
+                          }}
+                        >
+                          {day.label}
+                        </span>
+                        <div
+                          aria-label={`${day.weekday}: ${day.isCompleted ? 'completed' : day.isToday ? 'today' : 'incomplete'}`}
+                          style={{
+                            width: isCompact ? '19px' : '22px',
+                            height: isCompact ? '19px' : '22px',
+                            borderRadius: '50%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            boxSizing: 'border-box',
+                            background: day.isCompleted
+                              ? '#027A9B'
+                              : day.isToday
+                                ? '#f0f9ff'
+                                : '#f1f5f9',
+                            border: day.isCompleted
+                              ? '1px solid #027A9B'
+                              : day.isToday
+                                ? '1.75px solid #027A9B'
+                                : '1px solid #e2e8f0',
+                            color: '#ffffff',
+                            transition: 'all 0.15s ease',
+                          }}
+                        >
+                          {day.isCompleted && <Check size={isCompact ? 11 : 12} strokeWidth={3} aria-hidden="true" />}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div
+                    style={{
+                      color: 'var(--muted-foreground)',
+                      fontSize: isCompact ? '0.75rem' : '0.8125rem',
+                      lineHeight: 1.35,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                    }}
+                  >
+                    <Crown size={13} style={{ color: '#027A9B', flexShrink: 0 }} aria-hidden="true" />
+                    <span>
+                      Longest streak: {gameStreakStats.longestStreak} {gameStreakStats.longestStreak === 1 ? 'day' : 'days'}
+                    </span>
                   </div>
                 </div>
-                <div>
-                  <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.75rem' : '0.8125rem' }}>
-                    {isAiCohort
-                      ? (() => {
-                          const weekDoneCount = getCurrentWeekGymDaysIST(aiGymChallenges).filter(w => w.challenge?.completed).length;
-                          return aiLang === 'hindi'
-                            ? `साप्ताहिक स्ट्रीक (सोम–रवि): ${weekDoneCount} / 7 दिन`
-                            : `Weekly Streak (Mon–Sun): ${weekDoneCount} / 7 days`;
-                        })()
-                      : gameBatch
-                        ? `Longest streak: ${productGameProgress.longestStreak} ${productGameProgress.longestStreak === 1 ? 'day' : 'days'}`
+              ) : (
+                <div
+                  style={{
+                    background: '#ffffff',
+                    border: '1px solid rgba(20, 49, 86, 0.08)',
+                    borderRadius: isCompact ? '16px' : '20px',
+                    padding: isCompact ? '0.85rem 0.9rem' : '1.15rem 1.25rem',
+                    boxShadow: '0 8px 24px rgba(15, 40, 80, 0.04)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    minHeight: isCompact ? '156px' : '180px',
+                    height: '100%',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  <div>
+                    <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.8rem' : '0.875rem', fontWeight: 500, marginBottom: '0.35rem' }}>
+                      {isAiCohort ? (aiLang === 'hindi' ? 'AI XP पॉइंट्स' : 'AI XP Earned') : 'Streak'}
+                    </div>
+                    <div style={{ fontSize: isCompact ? '1.4rem' : '1.75rem', fontWeight: 700, color: '#0f172a', marginBottom: isCompact ? '0.35rem' : '0.75rem' }}>
+                      {isAiCohort
+                        ? `+${myAiPoints} XP`
+                        : `${(gymStreak === 0 && hasSolvedToday) ? 1 : gymStreak} ${((gymStreak === 0 && hasSolvedToday) ? 1 : gymStreak) === 1 ? 'day' : 'days'}`
+                      }
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.75rem' : '0.8125rem', lineHeight: 1.35 }}>
+                      {isAiCohort
+                        ? (() => {
+                            const weekDoneCount = getCurrentWeekGymDaysIST(aiGymChallenges).filter(w => w.challenge?.completed).length;
+                            return aiLang === 'hindi'
+                              ? `साप्ताहिक स्ट्रीक (सोम–रवि): ${weekDoneCount} / 7 दिन`
+                              : `Weekly Streak (Mon–Sun): ${weekDoneCount} / 7 days`;
+                          })()
                         : `Total: ${gymProgress.length} ${gymProgress.length === 1 ? 'day' : 'days'}`
-                    }
+                      }
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               {/* Mini Calendar Card */}
               {renderMiniCalendarCard()}
