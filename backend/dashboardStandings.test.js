@@ -89,12 +89,16 @@ test('gameProgressSummary matches the student’s next unfinished released day',
   });
 
   // New student with no CURRENT row starts at Day 01 (never stuck on loading)
-  assert.deepEqual(await run(null), { completedDays: 0, currentDay: 1, roomsCompleted: 0, status: 'start' });
+  assert.deepEqual(await run(null), {
+    completedDays: 0, currentDay: 1, roomsCompleted: 0, resumeRoom: null, streak: 0, longestStreak: 0, completedDates: [], status: 'start',
+  });
 
   // Student behind on Day 01 stays on Day 01 even when Day 03 is released
   assert.deepEqual(await run({
     missions: { m01: { opensOn: '2026-12-22', completed: [0, 1], roomCompletedAt: { '1': 'x', '2': 'y' } } },
-  }), { completedDays: 0, currentDay: 1, roomsCompleted: 2, status: 'resume' });
+  }), {
+    completedDays: 0, currentDay: 1, roomsCompleted: 2, resumeRoom: 3, streak: 0, longestStreak: 0, completedDates: [], status: 'resume',
+  });
 
   // Student whose opensOn is shifted forward (late starter) still gets their real next day
   assert.deepEqual(await run({
@@ -103,9 +107,11 @@ test('gameProgressSummary matches the student’s next unfinished released day',
       m02: { opensOn: '2026-12-25', unlockedAt: '2026-12-24T01:00:00Z', revealedAt: '2026-12-24T02:00:00Z', completed: [] },
     },
     gameScore: { days: { '01': 80 } },
-  }), { completedDays: 1, currentDay: 2, roomsCompleted: 0, status: 'resume' });
+  }), {
+    completedDays: 1, currentDay: 2, roomsCompleted: 0, resumeRoom: 1, streak: 0, longestStreak: 1, completedDates: ['2026-12-24'], status: 'resume',
+  });
 
-  // Student who finished Days 1-2 with stale m03.unlockedAt starts Day 03
+  // Student who finished Days 1-2 with stale m03.unlockedAt starts Day 03 (streak 2 alive on Day 3)
   assert.deepEqual(await run({
     missions: {
       m01: { opensOn: '2026-12-23', completedAt: '2026-12-23T01:00:00Z' },
@@ -113,7 +119,9 @@ test('gameProgressSummary matches the student’s next unfinished released day',
       m03: { opensOn: '2026-12-25', unlockedAt: null, completed: [] },
     },
     gameScore: { days: { '01': 90, '02': 100 } },
-  }), { completedDays: 2, currentDay: 3, roomsCompleted: 0, status: 'start' });
+  }), {
+    completedDays: 2, currentDay: 3, roomsCompleted: 0, resumeRoom: null, streak: 2, longestStreak: 2, completedDates: ['2026-12-23', '2026-12-24'], status: 'start',
+  });
 
   // Student who finished all 3 released days sees Day 03 completed
   assert.deepEqual(await run({
@@ -123,5 +131,7 @@ test('gameProgressSummary matches the student’s next unfinished released day',
       m03: { completedAt: '2026-12-24T07:00:00Z', completed: [0, 1, 2, 3, 4, 5, 6], roomCompletedAt: { '1': 'a', '2': 'b', '3': 'c', '4': 'd', '5': 'e', '6': 'f', '7': 'g' } },
     },
     gameScore: { days: { '01': 100, '02': 100, '03': 100 } },
-  }), { completedDays: 3, currentDay: 3, roomsCompleted: 7, status: 'completed' });
+  }), {
+    completedDays: 3, currentDay: 3, roomsCompleted: 7, resumeRoom: null, streak: 3, longestStreak: 3, completedDates: ['2026-12-22', '2026-12-23', '2026-12-24'], status: 'completed',
+  });
 });

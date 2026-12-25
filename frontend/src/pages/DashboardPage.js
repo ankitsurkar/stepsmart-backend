@@ -2219,6 +2219,7 @@ function getProductGameProgress(progress) {
     resumeRoom: Math.max(0, Number(progress?.resumeRoom) || 0) || null,
     streak: Math.max(0, Number(progress?.streak) || 0),
     longestStreak: Math.max(0, Number(progress?.longestStreak) || 0),
+    completedDates: Array.isArray(progress?.completedDates) ? progress.completedDates : [],
     status,
   };
 }
@@ -4257,7 +4258,9 @@ export default function DashboardPage() {
 
                 const dStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                 const sub = gymProgress.find(p => p.date === dStr);
-                const isCompleted = !!sub;
+                const isCompleted = gameBatch
+                  ? productGameProgress.completedDates.includes(dStr)
+                  : !!sub;
                 const isTodayCell = d === currentDay;
                 
                 let cellStyle = {
@@ -4276,14 +4279,14 @@ export default function DashboardPage() {
                   boxSizing: 'border-box',
                 };
                 
-                if (gameBatch && isTodayCell) {
+                if (gameBatch && isCompleted) {
+                  cellStyle.background = '#1f2937';
+                  cellStyle.color = '#ffffff';
+                  cellStyle.fontWeight = 'bold';
+                } else if (gameBatch && isTodayCell) {
                   cellStyle.background = '#e8f3f6';
                   cellStyle.color = '#1f2937';
                   cellStyle.border = '2px solid #1f2937';
-                  cellStyle.fontWeight = 'bold';
-                } else if (gameBatch && isCompleted) {
-                  cellStyle.background = '#1f2937';
-                  cellStyle.color = '#ffffff';
                   cellStyle.fontWeight = 'bold';
                 } else if (isTodayCell) {
                   cellStyle.background = '#027A9B';
@@ -4385,8 +4388,8 @@ export default function DashboardPage() {
               onClick={(e) => e.stopPropagation()}
             >
               <div style={modalHeaderStyle}>
-                <span style={{ fontWeight: 800, fontSize: '1.25rem', color: '#027A9B' }}>
-                  🧠 {gameBatch ? 'The Product Game' : (isAiCohort ? 'AI Gym Daily Challenge' : 'PM Gym Daily Challenge')}
+                <span style={{ fontWeight: 800, fontSize: '1.25rem', color: '#027A9B', display: 'inline-flex', alignItems: 'center' }}>
+                  {gameBatch ? <><span className="symbols" aria-hidden="true" style={{ color: 'var(--pink, #ff2e7a)', letterSpacing: '2px', whiteSpace: 'nowrap', font: '24px Arial', marginRight: '0.5rem' }}>○ △ □</span>The Product Game</> : `🧠 ${isAiCohort ? 'AI Gym Daily Challenge' : 'PM Gym Daily Challenge'}`}
                 </span>
                 <button type="button" onClick={() => setShowPmGymModal(false)} style={modalCloseBtnStyle}>✕</button>
               </div>
@@ -4478,8 +4481,8 @@ export default function DashboardPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div style={modalHeaderStyle}>
-              <span style={{ fontWeight: 800, fontSize: '1.25rem', color: '#027A9B' }}>
-                🧠 {gameBatch ? 'The Product Game' : (isAiCohort ? 'AI Gym Daily Challenge' : 'PM Gym Daily Challenge')}
+              <span style={{ fontWeight: 800, fontSize: '1.25rem', color: '#027A9B', display: 'inline-flex', alignItems: 'center' }}>
+                {gameBatch ? <><span className="symbols" aria-hidden="true" style={{ color: 'var(--pink, #ff2e7a)', letterSpacing: '2px', whiteSpace: 'nowrap', font: '24px Arial', marginRight: '0.5rem' }}>○ △ □</span>The Product Game</> : `🧠 ${isAiCohort ? 'AI Gym Daily Challenge' : 'PM Gym Daily Challenge'}`}
               </span>
               <button
                 type="button"
@@ -5046,19 +5049,54 @@ export default function DashboardPage() {
             width: '100%',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: isCompact ? '0.65rem' : '0.85rem' }}>
-              <img
-                src={process.env.PUBLIC_URL + '/pm_gym_brain.png'}
-                alt="PM Gym Brain mascot"
-                style={{
-                  width: isCompact ? '40px' : '52px',
-                  height: isCompact ? '40px' : '52px',
-                  objectFit: 'contain',
-                  flexShrink: 0,
-                }}
-              />
-              <h3 style={{ fontSize: isCompact ? '1.25rem' : '1.5rem', fontWeight: 800, margin: 0, letterSpacing: '-0.02em', color: '#ffffff' }}>
-                {isAiCohort ? (aiLang === 'hindi' ? 'AI Gym' : 'AI Gym') : (gameBatch ? 'The Product Game' : 'PM Gym')}
-              </h3>
+              {gameBatch ? (
+                <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: isCompact ? '0.6rem' : '0.8rem' }}>
+                  <span
+                    className="symbols"
+                    aria-hidden="true"
+                    style={{
+                      color: 'var(--pink, #ff2e7a)',
+                      letterSpacing: '2px',
+                      whiteSpace: 'nowrap',
+                      font: isCompact ? '28px Arial' : '36px Arial',
+                      lineHeight: 1,
+                      flexShrink: 0,
+                    }}
+                  >
+                    ○ △ □
+                  </span>
+                  <span
+                    style={{
+                      color: '#ffffff',
+                      fontSize: isCompact ? '0.85rem' : '0.95rem',
+                      fontWeight: 500,
+                      letterSpacing: '0.14em',
+                      lineHeight: 1.15,
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    THE PRODUCT
+                    <br />
+                    <b style={{ fontWeight: 800, letterSpacing: '0.16em' }}>GAME</b>
+                  </span>
+                </h3>
+              ) : (
+                <>
+                  <img
+                    src={process.env.PUBLIC_URL + '/pm_gym_brain.png'}
+                    alt="PM Gym Brain mascot"
+                    style={{
+                      width: isCompact ? '40px' : '52px',
+                      height: isCompact ? '40px' : '52px',
+                      objectFit: 'contain',
+                      flexShrink: 0,
+                    }}
+                  />
+                  <h3 style={{ fontSize: isCompact ? '1.25rem' : '1.5rem', fontWeight: 800, margin: 0, letterSpacing: '-0.02em', color: '#ffffff' }}>
+                    {isAiCohort ? (aiLang === 'hindi' ? 'AI Gym' : 'AI Gym') : 'PM Gym'}
+                  </h3>
+                </>
+              )}
             </div>
             {isAiCohort && (() => {
               const currentWeekDays = getCurrentWeekGymDaysIST(aiGymChallenges);

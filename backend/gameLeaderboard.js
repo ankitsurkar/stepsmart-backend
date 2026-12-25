@@ -153,11 +153,18 @@ async function gameProgressSummary({ issuer, userId, read, now = new Date() }) {
   const scoreDays = state.gameScore?.days || {};
   const dayNumber = missionId => Number(/^m(0[1-9]|[12]\d|30)$/.exec(missionId)?.[1] || 0);
   const completed = new Set();
+  const completedDateSet = new Set();
+  const toIstDate = (value) => {
+    const ms = Date.parse(value);
+    return Number.isFinite(ms) ? new Date(ms + 19800000).toISOString().slice(0, 10) : null;
+  };
 
   Object.entries(missions).forEach(([missionId, mission]) => {
     const day = dayNumber(missionId);
     if (day >= 1 && day <= 30 && (mission?.completedAt || scoreDays[String(day).padStart(2, '0')])) {
       completed.add(day);
+      const dateStr = toIstDate(mission?.completedAt);
+      if (dateStr) completedDateSet.add(dateStr);
     }
   });
   Object.keys(scoreDays).forEach(dayKey => {
@@ -192,11 +199,34 @@ async function gameProgressSummary({ issuer, userId, read, now = new Date() }) {
   const hasProgress = roomsCompleted > 0 ||
     (Array.isArray(mission.time) && mission.time.length > 0) ||
     !!mission.introPlayedAt || !!mission.revealedAt || !!mission.goalRevealedAt;
+  const status = isComplete ? 'completed' : hasProgress ? 'resume' : 'start';
+  const resumeRoom = status === 'resume' ? roomsCompleted + 1 : null;
+
+  let longestStreak = 0;
+  let run = 0;
+  for (let d = 1; d <= 30; d++) {
+    if (completed.has(d)) {
+      run++;
+      if (run > longestStreak) longestStreak = run;
+    } else {
+      run = 0;
+    }
+  }
+  let streak = 0;
+  const streakAnchor = completed.has(limit) ? limit : limit - 1;
+  for (let d = streakAnchor; d >= 1 && completed.has(d); d--) {
+    streak++;
+  }
+
   return {
     completedDays: completed.size,
     currentDay: day,
     roomsCompleted,
-    status: isComplete ? 'completed' : hasProgress ? 'resume' : 'start',
+    resumeRoom,
+    streak,
+    longestStreak,
+    completedDates: Array.from(completedDateSet).sort(),
+    status,
   };
 }
 
