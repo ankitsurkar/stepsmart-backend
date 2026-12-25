@@ -8,7 +8,7 @@ const awsConfig = {
       userPoolClientId: '4hjlo8ssb3p17dr4bnk19cmgqk',
       loginWith: {
         oauth: {
-          domain: 'stepsmart-learn.auth.eu-north-1.amazoncognito.com',
+          domain: 'auth.stepsmart.net',
           scopes: ['openid', 'email', 'profile'],
           redirectSignIn: [
             'http://localhost:3000/dashboard',

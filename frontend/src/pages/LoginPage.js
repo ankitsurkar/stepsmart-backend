@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { signInWithRedirect } from 'aws-amplify/auth';
 
 export default function LoginPage() {
-  const { login, completeNewPassword, triggerResetPassword, completeResetPassword } = useAuth();
+  const { login, completeNewPassword, triggerResetPassword, completeResetPassword, authError, clearAuthError } = useAuth();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState('login'); // 'login' | 'newPassword' | 'forgotPassword' | 'confirmReset'
@@ -27,6 +27,7 @@ export default function LoginPage() {
 
   async function handleGoogleSignIn() {
     setError('');
+    clearAuthError();
     setSubmitting(true);
     try {
       await signInWithRedirect({ provider: 'Google' });
@@ -40,6 +41,7 @@ export default function LoginPage() {
   async function handleLogin(e) {
     e.preventDefault();
     setError('');
+    clearAuthError();
     setSubmitting(true);
     const result = await login(email, password);
     setSubmitting(false);
@@ -173,7 +175,7 @@ export default function LoginPage() {
         </p>
 
         {/* Error Alert */}
-        {error && (
+        {(error || authError) && (
           <div style={{
             backgroundColor: '#FFD1D1',
             border: '3px solid #111111',
@@ -185,7 +187,7 @@ export default function LoginPage() {
             marginBottom: '1.25rem',
             lineHeight: 1.4,
           }}>
-            ⚠️ {error}
+            ⚠️ {error || authError}
           </div>
         )}
 

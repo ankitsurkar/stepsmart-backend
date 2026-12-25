@@ -15,10 +15,26 @@ import {
   resetPassword,
   confirmResetPassword,
 } from 'aws-amplify/auth';
+import 'aws-amplify/auth/enable-oauth-listener';
+import { Hub } from 'aws-amplify/utils';
 import awsConfig from '../config/aws-config';
 
 // Configure Amplify once at module load time.
 Amplify.configure(awsConfig);
+
+function getInitialOAuthState() {
+  if (typeof window === 'undefined') return { hasCode: false, error: '' };
+  const params = new URLSearchParams(window.location.search);
+  const error = params.get('error_description') || params.get('error') || '';
+  return {
+    hasCode: params.has('code') && params.has('state'),
+    error,
+  };
+}
+
+// Capture OAuth query params before Amplify's listener strips them from the URL
+// (also keeps React 18 StrictMode remounts from missing an in-flight callback).
+let pendingOAuth = getInitialOAuthState();
 
 function getFriendlyErrorMessage(err) {
   if (!err) return 'An unexpected error occurred.';
@@ -73,8 +89,13 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [authError, setAuthError] = useState(pendingOAuth.error || '');
   const [loading, setLoading] = useState(true);   // true while checking persisted session
   const newPasswordMissingAttrsRef = useRef([]);
+
+  function clearAuthError() {
+    setAuthError('');
+  }
 
   async function loadAuthenticatedUser({ forceRefresh = false, freshLogin = false } = {}) {
     const [currentUser, session] = await Promise.all([
@@ -102,22 +123,99 @@ export function AuthProvider({ children }) {
     return nextUser;
   }
 
-  // On mount, check whether there's already a valid session (page refresh or tab reopen).
+  // On mount, restore any persisted session and handle Cognito OAuth redirect callbacks.
   useEffect(() => {
-    restoreSession();
-  }, []);
+    let active = true;
+    let settled = false;
+    let fallbackTimer = null;
 
-  async function restoreSession() {
-    try {
-      await loadAuthenticatedUser();
-    } catch {
-      // No active session — user needs to log in.
-      setUser(null);
-      setIsAdmin(false);
-    } finally {
-      setLoading(false);
+    const finish = () => {
+      settled = true;
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      if (active) setLoading(false);
+    };
+
+    const unsubscribe = Hub.listen('auth', async ({ payload }) => {
+      if (payload.event === 'signInWithRedirect' || payload.event === 'signedIn') {
+        pendingOAuth = { hasCode: false, error: '' };
+        try {
+          await loadAuthenticatedUser({ freshLogin: true });
+          if (active) setAuthError('');
+        } catch (err) {
+          console.error('Failed to load user after OAuth sign-in:', err);
+          if (active) {
+            setUser(null);
+            setIsAdmin(false);
+            setAuthError(getFriendlyErrorMessage(err));
+          }
+        } finally {
+          finish();
+        }
+      } else if (payload.event === 'signInWithRedirect_failure') {
+        const message =
+          payload?.data?.error?.message ||
+          pendingOAuth.error ||
+          'Google sign-in failed. Please try again.';
+        pendingOAuth = { hasCode: false, error: '' };
+        if (active) {
+          setUser(null);
+          setIsAdmin(false);
+          setAuthError(message);
+        }
+        finish();
+      }
+    });
+
+    async function restoreSession() {
+      if (pendingOAuth.error) {
+        const message = pendingOAuth.error;
+        pendingOAuth = { hasCode: false, error: '' };
+        if (active) {
+          setUser(null);
+          setIsAdmin(false);
+          setAuthError(message);
+        }
+        finish();
+        return;
+      }
+
+      try {
+        await loadAuthenticatedUser();
+        pendingOAuth = { hasCode: false, error: '' };
+        finish();
+      } catch {
+        if (pendingOAuth.hasCode && !settled) {
+          // Wait for Amplify's OAuth code exchange Hub event instead of bouncing to /login.
+          fallbackTimer = setTimeout(() => {
+            pendingOAuth = { hasCode: false, error: '' };
+            if (active && !settled) {
+              setUser(null);
+              setIsAdmin(false);
+              setAuthError('Google sign-in timed out. Please try again.');
+              finish();
+            }
+          }, 12000);
+          return;
+        }
+        if (active) {
+          setUser(null);
+          setIsAdmin(false);
+        }
+        finish();
+      }
     }
-  }
+
+    restoreSession();
+
+    return () => {
+      active = false;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      unsubscribe();
+    };
+  }, []);
 
   // Returns:
   //   { success: true }                  — fully logged in
@@ -251,7 +349,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, isAdmin, loading, login, completeNewPassword, triggerResetPassword, completeResetPassword, register, confirmRegister, updateDisplayName, updateProfile, logout }}>
+    <AuthContext.Provider value={{ user, isAdmin, loading, authError, clearAuthError, login, completeNewPassword, triggerResetPassword, completeResetPassword, register, confirmRegister, updateDisplayName, updateProfile, logout }}>
       {children}
     </AuthContext.Provider>
   );

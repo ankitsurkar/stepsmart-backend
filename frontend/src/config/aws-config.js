@@ -12,7 +12,7 @@ const awsConfig = {
       userPoolClientId: '4hjlo8ssb3p17dr4bnk19cmgqk',    // ← replace after Step 3
       loginWith: {
         oauth: {
-          domain: 'stepsmart-learn.auth.eu-north-1.amazoncognito.com', // Replace with your Cognito domain
+          domain: 'auth.stepsmart.net',
           scopes: ['openid', 'email', 'profile'],
           redirectSignIn: [
             'http://localhost:3000/learn/dashboard',
