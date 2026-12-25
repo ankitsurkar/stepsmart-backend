@@ -603,6 +603,7 @@ exports.refreshGameStandings = async () => {
 const EXCLUDED_GAME_BOARD_USERS = new Set([
   '308c896c-d0e1-70de-1678-78e536dee554', // Test2@gmail.com
   '00dca92c-4031-70d7-6f2f-1022213bb8ef', // Test@gmail.com
+  'c04cc90c-4011-70c2-bb5e-3641e90399e9', // astestingg@gmail.com
 ]);
 
 async function gameEnrollmentIds(userPoolId) {
