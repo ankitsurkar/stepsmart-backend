@@ -233,3 +233,45 @@ test.each([4, 5])('a historical award still lets a learner resume Day 5 Room %i'
     delete global.IS_REACT_ACT_ENVIRONMENT;
   }
 });
+
+test.each([
+  ['new student (0/8 rooms)', { completedDays: 0, currentDay: 1, roomsCompleted: 0, totalRooms: 8, missionProgress: 0, status: 'start' }, '0', ['0%', '0%', '0%', '0%', '0%']],
+  ['partial mission (2/8 rooms = 25%)', { completedDays: 0, currentDay: 1, roomsCompleted: 2, totalRooms: 8, missionProgress: 25, status: 'resume' }, '25', ['100%', '25%', '0%', '0%', '0%']],
+  ['partial mission (4/8 rooms = 50%)', { completedDays: 0, currentDay: 1, roomsCompleted: 4, totalRooms: 8, missionProgress: 50, status: 'resume' }, '50', ['100%', '100%', '50%', '0%', '0%']],
+  ['completed mission (100%)', { completedDays: 1, currentDay: 1, roomsCompleted: 8, totalRooms: 8, missionProgress: 100, status: 'completed' }, '100', ['100%', '100%', '100%', '100%', '100%']],
+  ['next game day Day 05 with 0/8 rooms (0%, not 4/30)', { completedDays: 4, currentDay: 5, roomsCompleted: 0, totalRooms: 8, missionProgress: 0, status: 'start' }, '0', ['0%', '0%', '0%', '0%', '0%']],
+])('Active Course progress bar matches Product Game mission completion for %s', async (_label, gameProgress, expectedValueNow, expectedSegmentWidths) => {
+  const { clearStandings } = require('../utils/standingsCache');
+  clearEnrollment();
+  clearStandings();
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  getMyCourses.mockResolvedValue({ data: { courses: [{ courseId: 'course-game-pilot' }] } });
+  getCourseWeeks.mockResolvedValue({ data: { weeks: [] } });
+  getProgress.mockResolvedValue({
+    data: {
+      leaderboard: [{ userId: 'abc', displayName: 'Aayush', rank: 1, gamePoints: 310, isCurrentUser: true }],
+      gameProgress,
+    },
+  });
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={['/dashboard?view=dashboard&course=course-game-pilot']}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <DashboardPage />
+      </MemoryRouter>
+    ));
+    const bar = container.querySelector('[aria-label="Active game day progress"]');
+    expect(bar).not.toBeNull();
+    expect(bar.getAttribute('aria-valuenow')).toBe(expectedValueNow);
+    const segmentWidths = Array.from(bar.children).map(seg => seg.firstChild.style.width);
+    expect(segmentWidths).toEqual(expectedSegmentWidths);
+  } finally {
+    act(() => root.unmount());
+    clearStandings();
+    clearEnrollment();
+    localStorage.clear();
+    delete global.IS_REACT_ACT_ENVIRONMENT;
+  }
+});

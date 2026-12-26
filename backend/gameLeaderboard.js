@@ -142,8 +142,8 @@ async function gameProgressSummary({ issuer, userId, read, now = new Date() }) {
   const result = await read({ [TABLE]: {
     Keys: [{ pk: calendarPk, sk: 'CALENDAR' }, { pk, sk: 'CURRENT' }],
     ConsistentRead: true,
-    ProjectionExpression: 'pk, sk, startDate, #timeZone, #state.#missions, #state.#score, #state.#calendar',
-    ExpressionAttributeNames: { '#timeZone': 'timeZone', '#state': 'state', '#missions': 'missions', '#score': 'gameScore', '#calendar': 'calendar' },
+    ProjectionExpression: 'pk, sk, startDate, #timeZone, #state.#missions, #state.#score, #state.#calendar, #state.#ledger',
+    ExpressionAttributeNames: { '#timeZone': 'timeZone', '#state': 'state', '#missions': 'missions', '#score': 'gameScore', '#calendar': 'calendar', '#ledger': 'ledger' },
   } });
   const rows = result.Responses?.[TABLE] || [];
   const calendarRow = rows.find(row => row.pk === calendarPk && row.sk === 'CALENDAR');
@@ -151,12 +151,18 @@ async function gameProgressSummary({ issuer, userId, read, now = new Date() }) {
   const state = currentRow?.state || {};
   const missions = state.missions || {};
   const scoreDays = state.gameScore?.days || {};
+  const ledger = Array.isArray(state.ledger) ? state.ledger : [];
   const dayNumber = missionId => Number(/^m(0[1-9]|[12]\d|30)$/.exec(missionId)?.[1] || 0);
   const completed = new Set();
   const completedDateSet = new Set();
+  const dayDates = new Map();
   const toIstDate = (value) => {
-    const ms = Date.parse(value);
+    const ms = typeof value === 'number' ? value : Date.parse(value);
     return Number.isFinite(ms) ? new Date(ms + 19800000).toISOString().slice(0, 10) : null;
+  };
+  const shiftDateKey = (dateKey, deltaDays) => {
+    const [year, month, dayNum] = dateKey.split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1, dayNum + deltaDays)).toISOString().slice(0, 10);
   };
 
   Object.entries(missions).forEach(([missionId, mission]) => {
@@ -164,12 +170,42 @@ async function gameProgressSummary({ issuer, userId, read, now = new Date() }) {
     if (day >= 1 && day <= 30 && (mission?.completedAt || scoreDays[String(day).padStart(2, '0')])) {
       completed.add(day);
       const dateStr = toIstDate(mission?.completedAt);
-      if (dateStr) completedDateSet.add(dateStr);
+      if (dateStr) {
+        completedDateSet.add(dateStr);
+        dayDates.set(day, dateStr);
+      }
     }
   });
+  for (const entry of ledger) {
+    const day = dayNumber(entry?.missionId);
+    if (day >= 1 && day <= 30) {
+      completed.add(day);
+      if (!dayDates.has(day)) {
+        const dateStr = toIstDate(entry?.at);
+        if (dateStr) {
+          completedDateSet.add(dateStr);
+          dayDates.set(day, dateStr);
+        }
+      }
+    }
+  }
   Object.keys(scoreDays).forEach(dayKey => {
     const day = Number(dayKey);
-    if (day >= 1 && day <= 30 && scoreDays[dayKey]) completed.add(day);
+    if (day >= 1 && day <= 30 && scoreDays[dayKey]) {
+      completed.add(day);
+      if (!dayDates.has(day)) {
+        const roomTimes = Object.values(missions['m' + String(day).padStart(2, '0')]?.roomCompletedAt || {})
+          .map(v => (typeof v === 'number' ? v : Date.parse(v)))
+          .filter(Number.isFinite);
+        if (roomTimes.length > 0) {
+          const dateStr = toIstDate(Math.max(...roomTimes));
+          if (dateStr) {
+            completedDateSet.add(dateStr);
+            dayDates.set(day, dateStr);
+          }
+        }
+      }
+    }
   });
 
   const startMs = calendarRow?.timeZone === 'Asia/Kolkata'
@@ -196,32 +232,49 @@ async function gameProgressSummary({ issuer, userId, read, now = new Date() }) {
     Array.isArray(mission.completed) ? mission.completed.length : 0,
     Object.keys(mission.roomCompletedAt || {}).length,
   );
+  const explicitTotalRooms = Number(mission.totalRooms) || (Array.isArray(mission.rooms) ? mission.rooms.length : 0);
+  const totalRooms = explicitTotalRooms > 0
+    ? explicitTotalRooms
+    : (isComplete && roomsCompleted > 0 ? roomsCompleted : 8);
+  const missionProgress = isComplete
+    ? 100
+    : Math.min(100, Math.max(0, Math.round((roomsCompleted / totalRooms) * 100)));
   const hasProgress = roomsCompleted > 0 ||
     (Array.isArray(mission.time) && mission.time.length > 0) ||
     !!mission.introPlayedAt || !!mission.revealedAt || !!mission.goalRevealedAt;
   const status = isComplete ? 'completed' : hasProgress ? 'resume' : 'start';
   const resumeRoom = status === 'resume' ? roomsCompleted + 1 : null;
 
+  const todayKey = toIstDate(now.getTime());
+  const validDates = new Set(
+    Array.from(completedDateSet).filter(d => !todayKey || d <= todayKey)
+  );
+  const yesterdayKey = todayKey ? shiftDateKey(todayKey, -1) : null;
+  let streak = 0;
+  let cursor = todayKey && validDates.has(todayKey)
+    ? todayKey
+    : (yesterdayKey && validDates.has(yesterdayKey) ? yesterdayKey : null);
+  while (cursor && validDates.has(cursor)) {
+    streak++;
+    cursor = shiftDateKey(cursor, -1);
+  }
+
+  const sortedDates = Array.from(validDates).sort();
   let longestStreak = 0;
   let run = 0;
-  for (let d = 1; d <= 30; d++) {
-    if (completed.has(d)) {
-      run++;
-      if (run > longestStreak) longestStreak = run;
-    } else {
-      run = 0;
-    }
-  }
-  let streak = 0;
-  const streakAnchor = completed.has(limit) ? limit : limit - 1;
-  for (let d = streakAnchor; d >= 1 && completed.has(d); d--) {
-    streak++;
+  let prevDate = null;
+  for (const dateKey of sortedDates) {
+    run = prevDate && shiftDateKey(prevDate, 1) === dateKey ? run + 1 : 1;
+    if (run > longestStreak) longestStreak = run;
+    prevDate = dateKey;
   }
 
   return {
     completedDays: completed.size,
     currentDay: day,
     roomsCompleted,
+    totalRooms,
+    missionProgress,
     resumeRoom,
     streak,
     longestStreak,

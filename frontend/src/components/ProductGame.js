@@ -84,9 +84,21 @@ export default function ProductGame({ onReward, autoStart = false, onAutoStartCo
       try {
         const reply = await sendGameRequest(API, user.userId, { path, body, run }, controller);
         if (!active) return;
-        const { status } = reply;
+        const { status, result } = reply;
+        const rawDay = path.split('/')[2] || '';
+        const dayKey = rawDay.replace(/^m/i, '').padStart(2, '0');
+        const missionKey = 'm' + dayKey;
+        const hasMissionProgress = Boolean(
+          /\/(complete|submit)$/.test(path) ||
+          result?.replayed ||
+          result?.state?.gameScore?.days?.[dayKey] ||
+          result?.state?.missions?.[missionKey]?.completedAt ||
+          result?.state?.missions?.[missionKey]?.completed?.length > 0 ||
+          Object.keys(result?.state?.missions?.[missionKey]?.roomCompletedAt || {}).length > 0 ||
+          (body !== undefined && path !== '/state' && (result?.state?.missions || result?.state?.gameScore))
+        );
         // Invalidate the dashboard on each saved checkpoint, including the debrief.
-        if (status === 200 && run === 'pilot' && /\/(complete|submit)$/.test(path)) {
+        if (status === 200 && run === 'pilot' && hasMissionProgress) {
           onReward?.();
         }
         return reply;

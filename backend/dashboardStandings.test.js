@@ -90,17 +90,17 @@ test('gameProgressSummary matches the student’s next unfinished released day',
 
   // New student with no CURRENT row starts at Day 01 (never stuck on loading)
   assert.deepEqual(await run(null), {
-    completedDays: 0, currentDay: 1, roomsCompleted: 0, resumeRoom: null, streak: 0, longestStreak: 0, completedDates: [], status: 'start',
+    completedDays: 0, currentDay: 1, roomsCompleted: 0, totalRooms: 8, missionProgress: 0, resumeRoom: null, streak: 0, longestStreak: 0, completedDates: [], status: 'start',
   });
 
-  // Student behind on Day 01 stays on Day 01 even when Day 03 is released
+  // Student behind on Day 01 stays on Day 01 even when Day 03 is released (2/8 rooms = 25%)
   assert.deepEqual(await run({
     missions: { m01: { opensOn: '2026-12-22', completed: [0, 1], roomCompletedAt: { '1': 'x', '2': 'y' } } },
   }), {
-    completedDays: 0, currentDay: 1, roomsCompleted: 2, resumeRoom: 3, streak: 0, longestStreak: 0, completedDates: [], status: 'resume',
+    completedDays: 0, currentDay: 1, roomsCompleted: 2, totalRooms: 8, missionProgress: 25, resumeRoom: 3, streak: 0, longestStreak: 0, completedDates: [], status: 'resume',
   });
 
-  // Student whose opensOn is shifted forward (late starter) still gets their real next day
+  // Student whose opensOn is shifted forward (late starter) still gets their real next day (0/8 rooms = 0%) and IST streak 1
   assert.deepEqual(await run({
     missions: {
       m01: { opensOn: '2026-12-24', completedAt: '2026-12-24T01:00:00Z', completed: [0, 1, 2, 3, 4, 5, 6, 7] },
@@ -108,10 +108,10 @@ test('gameProgressSummary matches the student’s next unfinished released day',
     },
     gameScore: { days: { '01': 80 } },
   }), {
-    completedDays: 1, currentDay: 2, roomsCompleted: 0, resumeRoom: 1, streak: 0, longestStreak: 1, completedDates: ['2026-12-24'], status: 'resume',
+    completedDays: 1, currentDay: 2, roomsCompleted: 0, totalRooms: 8, missionProgress: 0, resumeRoom: 1, streak: 1, longestStreak: 1, completedDates: ['2026-12-24'], status: 'resume',
   });
 
-  // Student who finished Days 1-2 with stale m03.unlockedAt starts Day 03 (streak 2 alive on Day 3)
+  // Student who finished Days 1-2 with stale m03.unlockedAt starts Day 03 (0/8 rooms = 0%, streak 2 alive on Day 3)
   assert.deepEqual(await run({
     missions: {
       m01: { opensOn: '2026-12-23', completedAt: '2026-12-23T01:00:00Z' },
@@ -120,10 +120,10 @@ test('gameProgressSummary matches the student’s next unfinished released day',
     },
     gameScore: { days: { '01': 90, '02': 100 } },
   }), {
-    completedDays: 2, currentDay: 3, roomsCompleted: 0, resumeRoom: null, streak: 2, longestStreak: 2, completedDates: ['2026-12-23', '2026-12-24'], status: 'start',
+    completedDays: 2, currentDay: 3, roomsCompleted: 0, totalRooms: 8, missionProgress: 0, resumeRoom: null, streak: 2, longestStreak: 2, completedDates: ['2026-12-23', '2026-12-24'], status: 'start',
   });
 
-  // Student who finished all 3 released days sees Day 03 completed
+  // Student who finished all 3 released days sees Day 03 completed (100%)
   assert.deepEqual(await run({
     missions: {
       m01: { completedAt: '2026-12-22T10:00:00Z' },
@@ -132,6 +132,57 @@ test('gameProgressSummary matches the student’s next unfinished released day',
     },
     gameScore: { days: { '01': 100, '02': 100, '03': 100 } },
   }), {
-    completedDays: 3, currentDay: 3, roomsCompleted: 7, resumeRoom: null, streak: 3, longestStreak: 3, completedDates: ['2026-12-22', '2026-12-23', '2026-12-24'], status: 'completed',
+    completedDays: 3, currentDay: 3, roomsCompleted: 7, totalRooms: 7, missionProgress: 100, resumeRoom: null, streak: 3, longestStreak: 3, completedDates: ['2026-12-22', '2026-12-23', '2026-12-24'], status: 'completed',
   });
+});
+
+test('gameProgressSummary computes IST calendar-date streaks across same-day, consecutive, and missed days', async () => {
+  const { gameProgressSummary, GAME_BATCH } = require('./gameLeaderboard');
+  const table = 'product-game-dev';
+  const cal = { pk: 'BATCH#' + GAME_BATCH, sk: 'CALENDAR', startDate: '2026-12-20', timeZone: 'Asia/Kolkata' };
+  const runAt = (state, isoNow) => gameProgressSummary({
+    issuer: 'https://example.test/pool',
+    userId: 'u1',
+    now: new Date(isoNow),
+    read: async req => {
+      const playerKey = req[table].Keys.find(k => k.sk === 'CURRENT');
+      const items = [cal];
+      if (state) items.push({ ...playerKey, state });
+      return { Responses: { [table]: items } };
+    },
+  });
+
+  // Completing Days 01-04 on the same IST calendar date counts as 1 day
+  const sameDayState = {
+    missions: {
+      m01: { completedAt: '2026-12-26T04:00:00Z' },
+      m02: { completedAt: '2026-12-26T05:00:00Z' },
+      m03: { completedAt: Date.parse('2026-12-26T06:00:00Z') },
+    },
+    ledger: [{ missionId: 'm04', at: '2026-12-26T07:00:00Z' }],
+    gameScore: { days: { '01': 70, '02': 70, '03': 70, '04': 70 } },
+  };
+  const sameDay = await runAt(sameDayState, '2026-12-26T08:00:00Z');
+  assert.equal(sameDay.streak, 1);
+  assert.equal(sameDay.longestStreak, 1);
+  assert.deepEqual(sameDay.completedDates, ['2026-12-26']);
+
+  // Completing Day 05 on the next consecutive IST calendar date updates streak to 2
+  const nextDayState = {
+    ...sameDayState,
+    missions: {
+      ...sameDayState.missions,
+      m05: { completedAt: '2026-12-27T04:00:00Z' },
+    },
+    gameScore: { days: { ...sameDayState.gameScore.days, '05': 80 } },
+  };
+  const nextDay = await runAt(nextDayState, '2026-12-27T08:00:00Z');
+  assert.equal(nextDay.streak, 2);
+  assert.equal(nextDay.longestStreak, 2);
+  assert.deepEqual(nextDay.completedDates, ['2026-12-26', '2026-12-27']);
+
+  // Missing 2026-12-28 resets current streak on 2026-12-29 while preserving longestStreak
+  const missedDay = await runAt(nextDayState, '2026-12-29T08:00:00Z');
+  assert.equal(missedDay.streak, 0);
+  assert.equal(missedDay.longestStreak, 2);
 });

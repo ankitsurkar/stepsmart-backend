@@ -2216,12 +2216,18 @@ function calculateLongestGymStreak(progress) {
 
 function getProductGameProgress(progress) {
   const currentDay = Number(progress?.currentDay) || null;
-  const roomsCompleted = Math.max(0, Number(progress?.roomsCompleted) || 0);
   const status = ['start', 'resume', 'completed'].includes(progress?.status) ? progress.status : 'loading';
+  const roomsCompleted = Math.max(0, Number(progress?.roomsCompleted) || 0);
+  const totalRooms = Math.max(1, Number(progress?.totalRooms) || (status === 'completed' && roomsCompleted > 0 ? roomsCompleted : 8));
+  const missionProgress = Number.isFinite(Number(progress?.missionProgress))
+    ? Math.max(0, Math.min(100, Number(progress.missionProgress)))
+    : (status === 'completed' ? 100 : Math.min(100, Math.round((roomsCompleted / totalRooms) * 100)));
   return {
     completedDays: Math.max(0, Number(progress?.completedDays) || 0),
     currentDay,
     roomsCompleted,
+    totalRooms,
+    missionProgress,
     resumeRoom: status === 'resume'
       ? Math.max(roomsCompleted + 1, Number(progress?.resumeRoom) || 0)
       : null,
@@ -2679,7 +2685,8 @@ export default function DashboardPage() {
   const [gameBoard, setGameBoard] = useState(() => readStandings(user?.enrollmentKey));
   const [boardAttempt, retryBoard] = React.useReducer(count => count + 1, 0);
   useEffect(() => {
-    if (!needsGameDetails || activeView !== 'dashboard') return;
+    if (activeView === 'courses') reads.clear();
+    if (!needsGameDetails || (activeView !== 'dashboard' && !rewardPending.current)) return;
     let active = true;
     const owner = user?.enrollmentKey;
     const controller = new AbortController();
@@ -3899,10 +3906,15 @@ export default function DashboardPage() {
   const productGameProgress = getProductGameProgress(
     gameBatch && gameBoard?.owner === boardOwner ? gameBoard.gameProgress : null,
   );
-  const gameStreakStats = computeGameStreakStats(productGameProgress.completedDates);
+  const rawGameStreakStats = computeGameStreakStats(productGameProgress.completedDates);
+  const gameStreakStats = {
+    ...rawGameStreakStats,
+    longestStreak: Math.max(rawGameStreakStats.longestStreak, productGameProgress.longestStreak),
+  };
   const gameWeekDays = getCurrentWeekGameDaysIST(productGameProgress.completedDates);
   const completedGameDays = productGameProgress.completedDays;
   const completedGameRooms = productGameProgress.roomsCompleted;
+  const activeGameProgressPercent = productGameProgress.missionProgress;
   const activeGameDay = productGameProgress.currentDay;
   const isActiveGameDayComplete = productGameProgress.status === 'completed';
   const isActiveGameDayResumable = productGameProgress.status === 'resume';
@@ -5812,10 +5824,10 @@ export default function DashboardPage() {
                   }
                 </div>
 
-                <div style={s.segmentedTrack}>
+                <div style={s.segmentedTrack} role="progressbar" aria-valuenow={gameBatch ? activeGameProgressPercent : undefined} aria-valuemin={gameBatch ? 0 : undefined} aria-valuemax={gameBatch ? 100 : undefined} aria-label={gameBatch ? 'Active game day progress' : undefined}>
                   {Array.from({ length: 5 }, (_, index) => {
                     const segmentPercent = gameBatch
-                      ? Math.max(0, Math.min(100, ((completedGameDays / 30 * 100) - (index * 20)) * 5))
+                      ? Math.max(0, Math.min(100, (activeGameProgressPercent - (index * 20)) * 5))
                       : isAiCohort
                       ? (index < 3 ? 100 : 0)
                       : Math.max(0, Math.min(100, (continueLessonPercent - (index * 20)) * 5));

@@ -104,3 +104,43 @@ describe('game request budgets and errors', () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 });
+
+test('triggers onReward immediately when completing a mission via /missions/m01/complete', async () => {
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const auth = require('aws-amplify/auth');
+  const oldFetch = global.fetch;
+  jest.spyOn(auth, 'fetchAuthSession').mockResolvedValue({
+    tokens: { idToken: { payload: { sub: 'student' }, toString: () => 'tok' } },
+  });
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({ state: { gameScore: { days: { '01': 100 } } } }),
+  });
+
+  const onReward = jest.fn();
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  try {
+    act(() => root.render(<ProductGame onReward={onReward} />));
+    const dialog = host.querySelector('dialog');
+    dialog.showModal = dialog.close = jest.fn();
+    act(() => host.querySelector('button').click());
+    const iframe = host.querySelector('iframe');
+    await act(async () => {
+      window.dispatchEvent(new MessageEvent('message', {
+        source: iframe.contentWindow,
+        origin: new URL(iframe.src).origin,
+        ports: [{ postMessage: jest.fn(), close: jest.fn() }],
+        data: { type: 'pilot-request', path: '/missions/m01/complete', run: 'pilot' },
+      }));
+    });
+    expect(onReward).toHaveBeenCalledTimes(1);
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    jest.restoreAllMocks();
+    global.fetch = oldFetch;
+    delete global.IS_REACT_ACT_ENVIRONMENT;
+  }
+});
