@@ -84,9 +84,9 @@ export default function ProductGame({ onReward, autoStart = false, onAutoStartCo
       try {
         const reply = await sendGameRequest(API, user.userId, { path, body, run }, controller);
         if (!active) return;
-        const { status, result } = reply;
-        if (status === 200 && path.endsWith('/complete') && run === 'pilot' &&
-            (result.replayed || result.state?.gameScore?.days?.[path.split('/')[2].padStart(2, '0')])) {
+        const { status } = reply;
+        // Invalidate the dashboard on each saved checkpoint, including the debrief.
+        if (status === 200 && run === 'pilot' && /\/(complete|submit)$/.test(path)) {
           onReward?.();
         }
         return reply;

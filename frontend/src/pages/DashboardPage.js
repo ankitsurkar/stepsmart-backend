@@ -2211,12 +2211,15 @@ function calculateLongestGymStreak(progress) {
 
 function getProductGameProgress(progress) {
   const currentDay = Number(progress?.currentDay) || null;
+  const roomsCompleted = Math.max(0, Number(progress?.roomsCompleted) || 0);
   const status = ['start', 'resume', 'completed'].includes(progress?.status) ? progress.status : 'loading';
   return {
     completedDays: Math.max(0, Number(progress?.completedDays) || 0),
     currentDay,
-    roomsCompleted: Math.max(0, Number(progress?.roomsCompleted) || 0),
-    resumeRoom: Math.max(0, Number(progress?.resumeRoom) || 0) || null,
+    roomsCompleted,
+    resumeRoom: status === 'resume'
+      ? Math.max(roomsCompleted + 1, Number(progress?.resumeRoom) || 0)
+      : null,
     streak: Math.max(0, Number(progress?.streak) || 0),
     longestStreak: Math.max(0, Number(progress?.longestStreak) || 0),
     completedDates: Array.isArray(progress?.completedDates) ? progress.completedDates : [],
@@ -2643,6 +2646,7 @@ export default function DashboardPage() {
   const rewardPending = useRef(false);
   const onGameReward = React.useCallback(() => {
     rewardPending.current = true;
+    setGameBoard(previous => previous && { ...previous, gameProgress: null });
     reads.clear();
     refreshGameProgress();
   }, [reads]);
@@ -5705,7 +5709,7 @@ export default function DashboardPage() {
                     ? (isActiveGameDayComplete
                       ? 'Today’s game day is complete.'
                       : isActiveGameDayResumable
-                        ? `The game will resume from Room ${String(productGameProgress.resumeRoom || 1).padStart(2, '0')} of ${activeGameDayName}.`
+                        ? `The game will resume from Room ${String(productGameProgress.resumeRoom).padStart(2, '0')} of ${activeGameDayName}.`
                         : 'Complete today’s rooms to finish this game day.')
                     : isAiCohort
                     ? (aiLang === 'hindi'

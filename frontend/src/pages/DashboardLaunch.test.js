@@ -143,7 +143,9 @@ test('first visit overlaps standings with enrollment and reuses the response aft
   getCourseWeeks.mockResolvedValue({ data: { weeks: [] } });
   const row = { userId: 'abc', displayName: 'First student', rank: 1, gamePoints: 100 };
   getProgress.mockClear().mockImplementation(async (id, params) => ({
-    data: params.standingsOnly ? { leaderboard: [row] } : {},
+    data: params.standingsOnly ? { leaderboard: [row], gameProgress: {
+      currentDay: 5, roomsCompleted: 3, status: 'resume', resumeRoom: 1,
+    } } : {},
   }));
   const boardReads = () => getProgress.mock.calls.filter(([, params]) => params.standingsOnly);
   try {
@@ -159,6 +161,8 @@ test('first visit overlaps standings with enrollment and reuses the response aft
     expect(readStandings('session1')).toBeUndefined();
     await act(async () => enroll({ data: { courses: [{ courseId: 'course-game-pilot' }] } }));
     expect(container.textContent).toContain('First student');
+    expect(container.textContent).toContain('resume from Room 04 of Day 05');
+    expect(container.textContent).not.toContain('Day 05 · Room 01');
     expect(boardReads()).toHaveLength(1);
   } finally {
     act(() => root.unmount());
