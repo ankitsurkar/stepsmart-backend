@@ -275,3 +275,53 @@ test.each([
     delete global.IS_REACT_ACT_ENVIRONMENT;
   }
 });
+
+test('Game standings shows only Top 5 without scores and displays daily scoring nudge', async () => {
+  const { clearStandings } = require('../utils/standingsCache');
+  clearEnrollment();
+  clearStandings();
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  getMyCourses.mockResolvedValue({ data: { courses: [{ courseId: 'course-game-pilot' }] } });
+  getCourseWeeks.mockResolvedValue({ data: { weeks: [] } });
+  getProgress.mockResolvedValue({
+    data: {
+      leaderboard: [
+        { userId: 'u1', displayName: 'Player One', rank: 1, gamePoints: 410 },
+        { userId: 'u2', displayName: 'Player Two', rank: 2, gamePoints: 405 },
+        { userId: 'u3', displayName: 'Player Three', rank: 3, gamePoints: 390 },
+        { userId: 'u4', displayName: 'Player Four', rank: 4, gamePoints: 380 },
+        { userId: 'u5', displayName: 'Player Five', rank: 5, gamePoints: 370 },
+        { userId: 'u6', displayName: 'Player Six', rank: 6, gamePoints: 360 },
+      ],
+      gameProgress: { completedDays: 4, currentDay: 5, roomsCompleted: 0, totalRooms: 8, missionProgress: 0, status: 'start' },
+    },
+  });
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={['/dashboard?view=dashboard&course=course-game-pilot']}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <DashboardPage />
+      </MemoryRouter>
+    ));
+    const standingsRegion = container.querySelector('[aria-label="Game standings"]');
+    expect(standingsRegion).not.toBeNull();
+    expect(standingsRegion.querySelectorAll('tbody tr')).toHaveLength(5);
+    expect(standingsRegion.textContent).toContain('Player Five');
+    expect(standingsRegion.textContent).not.toContain('Player Six');
+    expect(standingsRegion.textContent).not.toContain('410');
+    expect(standingsRegion.textContent).not.toContain('Total');
+    expect(container.querySelector('[aria-label="Daily scoring system"]').textContent).toContain('100 pts');
+    const symbols = container.querySelector('.symbols');
+    expect(symbols).not.toBeNull();
+    expect(symbols.textContent.trim()).toBe('○ △ □');
+    expect(symbols.style.fontWeight).toBe('800');
+  } finally {
+    act(() => root.unmount());
+    clearStandings();
+    clearEnrollment();
+    localStorage.clear();
+    delete global.IS_REACT_ACT_ENVIRONMENT;
+  }
+});

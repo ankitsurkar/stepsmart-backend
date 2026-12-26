@@ -2243,8 +2243,40 @@ function DashboardLeaderboard({ gameBatch, me, rows, displayName, isCompact, isA
     return (
       <section style={{ ...s.dashboardRight, width: isCompact ? '100%' : '320px', minWidth: 0, flexShrink: 0 }}>
         <div style={s.railHeaderTitle}>Game standings</div>
-        <p style={s.railHeaderSub}>Each completed day earns 70 points plus up to 30 for finishing on time (IST).</p>
+        <p style={s.railHeaderSub}>Top 5 players on the board. Finish today before midnight IST to earn up to <strong>100 pts</strong>.</p>
         <GameStandings rows={rows} />
+        <div
+          aria-label="Daily scoring system"
+          style={{
+            marginTop: '14px',
+            padding: '12px',
+            borderRadius: '14px',
+            background: '#f2f9fb',
+            border: '1px solid #d5eaf0',
+          }}
+        >
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#026981', marginBottom: '8px' }}>
+            How scoring works (IST)
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '0.76rem', color: '#183849' }}>
+            <div style={{ background: '#ffffff', borderRadius: '8px', padding: '6px 8px', border: '1px solid #e1eff3', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>On time</span>
+              <strong style={{ color: '#026981' }}>100 pts</strong>
+            </div>
+            <div style={{ background: '#ffffff', borderRadius: '8px', padding: '6px 8px', border: '1px solid #e1eff3', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>1 day late</span>
+              <strong style={{ color: '#30536a' }}>90 pts</strong>
+            </div>
+            <div style={{ background: '#ffffff', borderRadius: '8px', padding: '6px 8px', border: '1px solid #e1eff3', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>2 days late</span>
+              <strong style={{ color: '#30536a' }}>80 pts</strong>
+            </div>
+            <div style={{ background: '#ffffff', borderRadius: '8px', padding: '6px 8px', border: '1px solid #e1eff3', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>3+ days late</span>
+              <strong style={{ color: '#4c6b7f' }}>70 pts</strong>
+            </div>
+          </div>
+        </div>
       </section>
     );
   }
@@ -5090,21 +5122,31 @@ export default function DashboardPage() {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: isCompact ? '0.65rem' : '0.85rem' }}>
               {gameBatch ? (
-                <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: isCompact ? '0.6rem' : '0.8rem' }}>
+                <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: isCompact ? '0.45rem' : '0.6rem' }}>
                   <span
                     className="symbols"
                     aria-hidden="true"
                     style={{
-                      color: 'var(--pink, #ff2e7a)',
-                      letterSpacing: '2px',
+                      color: '#ff2e7a',
+                      letterSpacing: '-4px',
                       whiteSpace: 'nowrap',
-                      font: isCompact ? '28px Arial' : '36px Arial',
+                      font: isCompact ? '800 28px Arial' : '800 36px Arial',
                       lineHeight: 1,
                       flexShrink: 0,
+                      WebkitTextStroke: '1px #ff2e7a',
                     }}
                   >
                     ○ △ □
                   </span>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: '1px',
+                      height: isCompact ? '24px' : '30px',
+                      background: 'rgba(255, 255, 255, 0.35)',
+                      flexShrink: 0,
+                    }}
+                  />
                   <span
                     style={{
                       color: '#ffffff',
@@ -5645,20 +5687,7 @@ export default function DashboardPage() {
                         Daily Streak
                       </span>
                     </div>
-                    <span
-                      style={{
-                        background: 'rgba(2, 122, 155, 0.1)',
-                        color: '#027A9B',
-                        fontSize: '0.6875rem',
-                        fontWeight: 600,
-                        padding: '0.15rem 0.5rem',
-                        borderRadius: '999px',
-                        whiteSpace: 'nowrap',
-                        flexShrink: 0,
-                      }}
-                    >
-                      Keep going!
-                    </span>
+                    
                   </div>
 
                   <div>
@@ -5884,8 +5913,8 @@ export default function DashboardPage() {
                     ? (isActiveGameDayComplete
                       ? 'Today’s game day is complete.'
                       : isActiveGameDayResumable
-                        ? `The game will resume from Room ${String(productGameProgress.resumeRoom).padStart(2, '0')} of ${activeGameDayName}.`
-                        : 'Complete today’s rooms to finish this game day.')
+                        ? `The game will resume from Room ${String(productGameProgress.resumeRoom).padStart(2, '0')} of ${activeGameDayName}. Finish before midnight IST for up to 100 pts.`
+                        : 'Finish today’s mission before midnight IST to earn up to 100 pts (on time).')
                     : isAiCohort
                     ? (aiLang === 'hindi'
                       ? 'अभ्यास: AI Gym में मॉड्यूल 2 (गुरुवार–रविवार) के चैलेंज पूरे करें'
