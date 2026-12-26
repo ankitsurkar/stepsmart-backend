@@ -1,10 +1,12 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
+import { sendGameRequest } from '../components/gameRequest';
 import DashboardPage from './DashboardPage';
 import { rememberEnrollment, clearEnrollment } from '../utils/enrollmentCache';
 import { getMyCourses, getCourseWeeks, getProgress } from '../utils/api';
 
+jest.mock('../components/gameRequest', () => ({ PRODUCT_GAME_API: '/pilot', sendGameRequest: jest.fn() }));
 jest.mock('../utils/api', () => ({ getMyCourses: jest.fn(), getCourseWeeks: jest.fn(), getProgress: jest.fn() }));
 jest.mock('../context/AuthContext', () => ({
   useAuth: () => ({ loading: false, user: { username: 'test', userId: 'abc', enrollmentKey: 'session1' } }),
@@ -195,6 +197,39 @@ test.each([
     act(() => root.unmount());
     clearEnrollment();
     localStorage.clear();
+    delete global.IS_REACT_ACT_ENVIRONMENT;
+  }
+});
+
+test.each([4, 5])('a historical award still lets a learner resume Day 5 Room %i', async room => {
+  const { clearStandings } = require('../utils/standingsCache');
+  clearEnrollment();
+  clearStandings();
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  getMyCourses.mockResolvedValue({ data: { courses: [{ courseId: 'course-game-pilot' }] } });
+  getCourseWeeks.mockResolvedValue({ data: { weeks: [] } });
+  getProgress.mockImplementation(async (id, params) => ({
+    data: params.standingsOnly ? { leaderboard: [], gameProgress: {
+      currentDay: 5, completedDays: 5, roomsCompleted: 8, status: 'completed',
+    } } : {},
+  }));
+  sendGameRequest.mockResolvedValue({ status: 200, result: { resumeRoom: room } });
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={['/dashboard?view=dashboard&course=course-game-pilot']}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <DashboardPage />
+      </MemoryRouter>
+    ));
+    const resume = [...container.querySelectorAll('button')].find(b => b.textContent.includes('Resume Day 05'));
+    expect(resume.textContent).toContain('Room 0' + room);
+    expect(resume.disabled).toBe(false);
+  } finally {
+    act(() => root.unmount());
+    clearStandings();
+    clearEnrollment();
     delete global.IS_REACT_ACT_ENVIRONMENT;
   }
 });

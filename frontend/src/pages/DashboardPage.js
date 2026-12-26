@@ -1,3 +1,4 @@
+import { PRODUCT_GAME_API, sendGameRequest } from '../components/gameRequest';
 import GameStandings from '../components/GameStandings';
 import { clearStandings, readStandings, saveStandings, validStandings } from '../utils/standingsCache';
 import { hasRecentEnrollment, rememberEnrollment, clearEnrollment } from '../utils/enrollmentCache';
@@ -2677,6 +2678,7 @@ export default function DashboardPage() {
     if (!needsGameDetails || activeView !== 'dashboard') return;
     let active = true;
     const owner = user?.enrollmentKey;
+    const controller = new AbortController();
     async function refreshBoard() {
       const force = rewardPending.current;
       const preferCached = !force && !readStandings(owner);
@@ -2687,12 +2689,27 @@ export default function DashboardPage() {
       const { data } = await fetchBoard(preferCached, force);
       if (!active) return;
       show(data);
+      let latest = data;
       if (data.refreshNeeded) {
         const fresh = await fetchBoard(false, false);
         if (!active) return;
-        show(fresh.data);
+        latest = fresh.data;
+        show(latest);
       }
       rewardPending.current = false;
+      // A historical XP award can coexist with a reopened evidence checkpoint.
+      // Only check players who have reached that point, after rendering the standings.
+      const progress = latest.gameProgress;
+      if (progress?.completedDays >= 5 || (progress?.currentDay === 5 && progress.roomsCompleted >= 7)) {
+        const reply = await sendGameRequest(PRODUCT_GAME_API, user.userId,
+          { path: '/evidence-review', run: 'pilot' }, controller);
+        const room = reply.result?.resumeRoom;
+        if (active && reply.status === 200 && (room === 4 || room === 5)) {
+          show({ ...latest, gameProgress: {
+            ...progress, currentDay: 5, completedDays: 4, roomsCompleted: room - 1, resumeRoom: room, status: 'resume',
+          } });
+        }
+      }
     }
     refreshBoard().catch(error => {
       if (!active) return;
@@ -2703,8 +2720,8 @@ export default function DashboardPage() {
         setGameBoard(previous => previous?.owner === boardOwner ? previous : null);
       }
     });
-    return () => { active = false; };
-  }, [needsGameDetails, activeView, fetchBoard, boardOwner, user?.enrollmentKey, boardAttempt, gameProgressVersion]);
+    return () => { active = false; controller.abort(); };
+  }, [needsGameDetails, activeView, fetchBoard, boardOwner, user?.enrollmentKey, user?.userId, boardAttempt, gameProgressVersion]);
 
   function readUpdatedProgress(courseId) {
     return reads.read('updated:' + courseId, () =>
