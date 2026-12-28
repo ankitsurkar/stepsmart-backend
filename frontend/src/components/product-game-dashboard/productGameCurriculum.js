@@ -4,21 +4,23 @@ import {
 } from '../../utils/productGameStreak';
 
 export const PRODUCT_GAME_COURSE_ID = 'course-game-pilot';
-export const TOTAL_GAME_DAYS = 30;
+export const TOTAL_GAME_DAYS = 28;
+export const DAYS_PER_WEEK = 7;
+export const BACKEND_MAX_DAYS = 30;
+export const HAS_DURATION_DISCREPANCY = BACKEND_MAX_DAYS !== TOTAL_GAME_DAYS;
 
 /**
  * Approved Product Game curriculum metadata.
  *
- * REPOSITORY GAP NOTE:
- * The external game host (https://game.stepsmart.net) owns the canonical
- * week titles, day titles, and exact week-to-day grouping. This repository's
- * backend only tracks mission IDs m01–m30 (completedDays, currentDay, status,
- * streak, longestStreak, completedDates).
+ * STRUCTURE & DISCREPANCY NOTE:
+ * - Roadmap structure: exactly 4 weeks × 7 days = 28 days total.
+ * - Backend discrepancy: `backend/gameLeaderboard.js` currently parses mission
+ *   IDs `m01`–`m30` (30 days max). No backend code was modified.
+ * - Repository gap: Canonical week titles and day titles live on the external
+ *   game host (https://game.stepsmart.net) and are not stored in this repo.
  *
- * Until the approved curriculum JSON/endpoint is provided in this repository,
- * these 4 week containers use neutral labels ("Week 1"–"Week 4") and
- * placeholder day labels ("Day 01"–"Day 30") marked as pending curriculum sync.
- * Do not present invented titles as approved curriculum.
+ * Placeholder labels are kept neutral ("Week 1"–"Week 4", "Day 01"–"Day 28")
+ * so no unapproved day names are invented.
  */
 export const CURRICULUM_IS_PLACEHOLDER = true;
 
@@ -42,7 +44,7 @@ export const PRODUCT_GAME_WEEKS = [
     label: 'Week 1',
     title: 'Week 1 (Title pending curriculum)',
     description: null,
-    days: buildDays(1, 8),
+    days: buildDays(1, 7),
   },
   {
     weekNumber: 2,
@@ -50,7 +52,7 @@ export const PRODUCT_GAME_WEEKS = [
     label: 'Week 2',
     title: 'Week 2 (Title pending curriculum)',
     description: null,
-    days: buildDays(9, 15),
+    days: buildDays(8, 14),
   },
   {
     weekNumber: 3,
@@ -58,7 +60,7 @@ export const PRODUCT_GAME_WEEKS = [
     label: 'Week 3',
     title: 'Week 3 (Title pending curriculum)',
     description: null,
-    days: buildDays(16, 23),
+    days: buildDays(15, 21),
   },
   {
     weekNumber: 4,
@@ -66,7 +68,7 @@ export const PRODUCT_GAME_WEEKS = [
     label: 'Week 4',
     title: 'Week 4 (Title pending curriculum)',
     description: null,
-    days: buildDays(24, 30),
+    days: buildDays(22, 28),
   },
 ];
 

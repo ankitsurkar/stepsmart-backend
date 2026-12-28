@@ -100,7 +100,7 @@ test('renders Home with real progress and launches existing ProductGame on Conti
     await view.mount();
     expect(view.container.textContent).toContain('What should you do today?');
     expect(view.container.textContent).toContain('The Product Game');
-    expect(view.container.textContent).toContain('5 / 30 days');
+    expect(view.container.textContent).toContain('5 / 28 days');
     expect(view.container.textContent).toContain('Continue Day 06');
 
     const cta = [...view.container.querySelectorAll('button')].find((b) =>
@@ -113,7 +113,7 @@ test('renders Home with real progress and launches existing ProductGame on Conti
   }
 });
 
-test('Paths shows 4 Week cards and Week roadmap without Unit/round/room labels', async () => {
+test('Paths shows 4 Week cards (7 days each = 28 total) and interactive Week Roadmap', async () => {
   const view = renderDashboard();
   try {
     await view.mount();
@@ -122,23 +122,45 @@ test('Paths shows 4 Week cards and Week roadmap without Unit/round/room labels',
     );
     await act(async () => pathsBtn.click());
 
-    expect(view.container.textContent).toContain('Week 1');
-    expect(view.container.textContent).toContain('Week 2');
-    expect(view.container.textContent).toContain('Week 3');
-    expect(view.container.textContent).toContain('Week 4');
+    const weekCards = [...view.container.querySelectorAll('.pgd-week-card')];
+    expect(weekCards).toHaveLength(4);
+    for (const card of weekCards) {
+      expect(card.textContent).toContain('7 days');
+    }
 
-    const week1Card = [...view.container.querySelectorAll('.pgd-week-card')][0];
-    await act(async () => week1Card.click());
+    // Verify Week 1 has exactly 7 nodes and redesigned learning-map elements
+    await act(async () => weekCards[0].click());
 
-    expect(view.container.textContent).toContain('Paths');
-    expect(view.container.textContent).toContain('The Product Game');
-    expect(view.container.querySelector('.pgd-roadmap-title').textContent).toContain('Week 1');
-    expect(view.container.querySelector('.pgd-roadmap-title').textContent).not.toContain('Unit');
-    expect(view.container.querySelector('.pgd-roadmap-list').textContent).not.toMatch(/\b(round|rounds|room|rooms)\b/i);
+    expect(view.container.querySelector('.pgd-week-info-card')).not.toBeNull();
+    expect(view.container.querySelector('.pgd-map-week-eyebrow').textContent).toBe('WEEK 1');
+    expect(view.container.querySelector('.pgd-map-week-title').textContent).toContain('Week 1');
+    expect(view.container.querySelector('.pgd-map-week-title').textContent).not.toContain('Unit');
 
-    const day1Btn = view.container.querySelector('.pgd-day-btn');
-    await act(async () => day1Btn.click());
+    const nodes = view.container.querySelectorAll('.pgd-platform-node');
+    expect(nodes).toHaveLength(7);
+    expect(view.container.querySelector('.pgd-map-nodes').textContent).not.toMatch(/\b(round|rounds|room|rooms)\b/i);
+
+    // Day 06 is current (from mock gameProgress) so its floating CTA should launch ProductGame
+    const floatingCta = view.container.querySelector('.pgd-floating-cta');
+    expect(floatingCta).not.toBeNull();
+    expect(floatingCta.disabled).toBe(false);
+    expect(floatingCta.textContent).toContain('Continue Day 06');
+    await act(async () => floatingCta.click());
     expect(lastProductGameProps.autoStart).toBe(true);
+
+    // Day 07 is locked (upcoming after Day 06) so selecting it disables launch
+    await act(async () => nodes[6].click());
+    const lockedCta = view.container.querySelector('.pgd-floating-cta');
+    expect(lockedCta.disabled).toBe(true);
+
+    // Go back and check Weeks 2, 3, and 4 each have exactly 7 days
+    for (const weekIdx of [1, 2, 3]) {
+      const backBtn = view.container.querySelector('.pgd-week-info-back');
+      await act(async () => backBtn.click());
+      const nextWeekCard = view.container.querySelectorAll('.pgd-week-card')[weekIdx];
+      await act(async () => nextWeekCard.click());
+      expect(view.container.querySelectorAll('.pgd-platform-node')).toHaveLength(7);
+    }
   } finally {
     view.cleanup();
   }

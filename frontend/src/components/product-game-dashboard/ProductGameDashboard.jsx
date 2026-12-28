@@ -300,6 +300,7 @@ export default function ProductGameDashboard() {
           <WeekRoadmap
             week={selectedWeek}
             hasLiveData={progress.hasLiveData}
+            progressStatus={progress.status}
             onBackToPaths={() => setSelectedWeekNumber(null)}
             onOpenDay={handleStartGame}
           />
