@@ -1,27 +1,46 @@
-# StepSmart Daily PM Job Board Digest — December 27, 2026
-**Total Fresh Openings:** 20 Verified Roles
+# StepSmart Daily PM Job Board Digest — December 28, 2026
+**Total Fresh Openings:** 39 Verified Roles
 
 ---
 
 ## 📲 LinkedIn-Ready Format (Direct Copy-Paste)
 
+Arcesium - Product Lead (Fund & Investment Accounting) - https://www.naukri.com/job-listings-product-lead-fund-investment-accounting-arcesium-india-private-limited-bengaluru-3-to-8-years-281226500857
+Balu Auto Components - Walk-in || Product Manager - https://www.naukri.com/job-listings-product-manager-balu-auto-components-kanchipuram-10-to-20-years-281226008611
+Binary Semantics - Product Manager - https://www.linkedin.com/jobs/view/4494816597
+Binary Semantics - Senior Product Manager - https://www.linkedin.com/jobs/view/4504775543
+Circles - Sr Product Manager - https://www.naukri.com/job-listings-sr-product-manager-circles-bengaluru-10-to-15-years-281226500875
+Cvent - Senior Product Manager - https://www.naukri.com/job-listings-senior-product-manager-cvent-gurugram-bengaluru-12-to-15-years-040626018615
+Cvent - Product Manager II - https://www.naukri.com/job-listings-product-manager-ii-cvent-gurugram-7-to-11-years-240926035194
+DaMENSCH - Product Manager-Website and App - https://www.linkedin.com/jobs/view/4506684006
+Ema - Product Manager - https://www.linkedin.com/jobs/view/4454658110
+Extrius Consultants - Product Manager - Mumbai - OTC- Andheri Location - https://www.naukri.com/job-listings-product-manager-mumbai-otc-andheri-location-extrius-consultants-thane-navi-mumbai-mumbai-all-areas-3-to-8-years-230925020708
+Grexa AI - Product Manager - https://www.naukri.com/job-listings-product-manager-grexa-ai-navi-mumbai-3-to-5-years-281226500683
+HCLTech - Product Manager/ Product Lead - https://in.indeed.com/viewjob?jk=8c57a4b53ef14c03
+Hike Education - Product Manager- CRM - https://www.linkedin.com/jobs/view/4504777468
+IndiGo (InterGlobe Aviation Ltd) - Lead Product Manager - https://www.linkedin.com/jobs/view/4506804277
+Ingram Micro - Assistant Product Manager - https://in.indeed.com/viewjob?jk=bd7e094ab595c87e
+Jobs N Ta Hr Services - Assistant Product Manager (Market Research Analyst ) - 13 LPA - https://www.naukri.com/job-listings-assistant-product-manager-market-research-analyst-13-lpa-jobs-n-ta-hr-services-chengalpattu-chennai-kanchipuram-5-to-10-years-281226008132
+L&T Technology Services(Intelliswift ) - Product Manager(IIT/IIM Only considered) - https://www.naukri.com/job-listings-product-manager-iit-iim-only-considered-l-t-technology-services-intelliswift-chennai-5-to-10-years-281226002551
+Manpowergroup Services India - Junior Product Manager - https://www.naukri.com/job-listings-junior-product-manager-manpowergroup-services-india-gurugram-3-to-8-years-281226016324
+Myraid - Product Manager - https://www.naukri.com/job-listings-product-manager-myraid-bengaluru-2-to-4-years-281226006625
+Pace Commodity Brokers Private Limited C/O Ncdex - Product Manager - https://www.linkedin.com/jobs/view/4506803242
+Questhiring - Group Product Manager - https://www.linkedin.com/jobs/view/4506689809
+Sense - Product Manager - https://www.linkedin.com/jobs/view/4504784371
+SiteRecon - Technical Product Manager - https://www.linkedin.com/jobs/view/4506677636
+TalentXO - Product Manager - https://www.linkedin.com/jobs/view/4506675160
+TeamViewer - Senior Product Manager, AI Platform & Ecosystem - https://www.linkedin.com/jobs/view/4450715810
+Techostinger India Private Limited - Product Manager - https://in.indeed.com/viewjob?jk=6ec104a20aba00f9
+Tencys Systems - Product Manager - https://www.naukri.com/job-listings-product-manager-tencys-systems-mumbai-5-to-8-years-281226010970
+U.S. Bancorp India - Product Manager - https://www.naukri.com/job-listings-product-manager-u-s-bancorp-india-private-limited-chennai-8-to-13-years-281226916266
+WapHire - Product Manager II - Mall - https://www.linkedin.com/jobs/view/4506666700
+WapHire - Senior Product Manager/ Lead Product Manager - https://www.linkedin.com/jobs/view/4506664777
+WapHire - Product Management - Product Manager | Experience :2 - 5 yrs - https://www.linkedin.com/jobs/view/4506669683
+iOPEX - Data Product Manager - https://www.naukri.com/job-listings-data-product-manager-iopex-bengaluru-10-to-18-years-281226017418
 Epam Systems - Product Manager - AI - https://www.naukri.com/job-listings-product-manager-ai-epam-systems-hyderabad-chennai-bengaluru-10-to-13-years-040926022817
-Activolt Tech Solution - Manager - Business Development (Product Manager -Switchgear) - https://in.indeed.com/viewjob?jk=c451f3d934c107f9
-Amazon - Senior Product Manager, Technical - https://www.linkedin.com/jobs/view/4506609559
-Cradlewise - Product Manager - https://www.linkedin.com/jobs/view/4505292225
-Freshworks - Senior Product Manager - https://www.linkedin.com/jobs/view/4490583439
-GE Vernova - Senior Product Manager - AI - https://www.linkedin.com/jobs/view/4489598791
-Google - Senior Product Manager, Google Pay - https://www.linkedin.com/jobs/view/4497544553
-IndiaMART InterMESH Limited - Product Manager - https://www.linkedin.com/jobs/view/4500594884
-Kissht - Senior Product Manager - B2C - https://www.linkedin.com/jobs/view/4506384691
-Kwalee - Senior Product Manager - https://www.linkedin.com/jobs/view/4472585580
-LabelBlind®️ - Product Manager B2B SaaS - https://www.linkedin.com/jobs/view/4504710229
-MARS Cosmetics - Product Manager- Digital Products & AI - https://www.linkedin.com/jobs/view/4506613036
-Mondelēz International - Data Product Manager - https://www.linkedin.com/jobs/view/4490373938
-Nexedge Capital - Senior Product Manager - https://www.linkedin.com/jobs/view/4505291577
-Orchid Pharma - Product Manager - https://www.naukri.com/job-listings-product-manager-orchid-pharma-gurugram-7-to-12-years-021226013686
-Route Mobile Limited - Product Manager - https://www.linkedin.com/jobs/view/4440781227
-Target in India - Sr Product manager - https://www.linkedin.com/jobs/view/4501319023
-USP - Associate Product Manager/Product Manager (Reference Standards) - https://www.linkedin.com/jobs/view/4474321581
-Violet Infosystems Private Limited - Product Manager - https://in.indeed.com/viewjob?jk=db8622a3f1f17a74
-self employeed - PRODUCT MANAGER - https://in.indeed.com/viewjob?jk=7494751c85243d2e
+Kissht - Senior Product Manager - Conversion - https://www.naukri.com/job-listings-senior-product-manager-conversion-kissht-mumbai-5-to-8-years-271226004023
+Kissht - Senior Product Manager - Loan Against Property - https://www.naukri.com/job-listings-senior-product-manager-loan-against-property-kissht-mumbai-7-to-10-years-271226003717
+Kissht - Product Manager - Offbook - https://www.naukri.com/job-listings-product-manager-offbook-kissht-mumbai-5-to-7-years-271226003917
+Siemens EDA (Siemens Digital Industries Software) - Technical Product Manager - Principal - https://www.linkedin.com/jobs/view/4481908702
+Tala - Senior Product Manager, Fraud & Risk - https://www.linkedin.com/jobs/view/4474578118
+algoleap - Senior Product Manager - https://www.linkedin.com/jobs/view/4463451295
