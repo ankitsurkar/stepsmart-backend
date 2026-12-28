@@ -1,3 +1,4 @@
+import GameFeedback from '../components/GameFeedback';
 import { GAME_BATCH } from '../components/ProductGame';
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -9810,6 +9811,7 @@ export default function AdminPage() {
     { id: 'pm-gym', label: 'PM Gym', icon: '🏋️' },
     { id: 'students', label: 'Students', icon: '👥' },
     { id: 'progress', label: 'Progress', icon: '📊' },
+    { id: 'game-feedback', label: 'Game Feedback', icon: '💬' },
     { 
       id: 'submissions', 
       label: 'Submissions', 
@@ -10019,6 +10021,7 @@ export default function AdminPage() {
           {tab === 'reminders' && <RemindersTab courseId={currentCourseId} />}
           {tab === 'pm-gym' && <GymTab courseId={currentCourseId} />}
           {tab === 'students' && <StudentsTab courseId={currentCourseId} />}
+          {tab === 'game-feedback' && <GameFeedback />}
           {tab === 'progress' && <ProgressTab courseId={currentCourseId} />}
           {tab === 'submissions' && <SubmissionsTab courseId={currentCourseId} onSwitchTab={setTab} />}
           {tab === 'gym-submissions' && <GymSubmissionsTab courseId={currentCourseId} onSwitchTab={setTab} />}

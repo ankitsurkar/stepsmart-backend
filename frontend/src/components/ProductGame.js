@@ -141,6 +141,12 @@ export default function ProductGame({ onReward, autoStart = false, onAutoStartCo
       setError('');
       const port = event.ports[0];
       const { path, body, run } = event.data;
+      // Admin reports are only requested by the dashboard, never by a game iframe.
+      if (typeof path !== 'string' || path.startsWith('/admin/')) {
+        port.postMessage({ status: 403, result: { error: 'Not a gameplay request' } });
+        port.close();
+        return;
+      }
       const firstRead = path === '/state' && body === undefined && run === undefined &&
         performance.now() - started < 15000;
       const pending = firstRead && initial;
