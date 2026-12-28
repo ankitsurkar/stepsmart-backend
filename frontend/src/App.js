@@ -9,6 +9,9 @@ import { Toaster } from 'sonner';
 
 const LearnPage = React.lazy(() => import('./pages/LearnPage'));
 const AdminPage = React.lazy(() => import('./pages/AdminPage'));
+const ProductGameDashboard = React.lazy(() =>
+  import('./components/product-game-dashboard/ProductGameDashboard')
+);
 
 // basename="/learn" strips the /learn prefix from all URLs before React Router processes them.
 // A request to stepsmart.net/learn/dashboard is seen by React Router as /dashboard.
@@ -46,6 +49,17 @@ export default function App() {
               <ProtectedRoute>
                 <DashboardErrorBoundary>
                   <DashboardPage />
+                </DashboardErrorBoundary>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/product-game-dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardErrorBoundary>
+                  <ProductGameDashboard />
                 </DashboardErrorBoundary>
               </ProtectedRoute>
             }
