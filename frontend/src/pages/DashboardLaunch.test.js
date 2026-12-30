@@ -276,7 +276,7 @@ test.each([
   }
 });
 
-test('Game standings shows only Top 5 without scores and displays daily scoring nudge', async () => {
+test('Game standings shows Top 5 with Rank, Name, and actual Points plus daily scoring rules and trophy badge', async () => {
   const { clearStandings } = require('../utils/standingsCache');
   clearEnrollment();
   clearStandings();
@@ -289,7 +289,7 @@ test('Game standings shows only Top 5 without scores and displays daily scoring 
     data: {
       leaderboard: [
         { userId: 'u1', displayName: 'Player One', rank: 1, gamePoints: 410 },
-        { userId: 'u2', displayName: 'Player Two', rank: 2, gamePoints: 405 },
+        { userId: 'abc', displayName: 'Player Two', rank: 2, gamePoints: 405, isCurrentUser: true },
         { userId: 'u3', displayName: 'Player Three', rank: 3, gamePoints: 390 },
         { userId: 'u4', displayName: 'Player Four', rank: 4, gamePoints: 380 },
         { userId: 'u5', displayName: 'Player Five', rank: 5, gamePoints: 370 },
@@ -307,11 +307,25 @@ test('Game standings shows only Top 5 without scores and displays daily scoring 
     ));
     const standingsRegion = container.querySelector('[aria-label="Game standings"]');
     expect(standingsRegion).not.toBeNull();
+    const headers = Array.from(standingsRegion.querySelectorAll('thead th')).map(th => th.textContent.trim());
+    expect(headers).toEqual(['Rank', 'Top 5', 'Points']);
     expect(standingsRegion.querySelectorAll('tbody tr')).toHaveLength(5);
     expect(standingsRegion.textContent).toContain('Player Five');
     expect(standingsRegion.textContent).not.toContain('Player Six');
-    expect(standingsRegion.textContent).not.toContain('410');
-    expect(standingsRegion.textContent).not.toContain('Total');
+    expect(standingsRegion.textContent).toContain('410');
+    expect(standingsRegion.textContent).toContain('370');
+    const scoreBadge = container.querySelector('.lms-score-badge');
+    expect(scoreBadge).not.toBeNull();
+    expect(scoreBadge.getAttribute('aria-label')).toBe('Your Points: 405');
+    expect(scoreBadge.textContent.trim()).toBe('405');
+    const tooltip = container.querySelector('#your-points-tooltip');
+    expect(tooltip).not.toBeNull();
+    expect(tooltip.textContent.trim()).toBe('Your Points');
+    expect(tooltip.className).not.toContain('lms-score-tooltip-open');
+    await act(async () => { scoreBadge.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); });
+    expect(tooltip.className).toContain('lms-score-tooltip-open');
+    await act(async () => { scoreBadge.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); });
+    expect(tooltip.className).not.toContain('lms-score-tooltip-open');
     expect(container.querySelector('[aria-label="Daily scoring system"]').textContent).toContain('100 pts');
     const symbols = container.querySelector('.symbols');
     expect(symbols).not.toBeNull();

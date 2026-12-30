@@ -467,7 +467,7 @@ const s = {
   dashboardHero: {
     display: 'grid',
     gap: '1.25rem',
-    gridTemplateColumns: 'minmax(0, 1fr) 340px',
+    gridTemplateColumns: 'minmax(0, 1fr) 360px',
     alignItems: 'start',
   },
   dashboardLeft: {
@@ -2238,45 +2238,120 @@ function getProductGameProgress(progress) {
   };
 }
 
+function ScoreBadge({ score, isLoading, isError }) {
+  const [open, setOpen] = useState(false);
+  const badgeRef = useRef(null);
+  const tooltipId = 'your-points-tooltip';
+
+  useEffect(() => {
+    if (!open) return;
+    function handleOutsideClick(event) {
+      if (badgeRef.current && !badgeRef.current.contains(event.target)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('touchstart', handleOutsideClick);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('touchstart', handleOutsideClick);
+    };
+  }, [open]);
+
+  const value = Number.isFinite(score) ? score : isError ? '—' : isLoading ? '…' : '—';
+
+  return (
+    <div
+      ref={badgeRef}
+      className="lms-score-badge-wrap"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        className="lms-score-badge"
+        aria-label={Number.isFinite(score) ? `Your Points: ${score}` : 'Your Points'}
+        aria-describedby={tooltipId}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          style={{ color: '#026981', flexShrink: 0 }}
+        >
+          <path
+            d="M2.5 17.5L8.5 11.5L12.5 15.5L20 8M20 8H13.5M20 8V14.5"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </svg>
+        <span className="lms-score-badge-value">{value}</span>
+      </button>
+      <span
+        id={tooltipId}
+        role="tooltip"
+        className={`lms-score-tooltip${open ? ' lms-score-tooltip-open' : ''}`}
+      >
+        Your Points
+      </span>
+    </div>
+  );
+}
+
+function GameScoringRulesCard() {
+  return (
+    <div
+      aria-label="Daily scoring system"
+      style={{
+        marginTop: '16px',
+        padding: '14px',
+        borderRadius: '16px',
+        background: '#f2f9fb',
+        border: '1px solid #d5eaf0',
+      }}
+    >
+      <div style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.02em', color: '#026981', marginBottom: '10px' }}>
+        How Scoring Works (IST)
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.78rem', color: '#183849' }}>
+        <div style={{ background: '#ffffff', borderRadius: '10px', padding: '8px 10px', border: '1px solid #e1eff3', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+          <span>On time</span>
+          <strong style={{ color: '#026981', whiteSpace: 'nowrap' }}>100 pts</strong>
+        </div>
+        <div style={{ background: '#ffffff', borderRadius: '10px', padding: '8px 10px', border: '1px solid #e1eff3', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+          <span>1 day late</span>
+          <strong style={{ color: '#30536a', whiteSpace: 'nowrap' }}>90 pts</strong>
+        </div>
+        <div style={{ background: '#ffffff', borderRadius: '10px', padding: '8px 10px', border: '1px solid #e1eff3', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+          <span>2 days late</span>
+          <strong style={{ color: '#30536a', whiteSpace: 'nowrap' }}>80 pts</strong>
+        </div>
+        <div style={{ background: '#ffffff', borderRadius: '10px', padding: '8px 10px', border: '1px solid #e1eff3', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+          <span>3+ days late</span>
+          <strong style={{ color: '#4c6b7f', whiteSpace: 'nowrap' }}>70 pts</strong>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function DashboardLeaderboard({ gameBatch, me, rows, displayName, isCompact, isAiCohort, aiLang }) {
   if (gameBatch) {
     return (
-      <section style={{ ...s.dashboardRight, width: isCompact ? '100%' : '320px', minWidth: 0, flexShrink: 0 }}>
-        <div style={s.railHeaderTitle}>Game standings</div>
-        <p style={s.railHeaderSub}>Top 5 players on the board. Finish today before midnight IST to earn up to <strong>100 pts</strong>.</p>
+      <section className="lms-standings-card" style={{ ...s.dashboardRight, width: isCompact ? '100%' : '360px', padding: '1.35rem', minWidth: 0, flexShrink: 0 }}>
+        <div style={{ ...s.railHeaderTitle, fontSize: '1.08rem', marginBottom: '0.5rem' }}>Game standings</div>
+        <p style={{ ...s.railHeaderSub, textAlign: 'left', lineHeight: 1.5, marginBottom: '0.5rem' }}>
+          Top 5 players on the board. Finish today before midnight IST to earn up to <strong>100 pts</strong>.
+        </p>
         <GameStandings rows={rows} />
-        <div
-          aria-label="Daily scoring system"
-          style={{
-            marginTop: '14px',
-            padding: '12px',
-            borderRadius: '14px',
-            background: '#f2f9fb',
-            border: '1px solid #d5eaf0',
-          }}
-        >
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#026981', marginBottom: '8px' }}>
-            How scoring works (IST)
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '0.76rem', color: '#183849' }}>
-            <div style={{ background: '#ffffff', borderRadius: '8px', padding: '6px 8px', border: '1px solid #e1eff3', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span>On time</span>
-              <strong style={{ color: '#026981' }}>100 pts</strong>
-            </div>
-            <div style={{ background: '#ffffff', borderRadius: '8px', padding: '6px 8px', border: '1px solid #e1eff3', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span>1 day late</span>
-              <strong style={{ color: '#30536a' }}>90 pts</strong>
-            </div>
-            <div style={{ background: '#ffffff', borderRadius: '8px', padding: '6px 8px', border: '1px solid #e1eff3', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span>2 days late</span>
-              <strong style={{ color: '#30536a' }}>80 pts</strong>
-            </div>
-            <div style={{ background: '#ffffff', borderRadius: '8px', padding: '6px 8px', border: '1px solid #e1eff3', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span>3+ days late</span>
-              <strong style={{ color: '#4c6b7f' }}>70 pts</strong>
-            </div>
-          </div>
-        </div>
+        <GameScoringRulesCard />
       </section>
     );
   }
@@ -5122,7 +5197,7 @@ export default function DashboardPage() {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: isCompact ? '0.65rem' : '0.85rem' }}>
               {gameBatch ? (
-                <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: isCompact ? '0.45rem' : '0.6rem' }}>
+                <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: isCompact ? '0.6rem' : '0.85rem' }}>
                   <span
                     className="symbols"
                     aria-hidden="true"
@@ -5138,15 +5213,6 @@ export default function DashboardPage() {
                   >
                     ○ △ □
                   </span>
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      width: '1px',
-                      height: isCompact ? '24px' : '30px',
-                      background: 'rgba(255, 255, 255, 0.35)',
-                      flexShrink: 0,
-                    }}
-                  />
                   <span
                     style={{
                       color: '#ffffff',
@@ -5830,7 +5896,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Row 2: Active Course & Daily Reminders side-by-side */}
-            <div style={{ display: 'grid', gridTemplateColumns: isCompact ? '1fr' : '1.6fr 1fr', gap: '1.25rem', alignItems: 'stretch' }}>
+            <div className="lms-row2-grid" style={{ display: 'grid', gridTemplateColumns: isCompact ? '1fr' : '1.6fr 1fr', gap: '1.25rem', alignItems: 'stretch' }}>
               <div style={s.continueCard}>
                 <div style={s.activeCourse}>
                   {gameBatch
@@ -5934,13 +6000,20 @@ export default function DashboardPage() {
           </div>
 
           {(topLeaderboard.length === 0) ? (
-            <div style={{
+            <section className="lms-standings-card" style={{
               ...s.dashboardRight,
-              width: isCompact ? '100%' : '320px',
+              width: isCompact ? '100%' : '360px',
+              padding: '1.35rem',
               flexShrink: 0,
             }}>
-              <div style={s.railHeaderTitle}>{aiLang === 'hindi' && isAiCohort ? 'शीर्ष साथी (Top Peers)' : 'Top Peers'}</div>
-              <div style={s.railHeaderSub}>{aiLang === 'hindi' && isAiCohort ? 'सहपाठियों के मुकाबले अपनी प्रगति ट्रैक करें।' : 'Track your performance against the cohort.'}</div>
+              <div style={{ ...s.railHeaderTitle, fontSize: gameBatch ? '1.08rem' : s.railHeaderTitle.fontSize }}>
+                {gameBatch ? 'Game standings' : (aiLang === 'hindi' && isAiCohort ? 'शीर्ष साथी (Top Peers)' : 'Top Peers')}
+              </div>
+              <p style={{ ...s.railHeaderSub, textAlign: 'left', lineHeight: 1.5, marginBottom: '0.75rem' }}>
+                {gameBatch
+                  ? <>Top 5 players on the board. Finish today before midnight IST to earn up to <strong>100 pts</strong>.</>
+                  : (aiLang === 'hindi' && isAiCohort ? 'सहपाठियों के मुकाबले अपनी प्रगति ट्रैक करें।' : 'Track your performance against the cohort.')}
+              </p>
               <div style={s.empty}>{gameBatch ? (
                 <div role="status">
                   {gameBoard === null ? (
@@ -5953,7 +6026,8 @@ export default function DashboardPage() {
                     : 'Loading scores…'}
                 </div>
               ) : aiLang === 'hindi' && isAiCohort ? 'प्रैक्टिस और असाइनमेंट पूरे होने के बाद लीडरबोर्ड पॉइंट्स दिखाई देंगे।' : 'Leaderboard points will appear after lessons and assignments are completed.'}</div>
-            </div>
+              {gameBatch && <GameScoringRulesCard />}
+            </section>
           ) : (
             <DashboardLeaderboard
               gameBatch={gameBatch}
@@ -9113,10 +9187,19 @@ export default function DashboardPage() {
         )}
 
         <main className="lms-dashboard-main" style={mainStyle}>
-          <div style={s.header}>
-            <div>
+          <div className="lms-page-header" style={s.header}>
+            <div style={{ minWidth: 0, flex: '1 1 260px' }}>
               <div style={s.headerEyebrow}>{viewEyebrow}</div>
-              <div style={s.headerTitle}>{viewTitle}</div>
+              <div className="lms-header-title-row">
+                <div style={{ ...s.headerTitle, marginBottom: viewSubtitle ? '0.35rem' : 0 }}>{viewTitle}</div>
+                {gameBatch && activeView === 'dashboard' && (
+                  <ScoreBadge
+                    score={showBoard && myLeaderboardEntry && Number.isFinite(myLeaderboardEntry.gamePoints) ? myLeaderboardEntry.gamePoints : null}
+                    isLoading={gameBoard !== null && (!showBoard || !myLeaderboardEntry)}
+                    isError={gameBoard === null}
+                  />
+                )}
+              </div>
               {viewSubtitle && <div style={s.headerSub}>{viewSubtitle}</div>}
             </div>
 
@@ -9172,7 +9255,7 @@ export default function DashboardPage() {
                 <span>Open Full Portal ↗</span>
               </a>
             ) : (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginLeft: 'auto' }}>
                 {isAiCohort && (
                   <div
                     style={{
