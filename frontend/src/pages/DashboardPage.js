@@ -2235,6 +2235,9 @@ function getProductGameProgress(progress) {
     longestStreak: Math.max(0, Number(progress?.longestStreak) || 0),
     completedDates: Array.isArray(progress?.completedDates) ? progress.completedDates : [],
     status,
+    gamePoints: typeof progress?.gamePoints === 'number' && Number.isFinite(progress.gamePoints)
+      ? progress.gamePoints
+      : null,
   };
 }
 
@@ -3980,7 +3983,7 @@ export default function DashboardPage() {
   let rawLeaderboard = (visibleBoard || [])
     .filter(entry => gameBatch === Number.isFinite(entry.gamePoints))
     .map(entry => gameBatch ? { ...entry, totalPoints: entry.gamePoints } : { ...entry });
-  let userEntry = rawLeaderboard.find(entry => entry.isCurrentUser);
+  let userEntry = rawLeaderboard.find(entry => entry.isCurrentUser || (user?.userId && entry.userId === user.userId));
 
   if (isAiCohort && rawLeaderboard.length === 0) {
     if (!(isAdmin || user?.isAdmin || user?.username === 'admin')) {
@@ -4009,7 +4012,7 @@ export default function DashboardPage() {
     entry.rank = idx + 1;
   });
 
-  const myLeaderboardEntry = userEntry || leaderboardRows.find((entry) => entry.isCurrentUser) || null;
+  const myLeaderboardEntry = userEntry || leaderboardRows.find((entry) => entry.isCurrentUser || (user?.userId && entry.userId === user.userId)) || null;
   const productGameProgress = getProductGameProgress(
     gameBatch && gameBoard?.owner === boardOwner ? gameBoard.gameProgress : null,
   );
@@ -9192,13 +9195,18 @@ export default function DashboardPage() {
               <div style={s.headerEyebrow}>{viewEyebrow}</div>
               <div className="lms-header-title-row">
                 <div style={{ ...s.headerTitle, marginBottom: viewSubtitle ? '0.35rem' : 0 }}>{viewTitle}</div>
-                {gameBatch && activeView === 'dashboard' && (
-                  <ScoreBadge
-                    score={showBoard && myLeaderboardEntry && Number.isFinite(myLeaderboardEntry.gamePoints) ? myLeaderboardEntry.gamePoints : null}
-                    isLoading={gameBoard !== null && (!showBoard || !myLeaderboardEntry)}
-                    isError={gameBoard === null}
-                  />
-                )}
+                {gameBatch && activeView === 'dashboard' && (() => {
+                  const badgeScore = showBoard && myLeaderboardEntry && Number.isFinite(myLeaderboardEntry.gamePoints)
+                    ? myLeaderboardEntry.gamePoints
+                    : productGameProgress.gamePoints;
+                  return (
+                    <ScoreBadge
+                      score={badgeScore}
+                      isLoading={gameBoard !== null && !showBoard && !Number.isFinite(badgeScore)}
+                      isError={gameBoard === null && !Number.isFinite(badgeScore)}
+                    />
+                  );
+                })()}
               </div>
               {viewSubtitle && <div style={s.headerSub}>{viewSubtitle}</div>}
             </div>

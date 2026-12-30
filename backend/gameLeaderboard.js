@@ -269,6 +269,16 @@ async function gameProgressSummary({ issuer, userId, read, now = new Date() }) {
     prevDate = dateKey;
   }
 
+  const summary = state.gameScore;
+  const computedDays = Number.isFinite(startMs) ? dailyPoints(ledger, startMs) : null;
+  const summaryTotal = calendarRow?.startDate && summary?.startDate === calendarRow.startDate &&
+    Number.isSafeInteger(summary.total) && summary.total >= 0 ? summary.total : null;
+  const gamePointsValue = summaryTotal ?? (
+    computedDays && Object.keys(computedDays).length > 0
+      ? Object.values(computedDays).reduce((sum, points) => sum + points, 0)
+      : Object.values(scoreDays).reduce((sum, points) => sum + (Number.isFinite(points) ? points : 0), 0)
+  );
+
   return {
     completedDays: completed.size,
     currentDay: day,
@@ -280,6 +290,7 @@ async function gameProgressSummary({ issuer, userId, read, now = new Date() }) {
     longestStreak,
     completedDates: Array.from(completedDateSet).sort(),
     status,
+    gamePoints: gamePointsValue,
   };
 }
 

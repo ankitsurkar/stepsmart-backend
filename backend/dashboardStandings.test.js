@@ -90,14 +90,14 @@ test('gameProgressSummary matches the student’s next unfinished released day',
 
   // New student with no CURRENT row starts at Day 01 (never stuck on loading)
   assert.deepEqual(await run(null), {
-    completedDays: 0, currentDay: 1, roomsCompleted: 0, totalRooms: 8, missionProgress: 0, resumeRoom: null, streak: 0, longestStreak: 0, completedDates: [], status: 'start',
+    completedDays: 0, currentDay: 1, roomsCompleted: 0, totalRooms: 8, missionProgress: 0, resumeRoom: null, streak: 0, longestStreak: 0, completedDates: [], status: 'start', gamePoints: 0,
   });
 
   // Student behind on Day 01 stays on Day 01 even when Day 03 is released (2/8 rooms = 25%)
   assert.deepEqual(await run({
     missions: { m01: { opensOn: '2026-12-22', completed: [0, 1], roomCompletedAt: { '1': 'x', '2': 'y' } } },
   }), {
-    completedDays: 0, currentDay: 1, roomsCompleted: 2, totalRooms: 8, missionProgress: 25, resumeRoom: 3, streak: 0, longestStreak: 0, completedDates: [], status: 'resume',
+    completedDays: 0, currentDay: 1, roomsCompleted: 2, totalRooms: 8, missionProgress: 25, resumeRoom: 3, streak: 0, longestStreak: 0, completedDates: [], status: 'resume', gamePoints: 0,
   });
 
   // Student whose opensOn is shifted forward (late starter) still gets their real next day (0/8 rooms = 0%) and IST streak 1
@@ -108,7 +108,7 @@ test('gameProgressSummary matches the student’s next unfinished released day',
     },
     gameScore: { days: { '01': 80 } },
   }), {
-    completedDays: 1, currentDay: 2, roomsCompleted: 0, totalRooms: 8, missionProgress: 0, resumeRoom: 1, streak: 1, longestStreak: 1, completedDates: ['2026-12-24'], status: 'resume',
+    completedDays: 1, currentDay: 2, roomsCompleted: 0, totalRooms: 8, missionProgress: 0, resumeRoom: 1, streak: 1, longestStreak: 1, completedDates: ['2026-12-24'], status: 'resume', gamePoints: 80,
   });
 
   // Student who finished Days 1-2 with stale m03.unlockedAt starts Day 03 (0/8 rooms = 0%, streak 2 alive on Day 3)
@@ -120,7 +120,7 @@ test('gameProgressSummary matches the student’s next unfinished released day',
     },
     gameScore: { days: { '01': 90, '02': 100 } },
   }), {
-    completedDays: 2, currentDay: 3, roomsCompleted: 0, totalRooms: 8, missionProgress: 0, resumeRoom: null, streak: 2, longestStreak: 2, completedDates: ['2026-12-23', '2026-12-24'], status: 'start',
+    completedDays: 2, currentDay: 3, roomsCompleted: 0, totalRooms: 8, missionProgress: 0, resumeRoom: null, streak: 2, longestStreak: 2, completedDates: ['2026-12-23', '2026-12-24'], status: 'start', gamePoints: 190,
   });
 
   // Student who finished all 3 released days sees Day 03 completed (100%)
@@ -132,7 +132,7 @@ test('gameProgressSummary matches the student’s next unfinished released day',
     },
     gameScore: { days: { '01': 100, '02': 100, '03': 100 } },
   }), {
-    completedDays: 3, currentDay: 3, roomsCompleted: 7, totalRooms: 7, missionProgress: 100, resumeRoom: null, streak: 3, longestStreak: 3, completedDates: ['2026-12-22', '2026-12-23', '2026-12-24'], status: 'completed',
+    completedDays: 3, currentDay: 3, roomsCompleted: 7, totalRooms: 7, missionProgress: 100, resumeRoom: null, streak: 3, longestStreak: 3, completedDates: ['2026-12-22', '2026-12-23', '2026-12-24'], status: 'completed', gamePoints: 300,
   });
 });
 

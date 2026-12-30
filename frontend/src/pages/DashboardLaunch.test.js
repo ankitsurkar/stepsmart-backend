@@ -339,3 +339,50 @@ test('Game standings shows Top 5 with Rank, Name, and actual Points plus daily s
     delete global.IS_REACT_ACT_ENVIRONMENT;
   }
 });
+
+test('excluded/admin account still sees own score in badge from gameProgress without appearing on standings', async () => {
+  const { clearStandings } = require('../utils/standingsCache');
+  clearEnrollment();
+  clearStandings();
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  getMyCourses.mockResolvedValue({ data: { courses: [{ courseId: 'course-game-pilot' }] } });
+  getCourseWeeks.mockResolvedValue({ data: { weeks: [] } });
+  getProgress.mockResolvedValue({
+    data: {
+      leaderboard: [
+        { userId: 'u1', displayName: 'Kanak Sharma', rank: 1, gamePoints: 790 },
+      ],
+      gameProgress: {
+        completedDays: 9,
+        currentDay: 9,
+        roomsCompleted: 7,
+        totalRooms: 8,
+        missionProgress: 100,
+        status: 'completed',
+        gamePoints: 720,
+      },
+    },
+  });
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={['/dashboard?view=dashboard&course=course-game-pilot']}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <DashboardPage />
+      </MemoryRouter>
+    ));
+    const standingsRegion = container.querySelector('[aria-label="Game standings"]');
+    expect(standingsRegion.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(standingsRegion.textContent).not.toContain('720');
+    const scoreBadge = container.querySelector('.lms-score-badge');
+    expect(scoreBadge.textContent.trim()).toBe('720');
+    expect(scoreBadge.getAttribute('aria-label')).toBe('Your Points: 720');
+  } finally {
+    act(() => root.unmount());
+    clearStandings();
+    clearEnrollment();
+    localStorage.clear();
+    delete global.IS_REACT_ACT_ENVIRONMENT;
+  }
+});
