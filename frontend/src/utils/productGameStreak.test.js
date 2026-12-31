@@ -71,3 +71,13 @@ describe('productGameStreak', () => {
     expect(week[5].isFuture).toBe(true);
   });
 });
+
+test('New Year protects a streak without inventing a completion', () => {
+  const dates = ['2026-12-30', '2026-12-31'];
+  const on = (day, extra = []) => computeGameStreakStats([...dates, ...extra], new Date(day + 'T12:00:00+05:30'));
+  expect(on('2027-01-01')).toMatchObject({ protectedToday: true, completedToday: false, currentStreak: 2 });
+  expect(on('2027-01-02').currentStreak).toBe(2);
+  expect(on('2027-01-03').currentStreak).toBe(0);
+  expect(on('2027-01-02', ['2027-01-02'])).toMatchObject({ currentStreak: 3, longestStreak: 3 });
+  expect(on('2027-01-02', ['2027-01-01', '2027-01-02']).currentStreak).toBe(4);
+});

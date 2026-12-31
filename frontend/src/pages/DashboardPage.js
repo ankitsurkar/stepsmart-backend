@@ -5766,6 +5766,8 @@ export default function DashboardPage() {
                     <div style={{ color: 'var(--muted-foreground)', fontSize: isCompact ? '0.72rem' : '0.775rem', lineHeight: 1.35 }}>
                       {gameStreakStats.completedToday
                         ? "Today's rooms completed — streak active!"
+                        : gameStreakStats.protectedToday
+                          ? "Happy New Year! Your streak is protected today."
                         : gameStreakStats.currentStreak > 0
                           ? "Complete today's rooms to keep your streak!"
                           : "Complete today's rooms to start your streak!"}

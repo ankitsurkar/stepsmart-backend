@@ -47,14 +47,22 @@ export function computeGameStreakStats(completedDates = [], referenceDate = new 
       .filter((d) => typeof d === 'string' && DATE_KEY_RE.test(d) && d <= todayKey)
   );
 
-  const yesterdayKey = shiftDateKey(todayKey, -1);
+  // New Year's Day pauses an existing streak. A real completion still counts.
+  const holiday = '2027-01-01';
+  const previousPlayDay = key => {
+    const previous = shiftDateKey(key, -1);
+    return previous === holiday && !completedSet.has(previous)
+      ? shiftDateKey(previous, -1)
+      : previous;
+  };
+  const yesterdayKey = previousPlayDay(todayKey);
   const completedToday = completedSet.has(todayKey);
 
   let currentStreak = 0;
   let cursor = completedToday ? todayKey : (completedSet.has(yesterdayKey) ? yesterdayKey : null);
   while (cursor && completedSet.has(cursor)) {
     currentStreak++;
-    cursor = shiftDateKey(cursor, -1);
+    cursor = previousPlayDay(cursor);
   }
 
   const sortedDates = Array.from(completedSet).sort();
@@ -62,7 +70,7 @@ export function computeGameStreakStats(completedDates = [], referenceDate = new 
   let run = 0;
   let prevDate = null;
   for (const dateKey of sortedDates) {
-    if (prevDate && shiftDateKey(prevDate, 1) === dateKey) {
+    if (prevDate && previousPlayDay(dateKey) === prevDate) {
       run++;
     } else {
       run = 1;
@@ -75,6 +83,7 @@ export function computeGameStreakStats(completedDates = [], referenceDate = new 
     currentStreak,
     longestStreak,
     completedToday,
+    protectedToday: todayKey === holiday,
     todayKey,
     completedDateSet: completedSet,
   };
