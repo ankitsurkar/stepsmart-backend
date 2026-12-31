@@ -5768,6 +5768,8 @@ export default function DashboardPage() {
                         ? "Today's rooms completed — streak active!"
                         : gameStreakStats.protectedToday
                           ? "Happy New Year! Your streak is protected today."
+                        : gameStreakStats.todayKey === "2027-01-01"
+                          ? "Happy New Year! Enjoy the break. No mission is due today."
                         : gameStreakStats.currentStreak > 0
                           ? "Complete today's rooms to keep your streak!"
                           : "Complete today's rooms to start your streak!"}

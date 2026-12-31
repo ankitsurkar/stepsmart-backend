@@ -83,7 +83,7 @@ export function computeGameStreakStats(completedDates = [], referenceDate = new 
     currentStreak,
     longestStreak,
     completedToday,
-    protectedToday: todayKey === holiday,
+    protectedToday: todayKey === holiday && currentStreak > 0 && !completedToday,
     todayKey,
     completedDateSet: completedSet,
   };

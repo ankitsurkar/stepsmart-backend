@@ -81,3 +81,11 @@ test('New Year protects a streak without inventing a completion', () => {
   expect(on('2027-01-02', ['2027-01-02'])).toMatchObject({ currentStreak: 3, longestStreak: 3 });
   expect(on('2027-01-02', ['2027-01-01', '2027-01-02']).currentStreak).toBe(4);
 });
+
+test('Only a live streak needing the break is shown as protected', () => {
+  const check = dates => computeGameStreakStats(dates, new Date('2026-12-31T18:30:00Z'));
+  expect(check([]).protectedToday).toBe(false);
+  expect(check(['2026-12-29', '2026-12-30'])).toMatchObject({ currentStreak: 0, protectedToday: false });
+  expect(check(['2026-12-31']).protectedToday).toBe(true);
+  expect(check(['2027-01-01'])).toMatchObject({ completedToday: true, protectedToday: false });
+});
