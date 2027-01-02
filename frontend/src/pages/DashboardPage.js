@@ -1,6 +1,6 @@
 import { PRODUCT_GAME_API, sendGameRequest } from '../components/gameRequest';
 import GameStandings from '../components/GameStandings';
-import { clearStandings, readStandings, saveStandings, validStandings } from '../utils/standingsCache';
+import { invalidateProgress, progressPending, clearStandings, readStandings, saveStandings, validStandings } from '../utils/standingsCache';
 import { hasRecentEnrollment, rememberEnrollment, clearEnrollment } from '../utils/enrollmentCache';
 import { createDashboardReads } from '../utils/dashboardReads';
 import { fetchDashboardCourses } from '../utils/courseAccess';
@@ -2766,11 +2766,12 @@ export default function DashboardPage() {
   const selectionVersion = useRef(0);
   const rewardPending = useRef(false);
   const onGameReward = React.useCallback(() => {
+    invalidateProgress(user?.enrollmentKey);
     rewardPending.current = true;
     setGameBoard(previous => previous && { ...previous, gameProgress: null });
     reads.clear();
     refreshGameProgress();
-  }, [reads]);
+  }, [reads, user?.enrollmentKey]);
   const needsGameDetails = gameBatch && gameAccess === 'confirmed' && activeView !== 'courses';
   useEffect(() => {
     if (!needsGameDetails) return;
@@ -2801,7 +2802,7 @@ export default function DashboardPage() {
     const owner = user?.enrollmentKey;
     const controller = new AbortController();
     async function refreshBoard() {
-      const force = rewardPending.current;
+      const force = rewardPending.current || progressPending(owner);
       const preferCached = !force && !readStandings(owner);
       function show(data) {
         setGameBoard({ owner: boardOwner, rows: data.leaderboard, gameProgress: data.gameProgress });
@@ -2809,7 +2810,7 @@ export default function DashboardPage() {
       }
       const { data } = await fetchBoard(preferCached, force);
       if (!active) return;
-      show(data);
+      if (!force || !data.refreshNeeded) show(data);
       let latest = data;
       if (data.refreshNeeded) {
         const fresh = await fetchBoard(false, false);
